@@ -69,11 +69,10 @@ function quantityAtEdge(tokens: string[], side: "start" | "end") {
         ? parseQuantity(phrase)
         : null;
     if (value === null || value < -2147483648 || value > 2147483647) continue;
-    if (
-      phrase.includes(" ") &&
-      value <= (parseQuantity(phrase.split(" ")[0]) ?? 0)
-    )
-      continue;
+    if (phrase.includes(" ")) {
+      const leading = parseQuantity(phrase.split(" ")[0]);
+      if (leading === null || value <= leading) continue;
+    }
     return { value, count };
   }
   return null;
@@ -91,6 +90,7 @@ function splitItems(
     const attached = tokens[i].slice(1);
     const following = attached || tokens[i + 1];
     if (!following) continue;
+    if (attached && quantityAtEdge([tokens[i]], "start")) continue;
     const compound = quantityAtEdge(
       tokens.slice(i - 1, i + (attached ? 1 : 2)),
       "start",

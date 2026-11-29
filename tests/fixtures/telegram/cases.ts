@@ -137,6 +137,12 @@ export const fixtures = [
     [shell3, tokyo],
   ),
   fixture(
+    "conjunction before a number word",
+    "اذن مينون 2 ثلاثيه قشره و سبعة كرسي طوكيو",
+    menon,
+    [shell3, tokyo],
+  ),
+  fixture(
     "conjunction attached to a quantity",
     "اذن مينون 2 ثلاثيه قشره و7 كرسي طوكيو",
     menon,

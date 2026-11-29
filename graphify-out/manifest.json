@@ -1280,8 +1280,8 @@
     "semantic_hash": ""
   },
   "src/ai/text/rules.ts": {
-    "mtime": 1795959905.6188312,
-    "ast_hash": "d4589e792c327182229ff785871768e6",
+    "mtime": 1795960435.3898697,
+    "ast_hash": "2984449d21a54db8e27712932066cfde",
     "semantic_hash": ""
   },
   "src/server/ai-catalog.ts": {
@@ -1290,8 +1290,8 @@
     "semantic_hash": ""
   },
   "tests/fixtures/telegram/cases.ts": {
-    "mtime": 1795959788.5628612,
-    "ast_hash": "d1e5a28f507419d7319fed380ba86a19",
+    "mtime": 1795960274.9540539,
+    "ast_hash": "07268993448395863b44f0cd0f65a0e0",
     "semantic_hash": ""
   },
   "tests/fixtures/telegram/catalog.ts": {
