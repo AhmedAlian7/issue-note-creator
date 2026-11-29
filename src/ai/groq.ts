@@ -19,8 +19,11 @@ const instructions = [
   `For ثلاثية سيدني وثنائية سيدني, return separate lines for ثلاثية سيدني and ثنائية سيدني, each with quantity 1, quantityText null and remarks "${ar.notes.defaultRemarks}".`,
   "Return one line per spoken item, in order, including unmatched items.",
 ].join(" ");
-class HttpFailure extends Error {
-  constructor(readonly status: number) {
+export class HttpFailure extends Error {
+  constructor(
+    readonly status: number,
+    readonly retryAfterMs?: number,
+  ) {
     super("Provider request failed");
   }
 }
@@ -29,29 +32,24 @@ async function post<T>(
   path: string,
   body: BodyInit,
   decode: (data: unknown) => T,
-  options?: { baseUrl: string; key: string | undefined; signal?: AbortSignal },
+  signal?: AbortSignal,
 ) {
-  const key = options ? options.key : process.env.GROQ_API_KEY;
+  const key = process.env.GROQ_API_KEY;
   if (!key) throw new Error("Missing API key");
   for (let attempt = 0; ; attempt++) {
     try {
       const timeout = AbortSignal.timeout(25000);
-      const response = await fetch(
-        (options?.baseUrl ?? "https://api.groq.com/openai/v1/") + path,
-        {
-          method: "POST",
-          body,
-          signal: options?.signal
-            ? AbortSignal.any([timeout, options.signal])
-            : timeout,
-          headers: {
-            Authorization: "Bearer " + key,
-            ...(typeof body === "string"
-              ? { "Content-Type": "application/json" }
-              : {}),
-          },
+      const response = await fetch("https://api.groq.com/openai/v1/" + path, {
+        method: "POST",
+        body,
+        signal: signal ? AbortSignal.any([timeout, signal]) : timeout,
+        headers: {
+          Authorization: "Bearer " + key,
+          ...(typeof body === "string"
+            ? { "Content-Type": "application/json" }
+            : {}),
         },
-      );
+      });
       if (!response.ok) {
         if (response.status === 429) {
           const body = await response.json().catch(() => null);
@@ -62,13 +60,19 @@ async function post<T>(
           )
             throw new ProviderQuotaExhausted();
         } else await response.body?.cancel();
-        throw new HttpFailure(response.status);
+        const retryAfter = Number(response.headers.get("retry-after") ?? NaN);
+        throw new HttpFailure(
+          response.status,
+          Number.isFinite(retryAfter) && retryAfter >= 0
+            ? Math.ceil(retryAfter * 1000)
+            : undefined,
+        );
       }
       return decode(await response.json());
     } catch (error) {
       if (
         attempt ||
-        options?.signal?.aborted ||
+        signal?.aborted ||
         error instanceof ProviderQuotaExhausted ||
         (error instanceof HttpFailure &&
           error.status < 500 &&
@@ -87,6 +91,17 @@ function responseSchema(model: z.ZodType) {
       // Keep string length validation local for Structured Outputs model compatibility.
       delete jsonSchema.minLength;
       delete jsonSchema.maxLength;
+
+      // Groq's strict validator can reject a valid ID in a nullable enum union.
+      const variants = jsonSchema.anyOf;
+      if (variants?.length === 2) {
+        const [value, empty] = variants;
+        if (value.type === "string" && value.enum && empty.type === "null") {
+          jsonSchema.type = ["string", "null"];
+          jsonSchema.enum = [...value.enum, null];
+          delete jsonSchema.anyOf;
+        }
+      }
     },
   });
   delete schema.$schema;
@@ -131,20 +146,12 @@ export async function structured<T extends z.ZodType>(
   model: T,
   instructions: string,
   payload: object,
-  options?: {
-    baseUrl: string;
-    key: string | undefined;
-    signal?: AbortSignal;
-    model: string;
-  },
+  signal?: AbortSignal,
 ) {
   return post(
     "chat/completions",
     JSON.stringify({
-      model: z
-        .string()
-        .min(1)
-        .parse(options?.model ?? process.env.PARSE_MODEL),
+      model: z.string().min(1).parse(process.env.PARSE_MODEL),
       messages: [
         { role: "system", content: instructions },
         { role: "user", content: JSON.stringify(payload) },
@@ -172,7 +179,7 @@ export async function structured<T extends z.ZodType>(
         tokens: result.usage?.total_tokens ?? 0,
       };
     },
-    options,
+    signal,
   );
 }
 export const groqExtractor: Extractor = {

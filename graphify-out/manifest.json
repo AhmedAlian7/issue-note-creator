@@ -620,8 +620,8 @@
     "semantic_hash": ""
   },
   "src/ai/groq.ts": {
-    "mtime": 1795959788.1479924,
-    "ast_hash": "69feacd24a821cddd89e96e11b874c5c",
+    "mtime": 1795961646.779034,
+    "ast_hash": "5943036dd723f810bd7151224521d2d5",
     "semantic_hash": ""
   },
   "src/ai/edits.ts": {
@@ -1260,8 +1260,8 @@
     "semantic_hash": ""
   },
   "scripts/ai-eval-text.ts": {
-    "mtime": 1795960063.7031312,
-    "ast_hash": "91845a82f823c51c2a9e54ee261a164e",
+    "mtime": 1795961646.9245427,
+    "ast_hash": "11c0b1adcbdc8aad784014ddb41df5ea",
     "semantic_hash": ""
   },
   "src/ai/text/contracts.ts": {
@@ -1272,11 +1272,6 @@
   "src/ai/text/index.ts": {
     "mtime": 1795959788.288275,
     "ast_hash": "f25c47151c584d174a86778be2f04e03",
-    "semantic_hash": ""
-  },
-  "src/ai/text/openai.ts": {
-    "mtime": 1795959788.3212473,
-    "ast_hash": "2905c22ed4e25375c115ee6d534856a1",
     "semantic_hash": ""
   },
   "src/ai/text/rules.ts": {
@@ -1305,8 +1300,13 @@
     "semantic_hash": ""
   },
   "tests/unit/text.test.ts": {
-    "mtime": 1795959977.7264738,
-    "ast_hash": "095fac8827ce4c0efd4610cf15dbc4fb",
+    "mtime": 1795961644.4895124,
+    "ast_hash": "4f6ca3541b7bbcd7800acd43f494b0c8",
+    "semantic_hash": ""
+  },
+  "src/ai/text/groq.ts": {
+    "mtime": 1795961644.486869,
+    "ast_hash": "0609b5c4a8bcf63b5e03391d72184dee",
     "semantic_hash": ""
   }
 }

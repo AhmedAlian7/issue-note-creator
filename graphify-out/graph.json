@@ -62,7 +62,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "deploy_bootstrap_owner",
-      "community": 29,
+      "community": 51,
       "norm_label": "bootstrap-owner.ts"
     },
     {
@@ -72,7 +72,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "deploy_bootstrap_owner_owner",
-      "community": 29,
+      "community": 51,
       "norm_label": "owner"
     },
     {
@@ -82,7 +82,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "deploy_bootstrap_owner_name",
-      "community": 29,
+      "community": 51,
       "norm_label": "name"
     },
     {
@@ -852,7 +852,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "prisma_seed",
-      "community": 29,
+      "community": 51,
       "norm_label": "seed.ts"
     },
     {
@@ -862,7 +862,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "prisma_seed_products",
-      "community": 29,
+      "community": 51,
       "norm_label": "products"
     },
     {
@@ -872,7 +872,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "prisma_seed_customers",
-      "community": 29,
+      "community": 51,
       "norm_label": "customers"
     },
     {
@@ -882,7 +882,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "prisma_seed_accounts",
-      "community": 29,
+      "community": 51,
       "norm_label": "accounts"
     },
     {
@@ -892,7 +892,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "prisma_seed_seedid",
-      "community": 29,
+      "community": 51,
       "norm_label": "seedid()"
     },
     {
@@ -936,13 +936,23 @@
       "norm_label": "ai-eval-text.ts"
     },
     {
+      "label": "evaluate()",
+      "file_type": "code",
+      "source_file": "scripts/ai-eval-text.ts",
+      "source_location": "L10",
+      "_origin": "ast",
+      "id": "scripts_ai_eval_text_evaluate",
+      "community": 3,
+      "norm_label": "evaluate()"
+    },
+    {
       "label": "ai-eval.ts",
       "file_type": "code",
       "source_file": "scripts/ai-eval.ts",
       "source_location": "L1",
       "_origin": "ast",
       "id": "scripts_ai_eval",
-      "community": 3,
+      "community": 53,
       "norm_label": "ai-eval.ts"
     },
     {
@@ -952,7 +962,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "scripts_migrate_pdfs",
-      "community": 29,
+      "community": 51,
       "norm_label": "migrate-pdfs.ts"
     },
     {
@@ -962,7 +972,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "scripts_migrate_pdfs_dryrun",
-      "community": 29,
+      "community": 51,
       "norm_label": "dryrun"
     },
     {
@@ -1052,7 +1062,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ai_contracts",
-      "community": 3,
+      "community": 48,
       "norm_label": "contracts.ts"
     },
     {
@@ -1082,7 +1092,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "ai_contracts_score",
-      "community": 3,
+      "community": 48,
       "norm_label": "score"
     },
     {
@@ -1092,7 +1102,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "ai_contracts_phrase",
-      "community": 3,
+      "community": 48,
       "norm_label": "phrase"
     },
     {
@@ -1102,7 +1112,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "ai_contracts_extraction",
-      "community": 3,
+      "community": 48,
       "norm_label": "extraction"
     },
     {
@@ -1112,7 +1122,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "ai_contracts_thresholds",
-      "community": 3,
+      "community": 48,
       "norm_label": "thresholds"
     },
     {
@@ -1122,7 +1132,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "ai_contracts_defaults",
-      "community": 3,
+      "community": 48,
       "norm_label": "defaults"
     },
     {
@@ -1132,7 +1142,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "ai_contracts_transcriptinput",
-      "community": 5,
+      "community": 48,
       "norm_label": "transcriptinput"
     },
     {
@@ -1142,7 +1152,7 @@
       "source_location": "L29",
       "_origin": "ast",
       "id": "ai_contracts_transcriber",
-      "community": 3,
+      "community": 48,
       "norm_label": "transcriber"
     },
     {
@@ -1152,7 +1162,7 @@
       "source_location": "L35",
       "_origin": "ast",
       "id": "ai_contracts_extractor",
-      "community": 3,
+      "community": 48,
       "norm_label": "extractor"
     },
     {
@@ -1162,7 +1172,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ai_edits",
-      "community": 3,
+      "community": 48,
       "norm_label": "edits.ts"
     },
     {
@@ -1172,7 +1182,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "ai_edits_editcontext",
-      "community": 3,
+      "community": 48,
       "norm_label": "editcontext"
     },
     {
@@ -1182,7 +1192,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "ai_edits_edits",
-      "community": 3,
+      "community": 48,
       "norm_label": "edits"
     },
     {
@@ -1192,7 +1202,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ai_fakes",
-      "community": 3,
+      "community": 48,
       "norm_label": "fakes.ts"
     },
     {
@@ -1202,7 +1212,7 @@
       "source_location": "L2",
       "_origin": "ast",
       "id": "ai_fakes_faketranscriber",
-      "community": 3,
+      "community": 48,
       "norm_label": "faketranscriber"
     },
     {
@@ -1212,7 +1222,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "ai_fakes_faketranscriber_constructor",
-      "community": 3,
+      "community": 48,
       "norm_label": ".constructor()"
     },
     {
@@ -1222,7 +1232,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "ai_fakes_faketranscriber_transcribe",
-      "community": 3,
+      "community": 48,
       "norm_label": ".transcribe()"
     },
     {
@@ -1232,7 +1242,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "ai_fakes_fakeextractor",
-      "community": 3,
+      "community": 48,
       "norm_label": "fakeextractor"
     },
     {
@@ -1242,7 +1252,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "ai_fakes_fakeextractor_constructor",
-      "community": 3,
+      "community": 48,
       "norm_label": ".constructor()"
     },
     {
@@ -1252,7 +1262,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "ai_fakes_fakeextractor_extract",
-      "community": 3,
+      "community": 48,
       "norm_label": ".extract()"
     },
     {
@@ -1262,7 +1272,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ai_fixture_provider",
-      "community": 3,
+      "community": 48,
       "norm_label": "fixture-provider.ts"
     },
     {
@@ -1272,7 +1282,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "ai_fixture_provider_fixturespeech",
-      "community": 3,
+      "community": 48,
       "norm_label": "fixturespeech"
     },
     {
@@ -1282,7 +1292,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "ai_fixture_provider_fixtureproviders",
-      "community": 3,
+      "community": 48,
       "norm_label": "fixtureproviders()"
     },
     {
@@ -1292,7 +1302,7 @@
       "source_location": "L40",
       "_origin": "ast",
       "id": "ai_fixture_provider_fixtureedits",
-      "community": 3,
+      "community": 48,
       "norm_label": "fixtureedits()"
     },
     {
@@ -1302,7 +1312,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ai_groq",
-      "community": 3,
+      "community": 53,
       "norm_label": "groq.ts"
     },
     {
@@ -1312,7 +1322,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "ai_groq_instructions",
-      "community": 3,
+      "community": 53,
       "norm_label": "instructions"
     },
     {
@@ -1322,7 +1332,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "ai_groq_httpfailure",
-      "community": 3,
+      "community": 53,
       "norm_label": "httpfailure"
     },
     {
@@ -1332,97 +1342,97 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "ai_groq_httpfailure_constructor",
-      "community": 3,
+      "community": 53,
       "norm_label": ".constructor()"
     },
     {
       "label": "ProviderQuotaExhausted",
       "file_type": "code",
       "source_file": "src/ai/groq.ts",
-      "source_location": "L27",
+      "source_location": "L30",
       "_origin": "ast",
       "id": "ai_groq_providerquotaexhausted",
-      "community": 3,
+      "community": 53,
       "norm_label": "providerquotaexhausted"
     },
     {
       "label": "post()",
       "file_type": "code",
       "source_file": "src/ai/groq.ts",
-      "source_location": "L28",
+      "source_location": "L31",
       "_origin": "ast",
       "id": "ai_groq_post",
-      "community": 3,
+      "community": 53,
       "norm_label": "post()"
     },
     {
       "label": "usage",
       "file_type": "code",
       "source_file": "src/ai/groq.ts",
-      "source_location": "L82",
+      "source_location": "L86",
       "_origin": "ast",
       "id": "ai_groq_usage",
-      "community": 3,
+      "community": 53,
       "norm_label": "usage"
     },
     {
       "label": "responseSchema()",
       "file_type": "code",
       "source_file": "src/ai/groq.ts",
-      "source_location": "L83",
+      "source_location": "L87",
       "_origin": "ast",
       "id": "ai_groq_responseschema",
-      "community": 3,
+      "community": 53,
       "norm_label": "responseschema()"
     },
     {
       "label": "transcriptionPrompt()",
       "file_type": "code",
       "source_file": "src/ai/groq.ts",
-      "source_location": "L95",
+      "source_location": "L110",
       "_origin": "ast",
       "id": "ai_groq_transcriptionprompt",
-      "community": 3,
+      "community": 53,
       "norm_label": "transcriptionprompt()"
     },
     {
       "label": "groqTranscriber",
       "file_type": "code",
       "source_file": "src/ai/groq.ts",
-      "source_location": "L113",
+      "source_location": "L128",
       "_origin": "ast",
       "id": "ai_groq_groqtranscriber",
-      "community": 3,
+      "community": 53,
       "norm_label": "groqtranscriber"
     },
     {
       "label": "structured()",
       "file_type": "code",
       "source_file": "src/ai/groq.ts",
-      "source_location": "L130",
+      "source_location": "L145",
       "_origin": "ast",
       "id": "ai_groq_structured",
-      "community": 3,
+      "community": 53,
       "norm_label": "structured()"
     },
     {
       "label": "groqExtractor",
       "file_type": "code",
       "source_file": "src/ai/groq.ts",
-      "source_location": "L178",
+      "source_location": "L185",
       "_origin": "ast",
       "id": "ai_groq_groqextractor",
-      "community": 3,
+      "community": 53,
       "norm_label": "groqextractor"
     },
     {
       "label": "extractEdits()",
       "file_type": "code",
       "source_file": "src/ai/groq.ts",
-      "source_location": "L183",
+      "source_location": "L190",
       "_origin": "ast",
       "id": "ai_groq_extractedits",
-      "community": 3,
+      "community": 53,
       "norm_label": "extractedits()"
     },
     {
@@ -1432,7 +1442,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ai_matching",
-      "community": 3,
+      "community": 54,
       "norm_label": "matching.ts"
     },
     {
@@ -1452,7 +1462,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "ai_matching_words",
-      "community": 3,
+      "community": 54,
       "norm_label": "words()"
     },
     {
@@ -1462,7 +1472,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "ai_matching_normalize",
-      "community": 3,
+      "community": 54,
       "norm_label": "normalize()"
     },
     {
@@ -1472,7 +1482,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "ai_matching_similarity",
-      "community": 3,
+      "community": 54,
       "norm_label": "similarity()"
     },
     {
@@ -1482,7 +1492,7 @@
       "source_location": "L37",
       "_origin": "ast",
       "id": "ai_matching_match",
-      "community": 3,
+      "community": 54,
       "norm_label": "match()"
     },
     {
@@ -1492,7 +1502,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ai_pipeline",
-      "community": 3,
+      "community": 54,
       "norm_label": "pipeline.ts"
     },
     {
@@ -1502,7 +1512,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "ai_pipeline_verifyline",
-      "community": 3,
+      "community": 54,
       "norm_label": "verifyline()"
     },
     {
@@ -1512,7 +1522,7 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "ai_pipeline_parsevoice",
-      "community": 3,
+      "community": 54,
       "norm_label": "parsevoice()"
     },
     {
@@ -1532,7 +1542,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ai_quantity",
-      "community": 3,
+      "community": 54,
       "norm_label": "quantity.ts"
     },
     {
@@ -1542,7 +1552,7 @@
       "source_location": "L2",
       "_origin": "ast",
       "id": "ai_quantity_names",
-      "community": 3,
+      "community": 54,
       "norm_label": "names"
     },
     {
@@ -1552,7 +1562,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "ai_quantity_values",
-      "community": 3,
+      "community": 54,
       "norm_label": "values"
     },
     {
@@ -1562,7 +1572,7 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "ai_quantity_tens",
-      "community": 3,
+      "community": 54,
       "norm_label": "tens"
     },
     {
@@ -1572,7 +1582,7 @@
       "source_location": "L33",
       "_origin": "ast",
       "id": "ai_quantity_parsequantity",
-      "community": 3,
+      "community": 54,
       "norm_label": "parsequantity()"
     },
     {
@@ -1582,7 +1592,7 @@
       "source_location": "L58",
       "_origin": "ast",
       "id": "ai_quantity_recoverquantity",
-      "community": 3,
+      "community": 54,
       "norm_label": "recoverquantity()"
     },
     {
@@ -1656,6 +1666,46 @@
       "norm_label": "parseddraft"
     },
     {
+      "label": "groq.ts",
+      "file_type": "code",
+      "source_file": "src/ai/text/groq.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "text_groq",
+      "community": 3,
+      "norm_label": "groq.ts"
+    },
+    {
+      "label": "instructions",
+      "file_type": "code",
+      "source_file": "src/ai/text/groq.ts",
+      "source_location": "L6",
+      "_origin": "ast",
+      "id": "text_groq_instructions",
+      "community": 3,
+      "norm_label": "instructions"
+    },
+    {
+      "label": "catalogId()",
+      "file_type": "code",
+      "source_file": "src/ai/text/groq.ts",
+      "source_location": "L16",
+      "_origin": "ast",
+      "id": "text_groq_catalogid",
+      "community": 3,
+      "norm_label": "catalogid()"
+    },
+    {
+      "label": "groqTextExtractor",
+      "file_type": "code",
+      "source_file": "src/ai/text/groq.ts",
+      "source_location": "L20",
+      "_origin": "ast",
+      "id": "text_groq_groqtextextractor",
+      "community": 3,
+      "norm_label": "groqtextextractor"
+    },
+    {
       "label": "index.ts",
       "file_type": "code",
       "source_file": "src/ai/text/index.ts",
@@ -1694,46 +1744,6 @@
       "id": "text_index_parseissuetext",
       "community": 3,
       "norm_label": "parseissuetext()"
-    },
-    {
-      "label": "openai.ts",
-      "file_type": "code",
-      "source_file": "src/ai/text/openai.ts",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "text_openai",
-      "community": 3,
-      "norm_label": "openai.ts"
-    },
-    {
-      "label": "instructions",
-      "file_type": "code",
-      "source_file": "src/ai/text/openai.ts",
-      "source_location": "L6",
-      "_origin": "ast",
-      "id": "text_openai_instructions",
-      "community": 3,
-      "norm_label": "instructions"
-    },
-    {
-      "label": "catalogId()",
-      "file_type": "code",
-      "source_file": "src/ai/text/openai.ts",
-      "source_location": "L16",
-      "_origin": "ast",
-      "id": "text_openai_catalogid",
-      "community": 3,
-      "norm_label": "catalogid()"
-    },
-    {
-      "label": "openaiTextExtractor",
-      "file_type": "code",
-      "source_file": "src/ai/text/openai.ts",
-      "source_location": "L20",
-      "_origin": "ast",
-      "id": "text_openai_openaitextextractor",
-      "community": 3,
-      "norm_label": "openaitextextractor"
     },
     {
       "label": "rules.ts",
@@ -1832,7 +1842,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "section_page",
-      "community": 45,
+      "community": 55,
       "norm_label": "page.tsx"
     },
     {
@@ -1842,7 +1852,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "section_page_sections",
-      "community": 45,
+      "community": 55,
       "norm_label": "sections"
     },
     {
@@ -1852,7 +1862,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "section_page_catalog",
-      "community": 5,
+      "community": 55,
       "norm_label": "catalog()"
     },
     {
@@ -1862,7 +1872,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "admin_layout",
-      "community": 45,
+      "community": 56,
       "norm_label": "layout.tsx"
     },
     {
@@ -1992,7 +2002,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "health_route",
-      "community": 6,
+      "community": 45,
       "norm_label": "route.ts"
     },
     {
@@ -2002,7 +2012,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "health_route_databasehealthy",
-      "community": 6,
+      "community": 45,
       "norm_label": "databasehealthy()"
     },
     {
@@ -2012,7 +2022,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "health_route_get",
-      "community": 6,
+      "community": 45,
       "norm_label": "get"
     },
     {
@@ -2022,7 +2032,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "pdf_route",
-      "community": 5,
+      "community": 0,
       "norm_label": "route.ts"
     },
     {
@@ -2032,7 +2042,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "pdf_route_get",
-      "community": 5,
+      "community": 0,
       "norm_label": "get"
     },
     {
@@ -2082,7 +2092,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "id_route",
-      "community": 5,
+      "community": 0,
       "norm_label": "route.ts"
     },
     {
@@ -2092,7 +2102,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "id_route_get",
-      "community": 5,
+      "community": 0,
       "norm_label": "get"
     },
     {
@@ -2242,7 +2252,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "archive_layout",
-      "community": 45,
+      "community": 56,
       "norm_label": "layout.tsx"
     },
     {
@@ -2252,7 +2262,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "archive_page",
-      "community": 45,
+      "community": 52,
       "norm_label": "page.tsx"
     },
     {
@@ -2262,7 +2272,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "archive_page_archive",
-      "community": 45,
+      "community": 52,
       "norm_label": "archive()"
     },
     {
@@ -2272,7 +2282,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "brand_navigation",
-      "community": 45,
+      "community": 56,
       "norm_label": "navigation.tsx"
     },
     {
@@ -2282,7 +2292,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "brand_navigation_navigation",
-      "community": 45,
+      "community": 56,
       "norm_label": "navigation()"
     },
     {
@@ -2312,7 +2322,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "brand_pending_link",
-      "community": 45,
+      "community": 52,
       "norm_label": "pending-link.tsx"
     },
     {
@@ -2322,7 +2332,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "brand_pending_link_linkfeedback",
-      "community": 45,
+      "community": 52,
       "norm_label": "linkfeedback()"
     },
     {
@@ -2332,7 +2342,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "brand_pending_link_pendinglink",
-      "community": 45,
+      "community": 52,
       "norm_label": "pendinglink()"
     },
     {
@@ -2352,7 +2362,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "brand_search_form_searchform",
-      "community": 45,
+      "community": 55,
       "norm_label": "searchform()"
     },
     {
@@ -2382,7 +2392,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "brand_wordmark",
-      "community": 45,
+      "community": 57,
       "norm_label": "wordmark.tsx"
     },
     {
@@ -2392,7 +2402,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "brand_wordmark_wordmark",
-      "community": 45,
+      "community": 57,
       "norm_label": "wordmark()"
     },
     {
@@ -2402,7 +2412,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "brand_workspace_layout",
-      "community": 45,
+      "community": 56,
       "norm_label": "workspace-layout.tsx"
     },
     {
@@ -2422,7 +2432,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "app_catalog_forms",
-      "community": 45,
+      "community": 55,
       "norm_label": "catalog-forms.tsx"
     },
     {
@@ -2432,7 +2442,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "app_catalog_forms_entity",
-      "community": 45,
+      "community": 55,
       "norm_label": "entity"
     },
     {
@@ -2442,7 +2452,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "app_catalog_forms_recordfields",
-      "community": 45,
+      "community": 55,
       "norm_label": "recordfields"
     },
     {
@@ -2452,7 +2462,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "app_catalog_forms_usemutation",
-      "community": 45,
+      "community": 55,
       "norm_label": "usemutation()"
     },
     {
@@ -2462,7 +2472,7 @@
       "source_location": "L56",
       "_origin": "ast",
       "id": "app_catalog_forms_catalogform",
-      "community": 45,
+      "community": 55,
       "norm_label": "catalogform()"
     },
     {
@@ -2472,7 +2482,7 @@
       "source_location": "L171",
       "_origin": "ast",
       "id": "app_catalog_forms_statebutton",
-      "community": 45,
+      "community": 55,
       "norm_label": "statebutton()"
     },
     {
@@ -2482,7 +2492,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "dashboard_charts",
-      "community": 45,
+      "community": 42,
       "norm_label": "charts.tsx"
     },
     {
@@ -2492,7 +2502,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "dashboard_charts_feedrefresh",
-      "community": 45,
+      "community": 42,
       "norm_label": "feedrefresh()"
     },
     {
@@ -2502,7 +2512,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "dashboard_charts_chart",
-      "community": 45,
+      "community": 42,
       "norm_label": "chart()"
     },
     {
@@ -2512,7 +2522,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "dashboard_layout",
-      "community": 45,
+      "community": 56,
       "norm_label": "layout.tsx"
     },
     {
@@ -2522,7 +2532,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "dashboard_page",
-      "community": 45,
+      "community": 42,
       "norm_label": "page.tsx"
     },
     {
@@ -2582,7 +2592,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "app_layout",
-      "community": 45,
+      "community": 57,
       "norm_label": "layout.tsx"
     },
     {
@@ -2592,7 +2602,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "app_layout_metadata",
-      "community": 45,
+      "community": 57,
       "norm_label": "metadata"
     },
     {
@@ -2602,7 +2612,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "app_layout_rootlayout",
-      "community": 45,
+      "community": 57,
       "norm_label": "rootlayout()"
     },
     {
@@ -2722,7 +2732,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "app_not_found",
-      "community": 45,
+      "community": 52,
       "norm_label": "not-found.tsx"
     },
     {
@@ -2732,7 +2742,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "app_not_found_missingpage",
-      "community": 45,
+      "community": 52,
       "norm_label": "missingpage()"
     },
     {
@@ -2742,7 +2752,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "id_page",
-      "community": 5,
+      "community": 0,
       "norm_label": "page.tsx"
     },
     {
@@ -2752,7 +2762,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "id_page_notepage",
-      "community": 5,
+      "community": 0,
       "norm_label": "notepage()"
     },
     {
@@ -2842,7 +2852,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "notes_layout",
-      "community": 45,
+      "community": 56,
       "norm_label": "layout.tsx"
     },
     {
@@ -2852,7 +2862,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "notes_note_list",
-      "community": 45,
+      "community": 52,
       "norm_label": "note-list.tsx"
     },
     {
@@ -2862,7 +2872,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "notes_note_list_notelist",
-      "community": 45,
+      "community": 52,
       "norm_label": "notelist()"
     },
     {
@@ -2892,7 +2902,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "notes_pdf_preview",
-      "community": 45,
+      "community": 30,
       "norm_label": "pdf-preview.tsx"
     },
     {
@@ -2902,7 +2912,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "notes_pdf_preview_sender",
-      "community": 45,
+      "community": 30,
       "norm_label": "sender"
     },
     {
@@ -2912,7 +2922,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "notes_pdf_preview_pdfpreview",
-      "community": 45,
+      "community": 30,
       "norm_label": "pdfpreview()"
     },
     {
@@ -3022,7 +3032,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "app_page",
-      "community": 45,
+      "community": 57,
       "norm_label": "page.tsx"
     },
     {
@@ -3032,7 +3042,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "app_page_home",
-      "community": 45,
+      "community": 57,
       "norm_label": "home()"
     },
     {
@@ -3042,7 +3052,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "products_layout",
-      "community": 45,
+      "community": 56,
       "norm_label": "layout.tsx"
     },
     {
@@ -3052,7 +3062,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "new_page",
-      "community": 45,
+      "community": 52,
       "norm_label": "page.tsx"
     },
     {
@@ -3062,7 +3072,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "new_page_newproduct",
-      "community": 45,
+      "community": 52,
       "norm_label": "newproduct()"
     },
     {
@@ -3202,7 +3212,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "pwa_register",
-      "community": 45,
+      "community": 57,
       "norm_label": "register.tsx"
     },
     {
@@ -3212,7 +3222,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "pwa_register_registerworker",
-      "community": 45,
+      "community": 57,
       "norm_label": "registerworker()"
     },
     {
@@ -3282,7 +3292,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "settings_layout",
-      "community": 45,
+      "community": 56,
       "norm_label": "layout.tsx"
     },
     {
@@ -3362,7 +3372,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "voice_flow_voiceflow",
-      "community": 37,
+      "community": 52,
       "norm_label": "voiceflow()"
     },
     {
@@ -3392,7 +3402,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "voice_layout",
-      "community": 45,
+      "community": 56,
       "norm_label": "layout.tsx"
     },
     {
@@ -3422,7 +3432,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "voice_page",
-      "community": 5,
+      "community": 52,
       "norm_label": "page.tsx"
     },
     {
@@ -3432,7 +3442,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "voice_page_voicepage",
-      "community": 5,
+      "community": 52,
       "norm_label": "voicepage()"
     },
     {
@@ -3592,7 +3602,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "workspace_layout",
-      "community": 45,
+      "community": 56,
       "norm_label": "layout.tsx"
     },
     {
@@ -3602,7 +3612,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "workspace_page",
-      "community": 45,
+      "community": 52,
       "norm_label": "page.tsx"
     },
     {
@@ -3612,7 +3622,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "workspace_page_workspace",
-      "community": 45,
+      "community": 52,
       "norm_label": "workspace()"
     },
     {
@@ -3642,7 +3652,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "lib_inputs",
-      "community": 29,
+      "community": 0,
       "norm_label": "inputs.ts"
     },
     {
@@ -3652,7 +3662,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "lib_inputs_digits",
-      "community": 29,
+      "community": 0,
       "norm_label": "digits()"
     },
     {
@@ -3672,7 +3682,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "lib_inputs_pin",
-      "community": 29,
+      "community": 0,
       "norm_label": "pin"
     },
     {
@@ -3692,7 +3702,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "lib_inputs_id",
-      "community": 5,
+      "community": 0,
       "norm_label": "id"
     },
     {
@@ -3712,7 +3722,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "lib_inputs_optionaltext",
-      "community": 29,
+      "community": 0,
       "norm_label": "optionaltext"
     },
     {
@@ -3722,7 +3732,7 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "lib_inputs_aliases",
-      "community": 29,
+      "community": 0,
       "norm_label": "aliases"
     },
     {
@@ -3732,7 +3742,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "lib_inputs_productinput",
-      "community": 29,
+      "community": 0,
       "norm_label": "productinput"
     },
     {
@@ -3742,7 +3752,7 @@
       "source_location": "L32",
       "_origin": "ast",
       "id": "lib_inputs_customerinput",
-      "community": 29,
+      "community": 0,
       "norm_label": "customerinput"
     },
     {
@@ -3752,7 +3762,7 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "lib_inputs_userinput",
-      "community": 29,
+      "community": 0,
       "norm_label": "userinput"
     },
     {
@@ -3792,7 +3802,7 @@
       "source_location": "L64",
       "_origin": "ast",
       "id": "lib_inputs_notenumber",
-      "community": 29,
+      "community": 0,
       "norm_label": "notenumber"
     },
     {
@@ -3812,7 +3822,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "lib_note_filters",
-      "community": 37,
+      "community": 0,
       "norm_label": "note-filters.ts"
     },
     {
@@ -3822,7 +3832,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "lib_note_filters_filters",
-      "community": 37,
+      "community": 0,
       "norm_label": "filters"
     },
     {
@@ -3842,7 +3852,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "lib_note_pdf_name",
-      "community": 5,
+      "community": 0,
       "norm_label": "note-pdf-name.ts"
     },
     {
@@ -3852,7 +3862,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "lib_note_pdf_name_notepdfname",
-      "community": 5,
+      "community": 0,
       "norm_label": "notepdfname()"
     },
     {
@@ -3862,7 +3872,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "lib_note_pdf_name_notepdfdisposition",
-      "community": 5,
+      "community": 0,
       "norm_label": "notepdfdisposition()"
     },
     {
@@ -4292,7 +4302,7 @@
       "source_location": "L58",
       "_origin": "ast",
       "id": "pdf_render_note_pdf_rendernotepdf",
-      "community": 0,
+      "community": 6,
       "norm_label": "rendernotepdf()"
     },
     {
@@ -4332,7 +4342,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_ai_catalog",
-      "community": 3,
+      "community": 48,
       "norm_label": "ai-catalog.ts"
     },
     {
@@ -4342,7 +4352,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "server_ai_catalog_loadaicontext",
-      "community": 3,
+      "community": 48,
       "norm_label": "loadaicontext()"
     },
     {
@@ -4392,7 +4402,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "server_app_url_appurl",
-      "community": 42,
+      "community": 29,
       "norm_label": "appurl()"
     },
     {
@@ -4402,7 +4412,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_audit",
-      "community": 29,
+      "community": 51,
       "norm_label": "audit.ts"
     },
     {
@@ -4412,7 +4422,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "server_audit_snapshot",
-      "community": 29,
+      "community": 51,
       "norm_label": "snapshot()"
     },
     {
@@ -4422,7 +4432,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "server_audit_audit",
-      "community": 29,
+      "community": 51,
       "norm_label": "audit()"
     },
     {
@@ -4432,7 +4442,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_auth",
-      "community": 29,
+      "community": 51,
       "norm_label": "auth.ts"
     },
     {
@@ -4452,7 +4462,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "server_auth_hashpin",
-      "community": 29,
+      "community": 51,
       "norm_label": "hashpin()"
     },
     {
@@ -4462,7 +4472,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "server_auth_dummyhash",
-      "community": 29,
+      "community": 51,
       "norm_label": "dummyhash"
     },
     {
@@ -4482,7 +4492,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_catalog_list",
-      "community": 5,
+      "community": 55,
       "norm_label": "catalog-list.ts"
     },
     {
@@ -4492,7 +4502,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "server_catalog_list_listusers",
-      "community": 5,
+      "community": 55,
       "norm_label": "listusers()"
     },
     {
@@ -4502,7 +4512,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "server_catalog_list_listcatalog",
-      "community": 5,
+      "community": 55,
       "norm_label": "listcatalog()"
     },
     {
@@ -4512,7 +4522,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_catalog",
-      "community": 29,
+      "community": 0,
       "norm_label": "catalog.ts"
     },
     {
@@ -4522,7 +4532,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "server_catalog_missingpin",
-      "community": 29,
+      "community": 0,
       "norm_label": "missingpin"
     },
     {
@@ -4532,7 +4542,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "server_catalog_target",
-      "community": 29,
+      "community": 0,
       "norm_label": "target"
     },
     {
@@ -4542,7 +4552,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "server_catalog_catalogcommand",
-      "community": 29,
+      "community": 0,
       "norm_label": "catalogcommand"
     },
     {
@@ -4552,7 +4562,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "server_catalog_command",
-      "community": 29,
+      "community": 0,
       "norm_label": "command"
     },
     {
@@ -4602,7 +4612,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_db",
-      "community": 29,
+      "community": 51,
       "norm_label": "db.ts"
     },
     {
@@ -4612,7 +4622,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "server_db_globaldb",
-      "community": 29,
+      "community": 51,
       "norm_label": "globaldb"
     },
     {
@@ -4912,7 +4922,7 @@
       "source_location": "L247",
       "_origin": "ast",
       "id": "notes_index_listnotes",
-      "community": 45,
+      "community": 52,
       "norm_label": "listnotes()"
     },
     {
@@ -4922,7 +4932,7 @@
       "source_location": "L290",
       "_origin": "ast",
       "id": "notes_index_notecatalog",
-      "community": 45,
+      "community": 52,
       "norm_label": "notecatalog()"
     },
     {
@@ -4932,7 +4942,7 @@
       "source_location": "L304",
       "_origin": "ast",
       "id": "notes_index_recentnotes",
-      "community": 45,
+      "community": 52,
       "norm_label": "recentnotes()"
     },
     {
@@ -5002,7 +5012,7 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "server_pdf_storage_readpdf",
-      "community": 5,
+      "community": 0,
       "norm_label": "readpdf()"
     },
     {
@@ -5692,7 +5702,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "server_session_guard",
-      "community": 5,
+      "community": 52,
       "norm_label": "guard()"
     },
     {
@@ -6202,7 +6212,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_voice",
-      "community": 3,
+      "community": 48,
       "norm_label": "voice.ts"
     },
     {
@@ -6212,7 +6222,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "server_voice_windows",
-      "community": 3,
+      "community": 48,
       "norm_label": "windows"
     },
     {
@@ -6232,7 +6242,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "server_voice_processvoice",
-      "community": 3,
+      "community": 48,
       "norm_label": "processvoice()"
     },
     {
@@ -6242,7 +6252,7 @@
       "source_location": "L67",
       "_origin": "ast",
       "id": "server_voice_storedrecording",
-      "community": 3,
+      "community": 48,
       "norm_label": "storedrecording()"
     },
     {
@@ -6252,7 +6262,7 @@
       "source_location": "L81",
       "_origin": "ast",
       "id": "server_voice_processedit",
-      "community": 5,
+      "community": 48,
       "norm_label": "processedit()"
     },
     {
@@ -6292,7 +6302,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "e2e_keeper_spec",
-      "community": 29,
+      "community": 51,
       "norm_label": "keeper.spec.ts"
     },
     {
@@ -6302,7 +6312,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "e2e_offline_spec",
-      "community": 29,
+      "community": 51,
       "norm_label": "offline.spec.ts"
     },
     {
@@ -6322,7 +6332,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "e2e_reports_spec",
-      "community": 29,
+      "community": 51,
       "norm_label": "reports.spec.ts"
     },
     {
@@ -6332,7 +6342,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "e2e_telegram_spec",
-      "community": 44,
+      "community": 51,
       "norm_label": "telegram.spec.ts"
     },
     {
@@ -6342,7 +6352,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "e2e_typed_note_spec",
-      "community": 29,
+      "community": 51,
       "norm_label": "typed-note.spec.ts"
     },
     {
@@ -6352,7 +6362,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "e2e_voice_review_spec",
-      "community": 3,
+      "community": 51,
       "norm_label": "voice-review.spec.ts"
     },
     {
@@ -6362,7 +6372,7 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "e2e_voice_review_spec_record",
-      "community": 3,
+      "community": 51,
       "norm_label": "record()"
     },
     {
@@ -6372,7 +6382,7 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "e2e_voice_review_spec_setnumber",
-      "community": 3,
+      "community": 51,
       "norm_label": "setnumber()"
     },
     {
@@ -6382,7 +6392,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "e2e_voice_spec",
-      "community": 29,
+      "community": 51,
       "norm_label": "voice.spec.ts"
     },
     {
@@ -6572,7 +6582,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "voice_load",
-      "community": 3,
+      "community": 53,
       "norm_label": "load.ts"
     },
     {
@@ -6582,7 +6592,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "voice_load_directory",
-      "community": 3,
+      "community": 53,
       "norm_label": "directory"
     },
     {
@@ -6592,7 +6602,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "voice_load_fixture",
-      "community": 3,
+      "community": 53,
       "norm_label": "fixture"
     },
     {
@@ -6602,7 +6612,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "voice_load_fixtures",
-      "community": 3,
+      "community": 53,
       "norm_label": "fixtures"
     },
     {
@@ -6612,7 +6622,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_run_isolated",
-      "community": 29,
+      "community": 58,
       "norm_label": "run-isolated.ts"
     },
     {
@@ -6622,7 +6632,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "tests_run_isolated_require",
-      "community": 29,
+      "community": 58,
       "norm_label": "require"
     },
     {
@@ -6632,7 +6642,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "tests_run_isolated_url",
-      "community": 29,
+      "community": 58,
       "norm_label": "url"
     },
     {
@@ -6642,7 +6652,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "tests_run_isolated_env",
-      "community": 29,
+      "community": 58,
       "norm_label": "env"
     },
     {
@@ -6652,7 +6662,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "tests_run_isolated_run",
-      "community": 29,
+      "community": 58,
       "norm_label": "run()"
     },
     {
@@ -6742,7 +6752,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "unit_home_test",
-      "community": 45,
+      "community": 57,
       "norm_label": "home.test.tsx"
     },
     {
@@ -7002,7 +7012,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "unit_voice_provider_test",
-      "community": 3,
+      "community": 53,
       "norm_label": "voice-provider.test.ts"
     },
     {
@@ -7052,7 +7062,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "unit_voice_test",
-      "community": 3,
+      "community": 54,
       "norm_label": "voice.test.ts"
     },
     {
@@ -10486,6 +10496,17 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "scripts/ai-eval-text.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "scripts_ai_eval_text",
+      "target": "ai_groq_httpfailure",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "scripts/ai-eval-text.ts",
       "source_location": "L2",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -10513,6 +10534,16 @@
       "confidence_score": 1.0,
       "source": "scripts_ai_eval_text",
       "target": "ai_matching_normalizearabic"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "scripts/ai-eval-text.ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "source": "scripts_ai_eval_text",
+      "target": "scripts_ai_eval_text_evaluate",
+      "confidence_score": 1.0
     },
     {
       "relation": "imports_from",
@@ -10563,6 +10594,28 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "scripts/ai-eval-text.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "scripts_ai_eval_text",
+      "target": "text_groq"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "scripts/ai-eval-text.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "scripts_ai_eval_text",
+      "target": "text_groq_groqtextextractor"
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "scripts/ai-eval-text.ts",
       "source_location": "L3",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -10581,26 +10634,15 @@
       "target": "text_index_parseissuetext"
     },
     {
-      "relation": "imports_from",
-      "context": "import",
+      "relation": "calls",
+      "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "scripts/ai-eval-text.ts",
-      "source_location": "L4",
+      "source_location": "L13",
       "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "scripts_ai_eval_text",
-      "target": "text_openai"
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/ai-eval-text.ts",
-      "source_location": "L4",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "scripts_ai_eval_text",
-      "target": "text_openai_openaitextextractor"
+      "source": "scripts_ai_eval_text_evaluate",
+      "target": "text_index_parseissuetext",
+      "confidence_score": 1.0
     },
     {
       "relation": "imports_from",
@@ -11373,22 +11415,22 @@
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
-      "source_file": "src/ai/text/index.ts",
+      "source_file": "src/ai/text/groq.ts",
       "source_location": "L2",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "text_index",
+      "source": "text_groq",
       "target": "ai_contracts"
     },
     {
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
-      "source_file": "src/ai/text/openai.ts",
+      "source_file": "src/ai/text/index.ts",
       "source_location": "L2",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "text_openai",
+      "source": "text_index",
       "target": "ai_contracts"
     },
     {
@@ -11879,22 +11921,22 @@
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
-      "source_file": "src/ai/text/index.ts",
+      "source_file": "src/ai/text/groq.ts",
       "source_location": "L2",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "text_index",
+      "source": "text_groq",
       "target": "ai_contracts_extractor"
     },
     {
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
-      "source_file": "src/ai/text/openai.ts",
+      "source_file": "src/ai/text/index.ts",
       "source_location": "L2",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "text_openai",
+      "source": "text_index",
       "target": "ai_contracts_extractor"
     },
     {
@@ -12561,11 +12603,11 @@
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
-      "source_file": "src/ai/text/openai.ts",
+      "source_file": "src/ai/text/groq.ts",
       "source_location": "L3",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "text_openai",
+      "source": "text_groq",
       "target": "ai_groq"
     },
     {
@@ -12692,11 +12734,11 @@
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
-      "source_file": "src/ai/text/openai.ts",
+      "source_file": "src/ai/text/groq.ts",
       "source_location": "L3",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "text_openai",
+      "source": "text_groq",
       "target": "ai_groq_structured"
     },
     {
@@ -13638,6 +13680,17 @@
       "target": "text_contracts_textextraction"
     },
     {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/ai/text/groq.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "text_groq",
+      "target": "text_contracts"
+    },
+    {
       "relation": "re_exports",
       "context": "export",
       "confidence": "EXTRACTED",
@@ -13646,17 +13699,6 @@
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "text_index",
-      "target": "text_contracts"
-    },
-    {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/ai/text/openai.ts",
-      "source_location": "L4",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "text_openai",
       "target": "text_contracts"
     },
     {
@@ -13682,6 +13724,17 @@
       "target": "text_contracts_textextraction"
     },
     {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/ai/text/groq.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "text_groq",
+      "target": "text_contracts_textextraction"
+    },
+    {
       "relation": "re_exports",
       "context": "re-export",
       "confidence": "EXTRACTED",
@@ -13690,17 +13743,6 @@
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "text_index",
-      "target": "text_contracts_textextraction"
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/ai/text/openai.ts",
-      "source_location": "L4",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "text_openai",
       "target": "text_contracts_textextraction"
     },
     {
@@ -13746,6 +13788,58 @@
       "confidence_score": 1.0,
       "source": "text_index",
       "target": "text_contracts_parseddraft"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/ai/text/groq.ts",
+      "source_location": "L16",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "text_groq",
+      "target": "text_groq_catalogid"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/ai/text/groq.ts",
+      "source_location": "L20",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "text_groq",
+      "target": "text_groq_groqtextextractor"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/ai/text/groq.ts",
+      "source_location": "L6",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "text_groq",
+      "target": "text_groq_instructions"
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/unit/text.test.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "unit_text_test",
+      "target": "text_groq"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/unit/text.test.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "unit_text_test",
+      "target": "text_groq_groqtextextractor"
     },
     {
       "relation": "imports_from",
@@ -13919,58 +14013,6 @@
       "confidence_score": 1.0,
       "source": "unit_text_test",
       "target": "text_index_parseissuetext"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "src/ai/text/openai.ts",
-      "source_location": "L16",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "text_openai",
-      "target": "text_openai_catalogid"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "src/ai/text/openai.ts",
-      "source_location": "L6",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "text_openai",
-      "target": "text_openai_instructions"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "src/ai/text/openai.ts",
-      "source_location": "L20",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "text_openai",
-      "target": "text_openai_openaitextextractor"
-    },
-    {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/unit/text.test.ts",
-      "source_location": "L5",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "unit_text_test",
-      "target": "text_openai"
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/unit/text.test.ts",
-      "source_location": "L5",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "unit_text_test",
-      "target": "text_openai_openaitextextractor"
     },
     {
       "relation": "contains",
@@ -33570,5 +33612,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "fb0d9624c85dcb77a62e68df5efa9c5e27c4e7fd"
+  "built_at_commit": "c1730328caed1275a8281d7d5513162f6b7bc49f"
 }

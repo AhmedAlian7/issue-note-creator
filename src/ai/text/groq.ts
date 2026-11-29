@@ -17,7 +17,7 @@ function catalogId(ids: string[]) {
   return ids.length ? z.enum(ids).nullable() : z.null();
 }
 
-export const openaiTextExtractor: Extractor<TextExtraction> = {
+export const groqTextExtractor: Extractor<TextExtraction> = {
   extract(text, catalog, options) {
     const schema = textExtraction.extend({
       customerId: catalogId(catalog.customers.map(({ id }) => id)),
@@ -29,13 +29,8 @@ export const openaiTextExtractor: Extractor<TextExtraction> = {
     return structured(
       schema,
       instructions,
-      { text, ...catalog, hints: options?.hints },
-      {
-        baseUrl: "https://api.openai.com/v1/",
-        key: process.env.OPENAI_API_KEY,
-        model: process.env.OPENAI_PARSE_MODEL ?? "gpt-4.1-mini",
-        signal: options?.signal,
-      },
+      { ...catalog, text, hints: options?.hints },
+      options?.signal,
     );
   },
 };

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { FakeExtractor } from "@/ai/fakes";
 import { parseIssueText, type TextExtraction } from "@/ai/text";
 import { firstNote, normalizeIssueText } from "@/ai/text/rules";
-import { openaiTextExtractor } from "@/ai/text/openai";
+import { groqTextExtractor } from "@/ai/text/groq";
 import { catalog } from "../fixtures/telegram/catalog";
 import { fixtures } from "../fixtures/telegram/cases";
 
@@ -135,7 +135,7 @@ describe("issue text", () => {
     expect(onFallback).toHaveBeenCalledTimes(3);
   });
 
-  it("sends text and catalog allowlists with a strict schema to OpenAI", async () => {
+  it("sends text and catalog allowlists with a strict schema to Groq", async () => {
     const { text, response, expected } = fixtures[0];
     const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(
       new Response(
@@ -144,16 +144,21 @@ describe("issue text", () => {
         }),
       ),
     );
-    vi.stubEnv("OPENAI_API_KEY", "test-key");
+    vi.stubEnv("GROQ_API_KEY", "test-key");
+    vi.stubEnv("PARSE_MODEL", "openai/gpt-oss-120b");
     vi.stubGlobal("fetch", fetch);
     try {
       expect(
-        await parseIssueText(text, { catalog, extractor: openaiTextExtractor }),
+        await parseIssueText(text, { catalog, extractor: groqTextExtractor }),
       ).toEqual(expected);
       expect(fetch).toHaveBeenCalledTimes(1);
       const [[url, init]] = fetch.mock.calls;
-      expect(url).toBe("https://api.openai.com/v1/chat/completions");
+      expect(url).toBe("https://api.groq.com/openai/v1/chat/completions");
+      expect(new Headers(init?.headers).get("Authorization")).toBe(
+        "Bearer test-key",
+      );
       const body = JSON.parse(String(init?.body));
+      expect(body.model).toBe("openai/gpt-oss-120b");
       expect(JSON.parse(body.messages[1].content)).toMatchObject({
         text: normalizeIssueText(text),
         ...catalog,
@@ -163,10 +168,8 @@ describe("issue text", () => {
         schema: {
           properties: {
             customerId: {
-              anyOf: [
-                { enum: catalog.customers.map(({ id }) => id) },
-                { type: "null" },
-              ],
+              type: ["string", "null"],
+              enum: [...catalog.customers.map(({ id }) => id), null],
             },
           },
         },
