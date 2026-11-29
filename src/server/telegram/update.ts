@@ -48,15 +48,23 @@ export function projectUpdate(input: z.infer<typeof updateInput>) {
         ? "new"
         : text === "/cancel"
           ? "cancel"
-          : text.startsWith("/")
-            ? "help"
-            : "other";
+          : text === "/last"
+            ? "last"
+            : /^\/resend(?:\s|$)/u.test(text)
+              ? "resend"
+              : text.startsWith("/")
+                ? "help"
+                : "other";
   return {
     updateId: input.update_id,
     senderId: from.id,
     chatId: msg.chat.id,
     callbackId: callback?.id,
     callbackData: callback?.data,
+    messageId: msg.message_id,
+    edited: Boolean(input.edited_message && !callback),
+    resendNumber:
+      command === "resend" && !oversized ? text.slice(7).trim() : undefined,
     command,
     text: command === "other" && !callback && !oversized ? text : undefined,
     codeHash: start && start[1] ? digest(start[1]) : undefined,

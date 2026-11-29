@@ -1,8 +1,9 @@
 import { ar } from "@/lib/i18n";
 import { firstNote, looksLikeIssueNote } from "@/ai/text/rules";
 import { productInput } from "@/lib/inputs";
-import { draftPrompt, questionPages, reviewReply } from "./messages";
+import { draftPrompt, questionPages } from "./messages";
 import {
+  editFields,
   initialSession,
   type Action,
   type Candidate,
@@ -32,9 +33,16 @@ function start(
 ): Transition {
   const fresh =
     target === "all" ? initialSession(session.draftVersion + 1) : session;
+  const origin =
+    event.type === "text" ? event.messageId : session.prompt?.messageId;
   return {
     session: {
       ...fresh,
+      ...(target === "all" && {
+        originalMessageId: origin ?? null,
+        messageId:
+          event.type === "text" && event.edited ? session.messageId : null,
+      }),
       state: "PARSING",
       parse: { updateId: event.id, text, target },
       prompt: null,
@@ -121,9 +129,19 @@ function applyCandidate(
   if (line) {
     line.productId = candidate.id;
     line.level = "GREEN";
+    if (!line.candidates.some(({ id }) => id === candidate.id))
+      line.candidates = [
+        { ...candidate, score: 1 },
+        ...line.candidates.slice(0, 2),
+      ];
   } else {
     note.customer.id = candidate.id;
     note.customer.level = "GREEN";
+    if (!note.customer.candidates.some(({ id }) => id === candidate.id))
+      note.customer.candidates = [
+        { ...candidate, score: 1 },
+        ...note.customer.candidates.slice(0, 2),
+      ];
   }
   note.flags.unknownWordsDetected =
     Boolean(note.customer.spokenText && !note.customer.id) ||
@@ -285,6 +303,7 @@ function button(session: Session, data: string, event: Event): Transition {
   const unchanged = { session, actions: [] };
   if (version !== String(session.draftVersion) || extra || !id)
     return unchanged;
+  if (type === "r") return reviewButton(session, id, option, event);
   if (type === "d" && String(session.prompt?.id) === id && session.prompt) {
     if (option === "k")
       return {
@@ -331,12 +350,124 @@ function button(session: Session, data: string, event: Event): Transition {
     : unchanged;
 }
 
+function recordEdit(
+  session: Session,
+  event: Extract<Event, { type: "reviewed" }>,
+) {
+  const previous = session.notes[0];
+  const updated = {
+    ...session,
+    notes: [event.note, ...session.notes.slice(1)],
+    history: [
+      ...session.history.slice(-9),
+      { note: previous, changed: session.changed, removed: session.removed },
+    ],
+    changed: event.changed,
+    removed: event.removed,
+    draftVersion: session.draftVersion + 1,
+    confirmCallback: null,
+    edit: null,
+    page: 0,
+  };
+  updated.questions = [
+    ...session.questions.filter((q) => q.note !== 0),
+    ...questionsFor(updated, 0, [], event).filter(
+      (q) => q.kind !== "unusual" || event.quantityChanges.includes(q.line!),
+    ),
+  ];
+  return ready(updated);
+}
+
+function reviewButton(
+  session: Session,
+  action: string,
+  option: string | undefined,
+  event: Event,
+): Transition {
+  const unchanged = { session, actions: [] };
+  if (event.type !== "button") return unchanged;
+  if (event.messageId !== undefined && event.messageId !== session.messageId)
+    return unchanged;
+  if (
+    action === "undo" &&
+    !option &&
+    !session.receipt &&
+    (session.state === "REVIEW" || session.state === "NEEDS_INFO")
+  ) {
+    const before = session.history.at(-1);
+    if (before)
+      return ready({
+        ...session,
+        notes: [before.note, ...session.notes.slice(1)],
+        history: session.history.slice(0, -1),
+        changed: before.changed,
+        removed: before.removed,
+        questions: session.questions.filter((q) => q.note !== 0),
+        draftVersion: session.draftVersion + 1,
+        confirmCallback: null,
+        edit: null,
+        page: 0,
+      });
+  }
+  if (session.state !== "REVIEW") return unchanged;
+  if (
+    action === "confirm" &&
+    !option &&
+    !session.edit &&
+    event.callbackId &&
+    session.confirmCallback !== event.callbackId
+  )
+    return {
+      session,
+      actions: [{ type: "confirm", callbackId: event.callbackId }],
+    };
+  if (session.receipt) return unchanged;
+  if (action === "cancel" && !option)
+    return handle(session, { ...event, type: "cancel" });
+  if (action === "back" && !option) return ready({ ...session, edit: null });
+  const line = option && /^\d{1,2}$/u.test(option) ? Number(option) : 0;
+  if ((option && !/^\d{1,2}$/u.test(option)) || !session.notes[0].lines[line])
+    return unchanged;
+  if (action === "delete" && option)
+    return recordEdit(session, {
+      ...event,
+      type: "reviewed",
+      changed: [],
+      removed: true,
+      quantityChanges: [],
+      note: {
+        ...session.notes[0],
+        lines: session.notes[0].lines.filter((_, i) => i !== line),
+      },
+    });
+  if (
+    action === "menu" ||
+    action === "line" ||
+    editFields.some((field) => field === action)
+  )
+    return ready({
+      ...session,
+      edit: { field: action as NonNullable<Session["edit"]>["field"], line },
+    });
+  return unchanged;
+}
+
 function handle(session: Session, event: Event): Transition {
   const unchanged = { session, actions: [] };
   const open =
     session.state === "NEEDS_INFO" ||
     session.state === "REVIEW" ||
     session.state === "PARSING";
+  if (session.receipt && session.state === "REVIEW" && event.type !== "button")
+    return event.type === "tick"
+      ? unchanged
+      : { session, actions: [reply(t.deliveryFailed)] };
+  if (event.type === "text" && event.edited)
+    return (session.state === "REVIEW" || session.state === "NEEDS_INFO") &&
+      event.messageId &&
+      event.messageId === session.originalMessageId
+      ? start(session, event, event.text, "all")
+      : unchanged;
   if (event.type === "cancel")
     return {
       session: {
@@ -347,12 +478,21 @@ function handle(session: Session, event: Event): Transition {
     };
   if (
     event.type === "new" ||
-    (event.type === "text" && open && looksLikeIssueNote(event.text))
+    (event.type === "text" &&
+      open &&
+      !session.edit &&
+      looksLikeIssueNote(event.text))
   ) {
     if (!open) return { session, actions: [reply(t.newReady)] };
     const next = {
       ...session,
-      prompt: { id: event.id, text: event.type === "text" ? event.text : null },
+      prompt: {
+        id: event.id,
+        text: event.type === "text" ? event.text : null,
+        ...(event.type === "text" && event.messageId
+          ? { messageId: event.messageId }
+          : {}),
+      },
     };
     return { session: next, actions: [draftPrompt(next)] };
   }
@@ -364,10 +504,11 @@ function handle(session: Session, event: Event): Transition {
       actions: [
         session.questions.length
           ? { type: "answer", text: event.text }
-          : reply(reviewReply(session)),
+          : { type: "reviewEdit", text: event.text },
       ],
     };
   }
+  if (event.type === "reviewed") return recordEdit(session, event);
   if (event.type === "parsed" && session.parse) {
     const target = session.parse.target;
     let next = { ...session, parse: null };
@@ -462,7 +603,10 @@ function handle(session: Session, event: Event): Transition {
 }
 
 export function transition(session: Session, event: Event): Transition {
-  if (session.state === "REVIEW" || session.state === "NEEDS_INFO") {
+  if (
+    (session.state === "REVIEW" || session.state === "NEEDS_INFO") &&
+    !session.receipt
+  ) {
     if (event.now >= session.expiresAt) {
       const expired = {
         ...initialSession(session.draftVersion + 1),
@@ -510,4 +654,4 @@ export function transition(session: Session, event: Event): Transition {
   };
 }
 
-export { questionPages, reviewReply };
+export { questionPages };

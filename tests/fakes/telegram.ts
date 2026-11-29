@@ -2,7 +2,12 @@ import type { Keyboard, TelegramApi } from "@/server/telegram/api";
 export class FakeTelegramApi implements TelegramApi {
   messages: { chatId: number; text: string; keyboard?: Keyboard }[] = [];
   callbacks: { id: string; text?: string }[] = [];
-  documents: { chatId: number; bytes: Uint8Array; filename: string }[] = [];
+  documents: {
+    chatId: number;
+    bytes: Uint8Array;
+    filename: string;
+    caption?: string;
+  }[] = [];
   async sendMessage(chatId: number, text: string, keyboard?: Keyboard) {
     this.messages.push({ chatId, text, ...(keyboard && { keyboard }) });
     return { message_id: this.messages.length };
@@ -22,8 +27,13 @@ export class FakeTelegramApi implements TelegramApi {
   async answerCallbackQuery(id: string, text?: string) {
     this.callbacks.push({ id, text });
   }
-  async sendDocument(chatId: number, bytes: Uint8Array, filename: string) {
-    this.documents.push({ chatId, bytes, filename });
+  async sendDocument(
+    chatId: number,
+    bytes: Uint8Array,
+    filename: string,
+    caption?: string,
+  ) {
+    this.documents.push({ chatId, bytes, filename, caption });
   }
   async getMe() {
     return { id: 1, username: "warehouse_test_bot" };

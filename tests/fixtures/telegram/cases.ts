@@ -1,7 +1,7 @@
 import { match } from "../../../src/ai/matching";
 import type { ParsedDraft, TextExtraction } from "../../../src/ai/text";
 import { catalog } from "./catalog";
-import realMessages from "./real-inputs.json";
+import realMessages from "./real-inputs.json" with { type: "json" };
 
 type Item = [
   spokenText: string,

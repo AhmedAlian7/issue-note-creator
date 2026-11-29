@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { ar } from "@/lib/i18n";
 import { db } from "@/server/db";
+import { renderNotePdf } from "@/pdf/render-note-pdf";
 import {
   draftData,
   question,
@@ -23,7 +24,16 @@ import { fixtures } from "../fixtures/telegram/cases";
 const mock = vi.hoisted(() => ({
   answer: vi.fn(),
   extract: vi.fn(),
+  edits: vi.fn(),
 }));
+vi.mock("@/ai/groq", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/ai/groq")>()),
+  extractEdits: mock.edits,
+}));
+vi.mock("@/pdf/render-note-pdf", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/pdf/render-note-pdf")>();
+  return { ...actual, renderNotePdf: vi.fn(actual.renderNotePdf) };
+});
 vi.mock("@/ai/text/groq", () => ({
   groqTextExtractor: { extract: mock.extract },
 }));
@@ -71,6 +81,7 @@ beforeAll(async () => {
   vi.stubEnv("PARSE_MODEL", "fixture");
   mock.extract.mockRejectedValue(new Error("Use T2 rules"));
   mock.answer.mockResolvedValue([]);
+  mock.edits.mockResolvedValue({ draft: { operations: [] } });
   await db.customer.createMany({
     data: catalog.customers.map((row) => ({ ...row, id: ids[row.id] })),
   });
@@ -79,10 +90,13 @@ beforeAll(async () => {
       .filter((row) => row.id !== "tokyo")
       .map((row) => ({ ...row, id: ids[row.id] })),
   });
+  await db.customer.create({
+    data: { nameAr: "شركة ريجنسي", aliases: ["ريجنسي"] },
+  });
 });
 afterAll(() => vi.unstubAllEnvs());
 
-async function linked() {
+async function linked(role: "KEEPER" | "ADMIN" = "KEEPER") {
   const id = randomUUID();
   const chatId = nextChatId++;
   await db.user.create({
@@ -90,7 +104,7 @@ async function linked() {
       id,
       name: "أمين التجربة",
       username: id,
-      role: "KEEPER",
+      role,
       telegramLink: { create: { telegramUserId: chatId, chatId } },
     },
   });
@@ -215,10 +229,8 @@ it("asks one numbered message for the T2 example with missing and uncertain deta
     productId: created[0].id,
     remarks: "لفندق الكارما",
   });
-  expect(chat.api.messages[0]).toMatchObject({
-    text: t.ready,
-    keyboard: undefined,
-  });
+  expect(chat.api.messages[0].text).toContain(t.previewTitle);
+  expect(chat.button(t.confirm)).toMatch(/^r:/u);
   expect(
     await db.auditLog.count({
       where: { userId: chat.id, entityId: created[0].id, action: "create" },
@@ -289,7 +301,7 @@ it("splits all notes and asks only the newly discovered questions in the origina
   expect(
     mockNote(await chat.session()).map((note) => note.customer.id),
   ).toEqual([ids.menon, ids.palace, ids.menon]);
-  expect(chat.api.messages[0].text).toBe(t.splitReady);
+  expect(chat.api.messages[0].text).toContain(t.previewMore(2));
 });
 
 it("honors draft expiry and quantity Settings and issues one reminder", async () => {
@@ -392,7 +404,6 @@ it("queues messages while PARSING and processes them in order", async () => {
       { timeout: 10000 },
     );
     expect(chat.api.messages.map((message) => message.text)).toEqual([
-      t.ready,
       t.cancel,
     ]);
     expect(
@@ -417,5 +428,181 @@ it("uses T2 without asking about GREEN matches when the example catalog is compl
   expect(extraction.lines.every((line) => line.level === "GREEN")).toBe(true);
   await chat.send("اذن مينون 3 ثنائيه سيدني لفندق الكارما");
   expect((await chat.session()).state).toBe("REVIEW");
-  expect(chat.api.messages.at(-1)?.text).toBe(t.ready);
+  expect(chat.api.messages.at(-1)?.text).toContain(t.previewTitle);
 });
+
+it("applies every button edit in place, asks about unmatched replacements, and cancels", async () => {
+  const chat = await linked();
+  await chat.send("اذن مينون 3 ثنائيه سيدني\n2 ثلاثيه جولد");
+  const press = (label: string) => chat.press(chat.button(label));
+  const line = async (label: string, serial = "01") => {
+    await press(t.edit);
+    await press(serial + " · ");
+    await press(label);
+  };
+  const draft = async () => mockNote(await chat.session())[0];
+  await line(t.changeQuantity);
+  await chat.send("٨");
+  expect((await draft()).lines[0].quantity).toBe(8);
+  expect(chat.api.messages[0].text).toContain("✦");
+  await line(t.changeProduct);
+  await chat.send("فوتيه سيدني");
+  expect((await draft()).lines[0].productId).toBe(ids["sydney-1"]);
+  await line(t.setRemarks);
+  await chat.send("فندق الكارما");
+  expect((await draft()).lines[0].remarks).toBe("فندق الكارما");
+  await line(t.setRemarks);
+  await chat.send("مسح");
+  expect((await draft()).lines[0].remarks).toBeNull();
+  await line(t.deleteLine, "02");
+  expect((await draft()).lines).toHaveLength(1);
+  expect(chat.api.messages[0].text).toContain(t.previewRemoved);
+  await press(t.edit);
+  await press(t.addLine);
+  await chat.send("٢ كرسي غير معروف إطلاقا");
+  expect((await chat.session()).state).toBe("NEEDS_INFO");
+  expect(questions(await chat.session())[0].kind).toBe("product");
+  await press(t.undo);
+  expect((await draft()).lines).toHaveLength(1);
+  await press(t.edit);
+  await press(t.changeCustomer);
+  await chat.send("ريجنسي");
+  expect(chat.api.messages[0].text).toContain("شركة ريجنسي");
+  await press(t.cancelButton);
+  expect((await chat.session()).state).toBe("CANCELLED");
+  expect(chat.api.messages).toHaveLength(1);
+  expect(chat.api.messages[0].text).toBe(t.cancel);
+});
+
+it("applies the five text examples and retains ten undo levels", async () => {
+  const chat = await linked();
+  const unknownProduct = "كرسي ميلانو";
+  await chat.send(sample.replace("كرسي طوكيو", unknownProduct));
+  mock.answer.mockImplementationOnce(async (session: Session) =>
+    session.questions.flatMap<Resolution>((q) => {
+      const base = {
+        questionId: q.id,
+        choice: null,
+        quantity: null,
+        text: null,
+      };
+      if (q.kind !== "product") return [];
+      return [
+        q.line === 4
+          ? { ...base, action: "new" }
+          : { ...base, action: "pick", choice: 1 },
+      ];
+    }),
+  );
+  await chat.send("رد");
+  await chat.send(unknownProduct);
+  await chat.press(chat.button(t.confirmProduct));
+  const draft = async () => mockNote(await chat.session())[0];
+  await chat.send(`خلي ${unknownProduct} 8`);
+  expect((await draft()).lines[4].quantity).toBe(8);
+  await chat.send("شيل السطر التالت");
+  expect((await draft()).lines[2].productId).toBe(ids["sydney-2"]);
+  await chat.send("ضيف 2 فوتيه سيدني");
+  expect((await draft()).lines.at(-1)).toMatchObject({
+    productId: ids["sydney-1"],
+    quantity: 2,
+  });
+  await chat.send("العميل ريجنسي مش مينون");
+  expect(chat.api.messages[0].text).toContain("شركة ريجنسي");
+  await chat.send("ضيف ملاحظة فندق الكارما");
+  expect(
+    (await draft()).lines.every((line) => line.remarks === "فندق الكارما"),
+  ).toBe(true);
+  expect(mock.edits).toHaveBeenCalledWith(
+    "ضيف ملاحظة فندق الكارما",
+    expect.objectContaining({
+      customerId: (await draft()).customer.id,
+      lines: expect.arrayContaining([
+        expect.objectContaining({ productId: ids["sydney-1"] }),
+      ]),
+    }),
+    expect.anything(),
+    expect.any(AbortSignal),
+  );
+  for (let quantity = 9; quantity < 19; quantity++)
+    await chat.send(`خلي ${unknownProduct} ${quantity}`);
+  for (let i = 0; i < 10; i++) await chat.press(chat.button(t.undo));
+  expect((await draft()).lines[3].quantity).toBe(8);
+  expect(() => chat.button(t.undo)).toThrow();
+  expect(chat.api.messages).toHaveLength(1);
+}, 30000);
+
+it("reparses only the original edited message and invalidates its old confirm button", async () => {
+  const chat = await linked();
+  const original = chat.textUpdate("اذن مينون 3 ثنائيه سيدني");
+  await chat.dispatch(original);
+  const stale = chat.button(t.confirm);
+  const unrelated = chat.textUpdate("3");
+  await chat.edit(unrelated, "اذن مينون 5 ثنائيه سيدني");
+  expect(mockNote(await chat.session())[0].lines[0].quantity).toBe(3);
+  await chat.edit(original, "اذن ريجنسي\nثنائيه سيدني");
+  expect((await chat.session()).state).toBe("NEEDS_INFO");
+  await chat.press(stale);
+  expect(chat.api.documents).toHaveLength(0);
+  await chat.send("5");
+  expect((await chat.session()).state).toBe("REVIEW");
+  expect(chat.api.messages[0].text).toContain("شركة ريجنسي");
+  expect(mockNote(await chat.session())[0].lines[0].quantity).toBe(5);
+  expect(chat.api.messages).toHaveLength(1);
+});
+
+it("keeps the draft when rendering fails and retries delivery using the same issued note", async () => {
+  const chat = await linked();
+  await chat.send("اذن مينون 3 ثنائيه سيدني");
+  const renderer = vi.mocked(renderNotePdf);
+  renderer.mockRejectedValueOnce(new Error("render failed"));
+  const first = chat.buttonUpdate(chat.button(t.confirm));
+  await chat.dispatch(first);
+  await chat.dispatch(first);
+  expect((await chat.session()).state).toBe("REVIEW");
+  expect(chat.api.messages[0].text).toContain(t.confirmFailed);
+  expect(await db.issueNote.count({ where: { createdById: chat.id } })).toBe(0);
+  const transport = vi
+    .spyOn(chat.api, "sendDocument")
+    .mockRejectedValueOnce(new Error("send failed"));
+  renderer.mockResolvedValueOnce(
+    Buffer.from("%PDF-test") as Awaited<ReturnType<typeof renderNotePdf>>,
+  );
+  await chat.press(chat.button(t.confirm));
+  const note = await db.issueNote.findFirstOrThrow({
+    where: { createdById: chat.id },
+  });
+  expect((await chat.session()).state).toBe("REVIEW");
+  expect(chat.api.messages[0].text).toContain(t.deliveryFailed);
+  const retry = chat.button(t.retryPdf);
+  const duplicate = chat.buttonUpdate(retry);
+  await Promise.all([
+    chat.dispatch(duplicate),
+    chat.press(retry),
+    chat.dispatch(duplicate),
+  ]);
+  expect((await chat.session()).state).toBe("CONFIRMED");
+  expect(await db.issueNote.count({ where: { createdById: chat.id } })).toBe(1);
+  expect(chat.api.documents).toHaveLength(1);
+  expect(transport).toHaveBeenCalledTimes(2);
+  expect(chat.api.documents[0].filename).toBe(`issue-note-${note.number}.pdf`);
+  expect(chat.api.messages[0].text).toContain(t.confirmed);
+
+  await chat.send("/last");
+  await chat.press(chat.button(t.pdfCaption(note.number!, "شركة MENON")));
+  expect(chat.api.documents).toHaveLength(2);
+  await chat.send(`/resend ${note.number}`);
+  expect(chat.api.documents).toHaveLength(3);
+  const outsider = await linked();
+  await outsider.send("/last");
+  expect(outsider.api.messages.at(-1)?.text).toBe(t.lastEmpty);
+  await outsider.send(`/resend ${note.number}`);
+  await outsider.press(`pdf:${note.id}`);
+  expect(outsider.api.messages.at(-1)?.text).toBe(t.resendMissing);
+  expect(outsider.api.documents).toHaveLength(0);
+  const admin = await linked("ADMIN");
+  await admin.send("/last");
+  expect(admin.api.messages.at(-1)?.text).toBe(t.lastEmpty);
+  await admin.send(`/resend ${note.number}`);
+  expect(admin.api.documents).toHaveLength(1);
+}, 30000);

@@ -14,23 +14,23 @@ export function conversation(chatId: number) {
   };
   const textUpdate = (text: string) => ({
     update_id: nextUpdateId++,
-    message: { ...message, text },
+    message: { ...message, text, message_id: nextUpdateId },
   });
   function dispatch(input: unknown) {
     const update = projectUpdate(updateInput.parse(input));
     if (!update) throw new Error("Simulator produced an invalid update");
     return handleUpdate(update, api);
   }
-  const press = (data: string) =>
-    dispatch({
-      update_id: nextUpdateId++,
-      callback_query: {
-        id: String(nextUpdateId),
-        data,
-        from: message.from,
-        message,
-      },
-    });
+  const buttonUpdate = (data: string) => ({
+    update_id: nextUpdateId++,
+    callback_query: {
+      id: String(nextUpdateId),
+      data,
+      from: message.from,
+      message,
+    },
+  });
+  const press = (data: string) => dispatch(buttonUpdate(data));
   const button = (label: string, keyboard?: Keyboard) => {
     const options = (keyboard ?? api.messages.at(-1)?.keyboard)?.flat() ?? [];
     const exact = options.find((item) => item.text === label);
@@ -41,10 +41,16 @@ export function conversation(chatId: number) {
   return {
     api,
     textUpdate,
+    buttonUpdate,
     dispatch,
     button,
     press,
     send: (text: string) => dispatch(textUpdate(text)),
+    edit: (original: ReturnType<typeof textUpdate>, text: string) =>
+      dispatch({
+        update_id: nextUpdateId++,
+        edited_message: { ...original.message, text },
+      }),
     session: () => db.telegramSession.findUniqueOrThrow({ where: { chatId } }),
   };
 }

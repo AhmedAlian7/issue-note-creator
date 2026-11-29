@@ -19,6 +19,12 @@ const detail = {
   pdf: { select: { byteSize: true } },
 } as const;
 type Note = Prisma.IssueNoteGetPayload<{ include: typeof detail }>;
+type TelegramConfirmation = {
+  source: "TELEGRAM";
+  telegramUserId: number;
+  fields: unknown;
+  checkpoint: (tx: Tx, noteId: string) => Promise<void>;
+};
 export class NoteConflict extends Error {}
 const cairo = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Africa/Cairo",
@@ -176,10 +182,37 @@ export async function confirmNote(
   key: string,
   expected?: string,
   requestedNumber?: number,
+  telegram?: TelegramConfirmation,
 ) {
   authorize(actor, "note.confirm");
   return issueTransaction(async (tx, pdfPath) => {
-    const before = await find(tx, actor, key, true);
+    let before: Note;
+    if (telegram) {
+      const existing = await tx.issueNote.findUnique({
+        where: { id: id.parse(key) },
+        include: detail,
+      });
+      if (existing) {
+        if (
+          existing.source !== "TELEGRAM" ||
+          existing.createdById !== actor.id ||
+          !existing.number
+        )
+          throw new NoteConflict();
+        await telegram.checkpoint(tx, existing.id);
+        return existing;
+      }
+      before = await tx.issueNote.create({
+        data: {
+          id: key,
+          ...fields(telegram.fields),
+          source: telegram.source,
+          createdById: actor.id,
+          date: today(),
+        },
+        include: detail,
+      });
+    } else before = await find(tx, actor, key, true);
     requireCurrentDraft(before, expected);
     const prior = before.supersedesId
       ? await find(tx, actor, before.supersedesId, true)
@@ -195,8 +228,62 @@ export async function confirmNote(
       prior?.number ?? (await allocateNumber(tx, requestedNumber)),
       pdfPath,
     );
-    await audit(tx, actor.id, "confirm", "IssueNote", key, before, note);
+    await audit(
+      tx,
+      actor.id,
+      "confirm",
+      "IssueNote",
+      key,
+      before,
+      telegram
+        ? { ...note, telegramUserId: String(telegram.telegramUserId) }
+        : note,
+    );
+    if (telegram) await telegram.checkpoint(tx, note.id);
     return note;
+  });
+}
+
+export async function recentIssuedNotes(actor: Actor) {
+  authorize(actor, "note.read");
+  return db.issueNote.findMany({
+    where: {
+      createdById: actor.id,
+      status: "CONFIRMED",
+      NOT: { successor: { is: { status: { not: "DRAFT" } } } },
+    },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: 5,
+    select: { id: true, number: true, customer: { select: { nameAr: true } } },
+  });
+}
+
+export async function issuedNoteByNumber(actor: Actor, number: number) {
+  authorize(actor, "note.read");
+  return db.issueNote.findFirst({
+    where: { number, status: { not: "DRAFT" }, ...scope(actor) },
+    orderBy: { version: "desc" },
+    select: {
+      id: true,
+      number: true,
+      pdfPath: true,
+      customer: { select: { nameAr: true } },
+    },
+  });
+}
+
+export async function issuedNoteById(actor: Actor, key: string) {
+  authorize(actor, "note.read");
+  const parsed = id.safeParse(key);
+  if (!parsed.success) return null;
+  return db.issueNote.findFirst({
+    where: { id: parsed.data, status: { not: "DRAFT" }, ...scope(actor) },
+    select: {
+      id: true,
+      number: true,
+      pdfPath: true,
+      customer: { select: { nameAr: true } },
+    },
   });
 }
 export async function supersedeNote(

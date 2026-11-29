@@ -1,10 +1,13 @@
 import { GrammyError } from "grammy";
+import { createHash } from "node:crypto";
 import { z } from "zod";
 import { match, normalize } from "@/ai/matching";
 import { parseIssueText, type ParsedDraft } from "@/ai/text";
 import { groqTextExtractor } from "@/ai/text/groq";
 import { firstNote } from "@/ai/text/rules";
 import { productInput } from "@/lib/inputs";
+import { ar } from "@/lib/i18n";
+import { confirmNote, issuedNoteById } from "../../notes";
 import { loadAiContext } from "../../ai-catalog";
 import { changeCatalog } from "../../catalog";
 import { db, type Prisma } from "../../db";
@@ -12,8 +15,11 @@ import type { Actor } from "../../permissions";
 import { learnAlias } from "../../voice-alias";
 import type { TelegramApi } from "../api";
 import { botEnabled } from "../accounts";
+import { sendNotePdf } from "../documents";
+import { reviewMessage } from "../preview";
 import { directAnswer, interpretAnswer } from "./answers";
-import { questionPages, reviewReply, transition } from "./index";
+import { questionPages, transition } from "./index";
+import { reviewEdits } from "./review-edits";
 import {
   draftData,
   initialSession,
@@ -51,8 +57,9 @@ async function lockedSession(
   chatId: number,
   userId: string,
 ) {
-  // Use the user row also locked by revokeLink to keep revocation and writes ordered.
-  await tx.$queryRaw`SELECT id FROM "User" WHERE id=${userId} FOR UPDATE`;
+  // Serialize with revocation and other conversation events while allowing the
+  // notes transaction to acquire foreign-key locks on the same user.
+  await tx.$queryRaw`SELECT id FROM "User" WHERE id=${userId} FOR NO KEY UPDATE`;
   const link = await tx.telegramLink.findUnique({
     where: { userId },
     include: { user: { select: { active: true, role: true } } },
@@ -136,6 +143,65 @@ async function apply(
 ) {
   let session = previous;
   let redraw = false;
+  let notice: string | undefined;
+  const t = ar.telegram;
+  async function confirm(callbackId: string) {
+    session = { ...session, confirmCallback: callbackId, edit: null };
+    const [draft, ...remaining] = session.notes;
+    const hash = createHash("sha256")
+      .update(`telegram:${actor.id}:${chatId}:${session.messageId}:${session.draftVersion}`)
+      .digest("hex");
+    const id = `${hash.slice(0, 8)}-${hash.slice(8, 12)}-8${hash.slice(13, 16)}-8${hash.slice(17, 20)}-${hash.slice(20, 32)}`;
+    const receipt = session.receipt ?? id;
+    try {
+      if (!session.receipt) {
+        await confirmNote(actor, id, undefined, undefined, {
+          source: "TELEGRAM",
+          telegramUserId: chatId,
+          fields: {
+            customerId: draft.customer.id,
+            lines: draft.lines.map(({ productId, quantity, remarks }) => ({
+              productId,
+              quantity,
+              remarks,
+            })),
+          },
+          checkpoint: (issueTx, noteId) =>
+            save(issueTx, chatId, actor.id, { ...session, receipt: noteId }),
+        });
+        session = { ...session, receipt: id };
+      }
+    } catch {
+      notice = t.confirmFailed;
+      redraw = true;
+      return;
+    }
+    let caption: string;
+    try {
+      const note = await issuedNoteById(actor, receipt);
+      if (!note?.number || !(await sendNotePdf(api, chatId, note)))
+        throw new Error("Stored note PDF unavailable");
+      caption = t.pdfCaption(note.number, note.customer.nameAr);
+    } catch {
+      notice = t.deliveryFailed;
+      redraw = true;
+      return;
+    }
+    const confirmed = session.messageId;
+    session = {
+      ...initialSession(session.draftVersion + 1),
+      state: remaining.length ? "REVIEW" : "CONFIRMED",
+      notes: remaining,
+      expiresAt: event.now + event.settings.ttl,
+      originalMessageId: null,
+    };
+    const text = t.confirmed + "\n" + caption;
+    if (confirmed !== null)
+      await edit(api, chatId, confirmed, text).catch(() => {
+        console.error("Telegram confirmation preview update failed");
+      });
+    redraw = remaining.length > 0;
+  }
   async function step(event: Event) {
     const next = transition(session, event);
     session = next.session;
@@ -165,6 +231,18 @@ async function apply(
           });
           break;
         }
+        case "reviewEdit": {
+          const result = await reviewEdits(tx, session, action.text);
+          if (result) await step({ ...event, type: "reviewed", ...result });
+          else {
+            notice = t.editInvalid;
+            redraw = true;
+          }
+          break;
+        }
+        case "confirm":
+          await confirm(action.callbackId);
+          break;
         case "lookup": {
           const { catalog, limits } = await loadAiContext(tx);
           const entries =
@@ -235,10 +313,13 @@ async function apply(
         : await edit(api, chatId, session.messageId, text, keyboard);
     session = { ...session, page, messageId };
   } else if (redraw && session.state === "REVIEW") {
-    const text = reviewReply(session);
-    if (session.messageId === null) await api.sendMessage(chatId, text);
-    else await edit(api, chatId, session.messageId, text);
-    session = { ...session, messageId: null };
+    const preview = reviewMessage(session, event.now);
+    const text = notice ? notice + "\n\n" + preview.text : preview.text;
+    const messageId =
+      session.messageId === null
+        ? (await api.sendMessage(chatId, text, preview.keyboard)).message_id
+        : await edit(api, chatId, session.messageId, text, preview.keyboard);
+    session = { ...session, messageId };
   }
   if (session !== previous) await save(tx, chatId, actor.id, session);
   return session.parse;
@@ -321,7 +402,7 @@ export async function converse(
         if (!pending) await markProcessed(tx, input.id);
         return pending;
       },
-      { timeout: 30_000 },
+      { timeout: 210_000 },
     );
   let pending = await processEvent();
   while (pending) {

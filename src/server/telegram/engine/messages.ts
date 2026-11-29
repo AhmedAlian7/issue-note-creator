@@ -61,6 +61,10 @@ export function questionPages(session: Session) {
         callback_data: `p:${session.draftVersion}:${i + 1}`,
       });
     if (navigation.length) entry.keyboard.push(navigation);
+    if (session.history.length)
+      entry.keyboard.push([
+        { text: t.undo, callback_data: `r:${session.draftVersion}:undo` },
+      ]);
   }
   return pages;
 }
@@ -127,8 +131,4 @@ export function draftPrompt(session: Session): Action {
       ],
     ],
   };
-}
-
-export function reviewReply(session: Session) {
-  return session.notes.length > 1 ? t.splitReady : t.ready;
 }

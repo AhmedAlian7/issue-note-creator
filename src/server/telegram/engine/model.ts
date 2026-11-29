@@ -30,6 +30,18 @@ export const state = z.enum([
   "CONFIRMED",
   "CANCELLED",
 ]);
+export const editFields = [
+  "quantity",
+  "product",
+  "add",
+  "customer",
+  "remarks",
+] as const;
+const snapshot = z.object({
+  note: parsedDraft,
+  changed: z.number().array(),
+  removed: z.boolean(),
+});
 export const draftData = z.object({
   notes: parsedDraft.array(),
   parse: z
@@ -43,9 +55,28 @@ export const draftData = z.object({
       ]),
     })
     .nullable(),
-  prompt: z.object({ id: z.number(), text: z.string().nullable() }).nullable(),
+  prompt: z
+    .object({
+      id: z.number(),
+      text: z.string().nullable(),
+      messageId: z.number().optional(),
+    })
+    .nullable(),
   reminded: z.boolean(),
   page: z.int().nonnegative(),
+  originalMessageId: z.int().nullable().default(null),
+  history: snapshot.array().default([]),
+  changed: z.number().array().default([]),
+  removed: z.boolean().default(false),
+  edit: z
+    .object({
+      field: z.enum(["menu", "line", ...editFields]),
+      line: z.int().nonnegative().default(0),
+    })
+    .nullable()
+    .default(null),
+  receipt: z.string().nullable().default(null),
+  confirmCallback: z.string().nullable().default(null),
 });
 export type Session = z.infer<typeof draftData> & {
   state: z.infer<typeof state>;
@@ -67,6 +98,13 @@ export function initialSession(draftVersion = 0): Session {
     draftVersion,
     messageId: null,
     expiresAt: 0,
+    originalMessageId: null,
+    history: [],
+    changed: [],
+    removed: false,
+    edit: null,
+    receipt: null,
+    confirmCallback: null,
   };
 }
 
@@ -101,8 +139,8 @@ export type Event = {
   id: number;
   settings: Settings;
 } & (
-  | { type: "text"; text: string }
-  | { type: "button"; data: string }
+  | { type: "text"; text: string; messageId?: number; edited?: boolean }
+  | { type: "button"; data: string; callbackId?: string; messageId?: number }
   | { type: "new" | "cancel" | "tick" }
   | { type: "parsed"; notes: ParsedDraft[]; recent: Candidate[] }
   | { type: "resolutions"; values: Resolution[] }
@@ -114,6 +152,13 @@ export type Event = {
       exact: boolean;
     }
   | { type: "created"; questionId: string; product: Candidate }
+  | {
+      type: "reviewed";
+      note: ParsedDraft;
+      changed: number[];
+      removed: boolean;
+      quantityChanges: number[];
+    }
 );
 export type Action =
   | { type: "reply"; text: string; keyboard?: Keyboard }
@@ -121,6 +166,8 @@ export type Action =
   | { type: "close"; messageId: number; text: string }
   | { type: "parse" }
   | { type: "answer"; text: string }
+  | { type: "reviewEdit"; text: string }
+  | { type: "confirm"; callbackId: string }
   | { type: "lookup"; question: Question; text: string }
   | { type: "create"; question: Question }
   | { type: "alias"; productId: string; phrase: string };

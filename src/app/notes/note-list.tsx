@@ -20,6 +20,7 @@ export function NoteList({
               {t[archiveStatus(n)]} ·{" "}
               <bdi>{n.date.toISOString().slice(0, 10)}</bdi> · {t.items}{" "}
               {n._count.lines} · {t.version} {n.version}
+              {n.source === "TELEGRAM" && <> · {ar.telegram.title}</>}
             </span>
           </Link>
           {hasPdf(n) && <a href={"/api/notes/" + n.id + "/pdf"}>{t.open}</a>}
