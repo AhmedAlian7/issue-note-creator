@@ -5,8 +5,8 @@ export class FakeTranscriber implements Transcriber {
     return { text: this.text, tokens: 0 };
   }
 }
-export class FakeExtractor implements Extractor {
-  constructor(private readonly responses: ReadonlyMap<string, Extraction>) {}
+export class FakeExtractor<Draft = Extraction> implements Extractor<Draft> {
+  constructor(private readonly responses: ReadonlyMap<string, Draft>) {}
   async extract(text: string) {
     const draft = this.responses.get(text);
     if (!draft) throw new Error("Unknown fixture transcript");

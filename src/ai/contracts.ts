@@ -32,10 +32,11 @@ export interface Transcriber {
     catalog: Catalog,
   ): Promise<{ text: string; tokens: number }>;
 }
-export interface Extractor {
+export interface Extractor<Draft = Extraction> {
   extract(
     text: string,
     catalog: Catalog,
-  ): Promise<{ draft: Extraction; tokens: number }>;
+    options?: { signal: AbortSignal; hints: Draft },
+  ): Promise<{ draft: Draft; tokens: number }>;
 }
 export const audioLimit = 10 * 1024 * 1024;

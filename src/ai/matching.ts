@@ -1,17 +1,18 @@
 import { defaults, type Entry } from "./contracts";
 
+export function normalizeArabic(text: string) {
+  return text
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[\p{M}ـ]/gu, "")
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/[ىی]/g, "ي")
+    .replace(/ة/g, "ه")
+    .replace(/[٠-٩۰-۹]/g, (c) => String(c.charCodeAt(0) & 15))
+    .replace(/[ھہۃ]/g, "ه");
+}
 export function words(text: string) {
-  return (
-    text
-      .normalize("NFKC")
-      .toLowerCase()
-      .replace(/[\p{M}ـ]/gu, "")
-      .replace(/[أإآٱ]/g, "ا")
-      .replace(/[ىی]/g, "ي")
-      .replace(/ة/g, "ه")
-      .replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 1632))
-      .match(/[\p{L}\p{N}]+/gu) ?? []
-  );
+  return normalizeArabic(text).match(/[\p{L}\p{N}]+/gu) ?? [];
 }
 export function normalize(text: string) {
   return words(text)
@@ -35,7 +36,7 @@ function similarity(a: string, b: string) {
 }
 export function match(
   text: string,
-  proposed: string | null,
+  proposed: string | null | undefined,
   entries: Entry[],
   limits = defaults,
 ) {
@@ -51,16 +52,17 @@ export function match(
     .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
     .slice(0, 3);
   const best = candidates[0];
+  // Deterministic parsing has no model proposal.
+  const proposal = proposed === undefined ? best?.id : proposed;
   const confidence = best?.score ?? 0;
   const accepted =
     !!best &&
-    proposed !== null &&
-    entries.some((e) => e.id === proposed) &&
+    entries.some((e) => e.id === proposal) &&
     confidence >= limits.yellow;
   const level = !accepted
     ? "RED"
     : confidence >= limits.green &&
-        best.id === proposed &&
+        best.id === proposal &&
         candidates[1]?.score !== confidence
       ? "GREEN"
       : "YELLOW";

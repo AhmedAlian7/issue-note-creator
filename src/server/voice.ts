@@ -2,7 +2,8 @@ import { Prisma } from "@/generated/prisma/client";
 import type { VoiceResult } from "@/ai/pipeline";
 import { db } from "./db";
 import { authorize, type Actor } from "./permissions";
-import { defaults, thresholds, transcriptInput } from "@/ai/contracts";
+import { transcriptInput } from "@/ai/contracts";
+import { loadAiContext } from "./ai-catalog";
 import {
   fixtureProviders,
   fixtureEdits,
@@ -33,7 +34,7 @@ export async function processVoice(
   authorize(actor, "workspace");
   const saved = draftId ? await storedRecording(actor.id, draftId) : null;
   if (saved) return saved;
-  const { catalog, limits } = await voiceCatalog();
+  const { catalog, limits } = await loadAiContext();
   const providers =
     process.env.AI_PROVIDER === "fake"
       ? fixtureProviders(catalog)
@@ -77,29 +78,13 @@ async function storedRecording(userId: string, id: string) {
   );
 }
 
-async function voiceCatalog() {
-  const query = {
-    where: { active: true },
-    select: { id: true, nameAr: true, aliases: true },
-  };
-  const [products, customers, setting] = await Promise.all([
-    db.product.findMany(query),
-    db.customer.findMany(query),
-    db.setting.findUnique({ where: { key: "voiceThresholds" } }),
-  ]);
-  return {
-    catalog: { products, customers },
-    limits: thresholds.parse(setting?.value ?? defaults),
-  };
-}
-
 export async function processEdit(
   actor: Actor,
   current: EditContext,
   input: string | Blob,
 ) {
   authorize(actor, "note.create");
-  const { catalog, limits } = await voiceCatalog();
+  const { catalog, limits } = await loadAiContext();
   const fake = process.env.AI_PROVIDER === "fake";
   const transcriber = fake
     ? new FakeTranscriber(fixtureSpeech.edit)
