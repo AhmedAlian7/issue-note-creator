@@ -50,6 +50,13 @@ export function SpeechTools({
       } else if (op.op === "addLine") {
         lines.push(reviewLine(op.line));
         changes.push(f.added + " · " + op.line.spokenText);
+      } else if (op.op === "setRemarks") {
+        lines = lines.map((line) =>
+          op.key === null || line.key === op.key
+            ? { ...line, remarks: op.remarks, redRemark: false }
+            : line,
+        );
+        changes.push(ar.notes.remarks);
       } else {
         const line = lines.find((l) => l.key === op.key);
         if (!line) continue;
@@ -59,6 +66,20 @@ export function SpeechTools({
         if (op.op === "removeLine") {
           lines = lines.filter((l) => l.key !== op.key);
           changes.push(f.removed + " · " + name);
+        } else if (op.op === "changeProduct") {
+          const replacement = reviewLine(op.line);
+          lines = lines.map((item) =>
+            item.key === op.key
+              ? {
+                  ...replacement,
+                  key: item.key,
+                  quantity: item.quantity,
+                  remarks: item.remarks,
+                  redRemark: item.redRemark,
+                }
+              : item,
+          );
+          changes.push(op.line.spokenText);
         } else {
           lines = lines.map((l) =>
             l.key === op.key ? { ...l, quantity: op.quantity } : l,

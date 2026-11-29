@@ -28,6 +28,17 @@ export const edits = z.strictObject({
         }),
         z.strictObject({ op: z.literal("removeLine"), key: z.string() }),
         z.strictObject({
+          op: z.literal("changeProduct"),
+          key: z.string(),
+          spokenText: z.string().trim().min(1).max(300),
+          productId: id.nullable(),
+        }),
+        z.strictObject({
+          op: z.literal("setRemarks"),
+          key: z.string().nullable(),
+          remarks: z.string().trim().max(300),
+        }),
+        z.strictObject({
           op: z.literal("changeCustomer"),
           customerId: z.string(),
         }),

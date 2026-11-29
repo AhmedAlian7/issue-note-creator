@@ -191,11 +191,13 @@ export function extractEdits(
   transcript: string,
   current: EditContext,
   catalog: Catalog,
+  signal?: AbortSignal,
 ) {
   return structured(
     edits,
     instructions +
-      " In correction mode return only requested operations. Resolve ordinal references against current line order. Use existing stable line keys. For ambiguous targets return no operation.",
+      " In correction mode return only requested operations. Resolve ordinal references against current line order. Use existing stable line keys. For remarks without a line reference use setRemarks with key null, which updates all lines. For changeProduct include the spoken new product name and use null productId for unmatched products. For ambiguous targets return no operation.",
     { transcript, current, ...catalog },
+    signal,
   );
 }

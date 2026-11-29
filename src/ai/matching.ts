@@ -59,7 +59,7 @@ export function match(
     !!best &&
     entries.some((e) => e.id === proposal) &&
     confidence >= limits.yellow;
-  const level = !accepted
+  const level: "RED" | "GREEN" | "YELLOW" = !accepted
     ? "RED"
     : confidence >= limits.green &&
         best.id === proposal &&

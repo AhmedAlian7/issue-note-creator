@@ -107,7 +107,27 @@ export async function processEdit(
     if (op.op === "changeCustomer") {
       if (!catalog.customers.some((c) => c.id === op.customerId))
         throw Error("Unknown customer");
-    } else if (!keys.has(op.key)) throw Error("Unknown line");
+    } else if (op.op === "changeProduct") {
+      if (!keys.has(op.key)) throw Error("Unknown line");
+      return {
+        op: op.op,
+        key: op.key,
+        line: verifyLine(
+          {
+            spokenText: op.spokenText,
+            productId: op.productId,
+            quantity: null,
+            quantityText: null,
+            remarks: null,
+            confidence: 0,
+          },
+          transcript,
+          catalog,
+          limits,
+        ),
+      };
+    } else if (op.key !== null && !keys.has(op.key))
+      throw Error("Unknown line");
     else if (op.op === "removeLine") keys.delete(op.key);
     return op;
   });
