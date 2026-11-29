@@ -6,6 +6,20 @@ import { frequency } from "@/lib/report-config";
 import { sendReport } from "@/server/reports/delivery";
 import { saveSetting, settingInput } from "@/server/settings";
 import { ar } from "@/lib/i18n";
+import {
+  saveTelegramSettings,
+  telegramSettingsInput,
+} from "@/server/telegram/settings";
+
+export async function saveTelegram(input: unknown) {
+  const actor = await guard("telegram.manage");
+  const data = telegramSettingsInput.safeParse(input);
+  if (!data.success) return ar.invalid;
+  await saveTelegramSettings(actor, data.data);
+  revalidatePath("/settings");
+  revalidatePath("/admin/telegram");
+  return ar.telegram.settingsSaved;
+}
 export async function save(input: unknown) {
   const actor = await guard("settings.manage");
   const data = settingInput.safeParse(input);

@@ -1,4 +1,5 @@
 import { ar } from "@/lib/i18n";
+import { log } from "../log";
 import { db } from "../db";
 import { allowed } from "../permissions";
 import { redeem, botEnabled } from "./accounts";
@@ -25,15 +26,32 @@ export async function handleUpdate(job: TelegramJob, api: TelegramApi) {
       : link?.active && link.chatId === BigInt(job.chatId)
         ? link.user
         : null;
+  log.info(
+    {
+      updateId: job.updateId,
+      senderId: job.senderId,
+      chatId: job.chatId,
+      kind: job.callbackId ? "callback" : job.command,
+      userId: user?.id,
+    },
+    "telegram update received",
+  );
   if (!user?.active || !allowed(user.role, "workspace")) return reply(t.denied);
   if (job.oversized) return reply(t.tooLong);
+  if (job.unsupported) return reply(t.textOnly);
   if (job.edited && (job.command !== "other" || !job.text)) return;
   const actor = { id: user.id, role: user.role };
   if (job.callbackId) {
     await api.answerCallbackQuery(job.callbackId).catch(() => {});
+    // A callback may only act on the session owned by the user who pressed it.
+    const session = await db.telegramSession.findUnique({
+      where: { chatId: job.chatId },
+      select: { userId: true },
+    });
+    if (session && session.userId !== user.id) return;
     if (job.callbackData?.startsWith("pdf:"))
       return resend(api, job.chatId, actor, job.callbackData.slice(4), true);
-    if (job.callbackData)
+    if (job.callbackData && job.messageId !== undefined)
       await converse(job.chatId, user.id, api, {
         type: "button",
         id: job.updateId,

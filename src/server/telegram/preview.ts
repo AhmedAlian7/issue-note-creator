@@ -33,26 +33,31 @@ export function formatPreview(
     removed?: boolean;
   } = {},
 ) {
-  if (mode !== "text")
-    throw new RangeError("Unsupported Telegram preview mode");
   const separator = "──────────────";
   const header = [
     t.previewTitle,
     t.previewCustomer(isolate(clean(customerName(note)))),
     t.previewDate(isolate(cairo.format(now))),
-    separator,
+    ...(mode === "text" ? [separator] : []),
   ];
   const footer = [
-    separator,
+    ...(mode === "text" ? [separator] : []),
     t.previewTotal(
       note.lines.reduce((sum, line) => sum + (line.quantity ?? 0), 0),
     ),
   ];
   if (removed) footer.unshift(t.previewRemoved);
   const fields = note.lines.map((line, i) => ({
-    prefix: (changed.includes(i) ? "✦ " : "") + isolate(serial(i)) + " | ",
+    prefix:
+      (changed.includes(i) ? "✦ " : "") +
+      (mode === "text"
+        ? isolate(serial(i)) + " | "
+        : isolate(serial(i)) + ") "),
     name: clean(productName(line)),
-    suffix: " | " + isolate(String(line.quantity ?? "—")),
+    suffix:
+      mode === "text"
+        ? " | " + isolate(String(line.quantity ?? "—"))
+        : " — " + isolate(String(line.quantity ?? "—")),
     remarks: clean(line.remarks ?? ""),
   }));
   const render = (limit: number) =>
@@ -87,9 +92,14 @@ export function formatPreview(
 }
 
 const pageSize = 20;
-export function reviewMessage(session: Session, now: number) {
+export function reviewMessage(
+  session: Session,
+  now: number,
+  mode: PreviewMode = "text",
+) {
   const note = session.notes[0];
   const text = formatPreview(note, {
+    mode,
     now,
     changed: session.changed,
     removed: session.removed,
@@ -105,6 +115,15 @@ export function reviewMessage(session: Session, now: number) {
   const back = [button(t.back, "back")];
   const undo = session.history.length ? [button(t.undo, "undo")] : [];
   if (!edit) {
+    if (session.duplicateWarning) {
+      return {
+        text: t.duplicateWarning(session.duplicateNote) + "\n\n" + text,
+        keyboard: [
+          [button(t.confirmDuplicate, "confirmDuplicate")],
+          [button(t.edit, "menu"), button(t.cancelButton, "cancel")],
+        ],
+      };
+    }
     keyboard.push([
       button(t.confirm, "confirm"),
       button(t.edit, "menu"),
@@ -151,6 +170,9 @@ export function reviewMessage(session: Session, now: number) {
         button(t.deleteLine, `delete:${line}`),
       ],
     );
+  } else if (field === "customer") {
+    for (const [i, recent] of session.recent.entries())
+      keyboard.push([button(shorten(recent.nameAr, 56), `recent:${i}`)]);
   }
   const prompts = {
     menu: t.editMenu,

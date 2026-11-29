@@ -12,13 +12,23 @@ import { fixtures } from "../fixtures/telegram/cases";
 import { renderNotePdf } from "@/pdf/render-note-pdf";
 import { company } from "@/lib/report-config";
 import { hasPoppler, samePdfContent } from "../../scripts/pdf-comparison";
+import {
+  acceptUpdate,
+  openQueue,
+  startConsumer,
+} from "@/server/telegram/queue";
+import { telegramQuality } from "@/server/telegram/quality";
+import { confirmNote, createDraft } from "@/server/notes";
+import { learnAlias } from "@/server/voice-alias";
+import { normalize } from "@/ai/matching";
+import { cairoDay } from "@/server/reports/period";
 test("admin generates a one-time link and revokes keeper access", async ({
   page,
   isMobile,
 }) => {
   test.setTimeout(120000);
   const username = "09000000982";
-  await db.user.create({
+  const admin = await db.user.create({
     data: {
       username,
       name: "مدير تيليجرام",
@@ -63,6 +73,142 @@ test("admin generates a one-time link and revokes keeper access", async ({
   await expect(row).toContainText(ar.telegram.revoked);
   await handleUpdate(update("/help"), api);
   expect(api.messages.at(-1)?.text).toBe(ar.telegram.denied);
+
+  const product = await db.product.create({ data: { nameAr: "كرسي روتانا" } });
+  const phrase = "كرسي الردهة";
+  await learnAlias(admin, "product", product.id, phrase);
+  await page.reload();
+  const alias = page
+    .getByRole("listitem")
+    .filter({ hasText: normalize(phrase) });
+  await expect(alias).toBeVisible();
+  await alias.getByRole("button", { name: ar.telegram.removeAlias }).click();
+  await expect(alias).toHaveCount(0);
+  expect(
+    (await db.product.findUniqueOrThrow({ where: { id: product.id } })).aliases,
+  ).toEqual([]);
+  await db.product.update({
+    where: { id: product.id },
+    data: { active: false },
+  });
+
+  await page.goto("/admin/telegram/quality");
+  await page.waitForURL("**/workspace");
+  await page.goto("/settings");
+  await expect(
+    page.getByRole("heading", { name: ar.telegram.settings }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: ar.confirmationEmail.settings }),
+  ).toHaveCount(0);
+  await page.getByLabel(ar.telegram.duplicateWindow).fill("11");
+  await page.getByRole("button", { name: ar.telegram.saveSettings }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: ar.telegram.settingsSaved }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel(ar.telegram.duplicateWindow)).toHaveValue("11");
+});
+
+test("owner sees a simulated day of conversations and confirmations by source", async ({
+  page,
+  isMobile,
+}) => {
+  const t = ar.telegram;
+  const chatId = 12347;
+  const [owner, keeper, customer, product] = await Promise.all([
+    db.user.create({
+      data: {
+        username: "09000000985",
+        name: "مالك المخزن",
+        role: "OWNER",
+        pinHash: await hashPin("12345"),
+      },
+    }),
+    db.user.create({
+      data: {
+        username: "09000000986",
+        name: "أمين المخزن",
+        role: "KEEPER",
+        telegramLink: { create: { telegramUserId: chatId, chatId } },
+      },
+    }),
+    db.customer.create({
+      data: { nameAr: "شركة القلعة", aliases: ["القلعة"] },
+    }),
+    db.product.create({ data: { nameAr: "طاولة فالنسيا" } }),
+  ]);
+  const day = cairoDay();
+  const before = (await telegramQuality(owner)).days.find(
+    (row) => row.day === day,
+  )!;
+  const chat = conversation(chatId);
+  const queue = await openQueue(true);
+  const model = process.env.PARSE_MODEL;
+  delete process.env.PARSE_MODEL;
+  try {
+    await startConsumer(queue, chat.api);
+    const dispatch = async (
+      update:
+        | ReturnType<typeof chat.textUpdate>
+        | ReturnType<typeof chat.buttonUpdate>,
+    ) => {
+      await acceptUpdate(update, queue);
+      await expect
+        .poll(
+          async () =>
+            (
+              await db.telegramUpdateLog.findUnique({
+                where: { updateId: update.update_id },
+              })
+            )?.status,
+          { timeout: 30_000 },
+        )
+        .toBe("processed");
+    };
+    await dispatch(chat.textUpdate("اذن القلعة ٢ طاولة فالنسيا"));
+    await dispatch(chat.buttonUpdate(chat.button(t.confirm)));
+    await dispatch(chat.textUpdate("اذن القلعة\nطاولة فالنسيا"));
+    await dispatch(chat.textUpdate("٣"));
+    await dispatch(chat.buttonUpdate(chat.button(t.confirm)));
+    expect(chat.api.documents).toHaveLength(2);
+  } finally {
+    await queue.stop();
+    if (model !== undefined) process.env.PARSE_MODEL = model;
+  }
+  const draft = await createDraft(keeper, {
+    customerId: customer.id,
+    lines: [{ productId: product.id, quantity: 4 }],
+  });
+  await confirmNote(keeper, draft.id);
+
+  await page.goto("/login");
+  await page.getByLabel(ar.username).fill(owner.username);
+  await page.getByRole("button", { name: ar.loginContinue }).click();
+  await page.getByLabel(ar.pin).fill("12345");
+  await page.getByRole("button", { name: ar.login }).click();
+  await page.waitForURL("**/workspace");
+  await page.getByRole("button", { name: ar.flow.skip }).click();
+  if (isMobile) await page.locator(".brand-mobile-nav summary").click();
+  await page.getByRole("link", { name: ar.quality.title }).click();
+  const row = page.getByRole("row").filter({ hasText: day });
+  const digits = new Intl.NumberFormat("ar-EG", { maximumFractionDigits: 2 });
+  const daily = await telegramQuality(owner);
+  const current = daily.days.find((record) => record.day === day)!;
+  expect(current.averageQuestions).toBe(0.5);
+  await expect(row.getByRole("cell")).toHaveText(
+    [
+      before.messages + 3,
+      before.noQuestions + 1,
+      before.withQuestions + 1,
+      current.averageQuestions,
+      before.web + 1,
+      before.telegram + 2,
+    ].map((count) => digits.format(count)),
+  );
+  await expect(
+    page.getByRole("listitem").filter({ hasText: product.nameAr }),
+  ).toContainText(ar.quality.quantity);
 });
 
 test("confirms the Telegram example once and serves the same PDF from the web archive", async ({

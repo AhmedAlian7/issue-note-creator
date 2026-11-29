@@ -1,5 +1,9 @@
 import "dotenv/config";
-import { telegramApi, telegramClient } from "../src/server/telegram/api";
+import {
+  telegramApi,
+  telegramClient,
+  withTelegramRetry,
+} from "../src/server/telegram/api";
 import {
   acceptUpdate,
   openQueue,
@@ -13,7 +17,7 @@ async function main() {
   const command = process.argv[2];
   const client = telegramClient();
   if (command === "delete-webhook") {
-    await client.deleteWebhook();
+    await withTelegramRetry(() => client.deleteWebhook());
     return;
   }
   if (command === "set-webhook") {
@@ -22,16 +26,18 @@ async function main() {
     if (!secret || !/^[A-Za-z0-9_-]{1,256}$/.test(secret)) throw new Error();
     const url = new URL("/api/telegram/webhook", process.env.APP_BASE_URL);
     if (url.protocol !== "https:") throw new Error();
-    await client.setWebhook(url.href, {
-      secret_token: secret,
-      allowed_updates: [...allowedUpdates],
-      max_connections: 1,
-    });
+    await withTelegramRetry(() =>
+      client.setWebhook(url.href, {
+        secret_token: secret,
+        allowed_updates: [...allowedUpdates],
+        max_connections: 1,
+      }),
+    );
     return;
   }
   const polling = command === "poll";
   if (polling !== (process.env.TELEGRAM_MODE === "polling")) throw new Error();
-  if (polling && (await client.getWebhookInfo()).url)
+  if (polling && (await withTelegramRetry(() => client.getWebhookInfo())).url)
     throw new Error("Polling requires a bot without a webhook");
   const api = telegramApi(client);
   await api.getMe();
@@ -62,11 +68,13 @@ async function main() {
     }
     let offset = 0;
     while (!controller.signal.aborted) {
-      const updates = await client.getUpdates({
-        offset,
-        timeout: 15,
-        allowed_updates: [...allowedUpdates],
-      });
+      const updates = await withTelegramRetry(() =>
+        client.getUpdates({
+          offset,
+          timeout: 15,
+          allowed_updates: [...allowedUpdates],
+        }),
+      );
       for (const update of updates) {
         await acceptUpdate(update, boss);
         offset = update.update_id + 1;

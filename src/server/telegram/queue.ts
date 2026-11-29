@@ -1,7 +1,9 @@
 import { PgBoss, fromPrisma, type WorkWithMetadataHandler } from "pg-boss";
 import { db } from "../db";
+import { log } from "../log";
 import { projectUpdate, updateInput, type TelegramJob } from "./update";
 import { handleUpdate } from "./handler";
+import { recoverPendingUpdate } from "./engine/worker";
 import type { TelegramApi } from "./api";
 const legacyQueueName = "telegram-updates";
 export const queueName = "telegram-conversation-updates";
@@ -13,7 +15,9 @@ export async function openQueue(worker = false) {
     supervise: worker,
     max: 2,
   });
-  boss.on("error", () => console.error("Telegram queue connection error"));
+  boss.on("error", (error) =>
+    log.warn({ errorType: error.name }, "telegram queue connection error"),
+  );
   try {
     await boss.start();
     await boss.createQueue(queueName, {
@@ -47,6 +51,13 @@ export async function acceptUpdate(input: unknown, boss?: PgBoss) {
         updateId: update.update_id,
         senderId: job?.senderId,
         status: job ? "queued" : "ignored",
+        kind: job
+          ? job.callbackId
+            ? "callback"
+            : job.edited
+              ? "edit"
+              : "message"
+          : "ignored",
       },
       skipDuplicates: true,
     });
@@ -84,14 +95,31 @@ export async function startConsumer(boss: PgBoss, api: TelegramApi) {
         where,
         data: { status: "processed" },
       });
-    } catch {
+    } catch (error) {
+      log.warn(
+        {
+          updateId: data.updateId,
+          senderId: data.senderId,
+          retryCount,
+          errorType: error instanceof Error ? error.name : "Unknown",
+        },
+        "telegram update failed",
+      );
       await db.telegramUpdateLog.update({
         where,
         data: { status: "failed" },
       });
       // A failed FIFO head blocks the entire chat. After the final attempt the
       // update log keeps the failure while the queue releases the next update.
-      if (retryCount >= retryLimit) return;
+      if (retryCount >= retryLimit) {
+        await recoverPendingUpdate(data.chatId, data.updateId).catch(() => {
+          log.warn(
+            { updateId: data.updateId, senderId: data.senderId },
+            "telegram draft recovery failed",
+          );
+        });
+        return;
+      }
       // pg-boss persists thrown errors. Never pass a Telegram transport error through.
       throw new Error("Telegram update processing failed");
     }

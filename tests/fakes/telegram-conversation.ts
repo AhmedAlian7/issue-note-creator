@@ -21,13 +21,23 @@ export function conversation(chatId: number) {
     if (!update) throw new Error("Simulator produced an invalid update");
     return handleUpdate(update, api);
   }
-  const buttonUpdate = (data: string) => ({
+  const buttonUpdate = (
+    data: string,
+    messageId = Math.max(
+      1,
+      api.messages.findLastIndex(({ keyboard }) =>
+        keyboard?.some((row) =>
+          row.some(({ callback_data }) => callback_data === data),
+        ),
+      ) + 1,
+    ),
+  ) => ({
     update_id: nextUpdateId++,
     callback_query: {
       id: String(nextUpdateId),
       data,
       from: message.from,
-      message,
+      message: { ...message, message_id: messageId },
     },
   });
   const press = (data: string) => dispatch(buttonUpdate(data));

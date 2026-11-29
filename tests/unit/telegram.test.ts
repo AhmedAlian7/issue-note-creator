@@ -15,7 +15,7 @@ import {
   acceptUpdate,
 } from "@/server/telegram/queue";
 import { handleUpdate } from "@/server/telegram/handler";
-import { projectUpdate } from "@/server/telegram/update";
+import { projectUpdate, updateInput } from "@/server/telegram/update";
 import { POST } from "@/app/api/telegram/webhook/route";
 import { FakeTelegramApi } from "../fakes/telegram";
 
@@ -52,15 +52,20 @@ afterAll(async () => {
   vi.unstubAllEnvs();
 });
 it("authenticates, commits one job for repeated deliveries and consumes it without Telegram", async () => {
-  const post = (secret: string) =>
+  const post = (
+    secret?: string,
+    body = JSON.stringify(message(101, "/help")),
+  ) =>
     POST(
       new Request("http://localhost/api/telegram/webhook", {
         method: "POST",
-        headers: { "X-Telegram-Bot-Api-Secret-Token": secret },
-        body: JSON.stringify(message(101, "/help")),
+        headers: secret ? { "X-Telegram-Bot-Api-Secret-Token": secret } : {},
+        body,
       }),
     );
   expect((await post("incorrect")).status).toBe(401);
+  expect((await post()).status).toBe(401);
+  expect((await post("fixture-secret", "x".repeat(65537))).status).toBe(413);
   expect(await db.telegramUpdateLog.count({ where: { updateId: 101 } })).toBe(
     0,
   );
@@ -114,12 +119,32 @@ it("links by name, refuses replay, expiration, inactive and revoked accounts", a
   expect(api.messages.at(-1)?.text).toBe(ar.telegram.help);
   await send(204, "س".repeat(4097));
   expect(api.messages.at(-1)?.text).toBe(ar.telegram.tooLong);
+  for (const kind of ["voice", "photo", "sticker", "location"]) {
+    const update = message(209, "");
+    await handleUpdate(
+      projectUpdate(
+        updateInput.parse({
+          ...update,
+          message: {
+            chat: update.message.chat,
+            from: update.message.from,
+            [kind]: {},
+            caption: "/cancel",
+          },
+        }),
+      )!,
+      api,
+    );
+    expect(api.messages.at(-1)?.text).toBe(ar.telegram.textOnly);
+  }
   const expired = await code();
   await db.telegramLinkCode.update({
     where: { codeHash: digest(expired) },
     data: { expiresAt: new Date(0) },
   });
   expect(await redeem(digest(expired), 101, 101, 207)).toBeNull();
+  await send(207, "/start " + expired, 101);
+  expect(api.messages.at(-1)?.text).toBe(ar.telegram.denied);
   await db.user.update({ where: { id: keeper }, data: { active: false } });
   await send(205, "/help");
   expect(api.messages.at(-1)?.text).toBe(ar.telegram.denied);

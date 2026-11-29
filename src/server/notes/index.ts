@@ -174,7 +174,7 @@ async function issue(tx: Tx, note: Note, number: number, pdfPath: string) {
     data: { status: "CONFIRMED", date, number, pdfPath: stored.pdfPath },
     include: detail,
   });
-  await saveConfirmationJob(tx, note.id);
+  await saveConfirmationJob(tx, note.id, note.source);
   return { ...confirmed, pdf: { byteSize: stored.byteSize } };
 }
 export async function confirmNote(

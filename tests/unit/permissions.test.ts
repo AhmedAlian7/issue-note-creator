@@ -7,6 +7,7 @@ const expected = {
   "customer.manage": [true, false, true],
   "user.manage": [true, false, true],
   "telegram.manage": [true, false, true],
+  "telegram.quality": [false, false, true],
   "user.owner": [false, false, true],
   "user.screen": [false, false, true],
   "note.create": [false, true, true],

@@ -21,7 +21,7 @@ export default async function WorkspaceLayout({
   if (user.role === "OWNER") {
     items.push(
       { href: "/dashboard", label: ar.reports.dashboard },
-      { href: "/settings", label: ar.reports.settings },
+      { href: "/admin/telegram/quality", label: ar.quality.title },
     );
   }
   if (allowed(user.role, "product.manage")) {
@@ -33,7 +33,10 @@ export default async function WorkspaceLayout({
     items.push({ href: "/products/new", label: ar.addProduct });
   }
   if (allowed(user.role, "telegram.manage")) {
-    items.push({ href: "/admin/telegram", label: ar.telegram.title });
+    items.push(
+      { href: "/admin/telegram", label: ar.telegram.title },
+      { href: "/settings", label: ar.reports.settings },
+    );
   }
   if (allowed(user.role, "user.screen")) {
     items.push({ href: "/admin/users", label: ar.users });

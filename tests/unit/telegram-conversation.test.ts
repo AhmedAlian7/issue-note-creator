@@ -10,12 +10,14 @@ import {
   type Session,
 } from "@/server/telegram/engine/model";
 import { sweepSessions } from "@/server/telegram/engine/worker";
+import { revokeLink } from "@/server/telegram/accounts";
 import { normalize } from "@/ai/matching";
 import { parseIssueText } from "@/ai/text";
 import {
   openQueue,
   startConsumer,
   acceptUpdate,
+  queueName,
 } from "@/server/telegram/queue";
 import { conversation } from "../fakes/telegram-conversation";
 import { catalog } from "../fixtures/telegram/catalog";
@@ -79,7 +81,9 @@ const fixtureText = (name: string) =>
 beforeAll(async () => {
   vi.stubEnv("GROQ_API_KEY", "fake");
   vi.stubEnv("PARSE_MODEL", "fixture");
-  mock.extract.mockRejectedValue(new Error("Use T2 rules"));
+  mock.extract.mockImplementation(async (_text, _catalog, { hints }) => ({
+    draft: hints,
+  }));
   mock.answer.mockResolvedValue([]);
   mock.edits.mockResolvedValue({ draft: { operations: [] } });
   await db.customer.createMany({
@@ -241,20 +245,35 @@ it("asks one numbered message for the T2 example with missing and uncertain deta
 
 it("offers recent customers for a missing or unknown customer and keeps unknown customers out of the catalog", async () => {
   const chat = await linked();
-  await db.issueNote.create({
-    data: {
-      customerId: ids.palace,
-      createdById: chat.id,
-      date: new Date(),
-      number: 72643,
-      status: "CONFIRMED",
-    },
+  const fourth = await db.customer.findFirstOrThrow({
+    where: { nameAr: "شركة ريجنسي" },
+  });
+  const fifth = await db.customer.create({
+    data: { nameAr: "عميل قليل الاستخدام" },
+  });
+  const ordered = [ids.palace, ids.menon, ids.house, fourth.id, fifth.id];
+  let number = 72643;
+  await db.issueNote.createMany({
+    data: ordered.flatMap((customerId, rank) =>
+      Array.from({ length: 5 - rank }, () => ({
+        customerId,
+        createdById: chat.id,
+        date: new Date(),
+        number: number++,
+        status: "CONFIRMED" as const,
+      })),
+    ),
   });
   await chat.send("اذن زبون خارج السجل 3 ثنائيه سيدني");
   expect(chat.api.messages[0].text).toContain(
     t.customerUnknown("زبون خارج السجل"),
   );
   const keyboard = chat.api.messages[0].keyboard;
+  expect(
+    questions(await chat.session())[0]
+      .choices.slice(0, 4)
+      .map(({ id }) => id),
+  ).toEqual(ordered.slice(0, 4));
   await chat.press(chat.button(t.askAdmin, keyboard));
   expect(chat.api.messages.at(-1)?.text).toBe(t.customerAdmin);
   await chat.press(chat.button(t.otherCustomer, keyboard));
@@ -265,6 +284,12 @@ it("offers recent customers for a missing or unknown customer and keeps unknown 
   expect((await chat.session()).state).toBe("NEEDS_INFO");
   await chat.press(chat.button("قصر الأناقة", chat.api.messages[0].keyboard));
   expect(mockNote(await chat.session())[0].customer.id).toBe(ids.palace);
+  const edit = (label: string) =>
+    chat.press(chat.button(label, chat.api.messages[0].keyboard));
+  await edit(t.edit);
+  await edit(t.changeCustomer);
+  await edit(fourth.nameAr);
+  expect(mockNote(await chat.session())[0].customer.id).toBe(fourth.id);
 
   const missing = await linked();
   await missing.send("3 ثنائيه سيدني");
@@ -272,6 +297,23 @@ it("offers recent customers for a missing or unknown customer and keeps unknown 
   await missing.send("مينون");
   expect((await missing.session()).state).toBe("REVIEW");
 });
+
+it("renders the configured image preview with the review controls", async () => {
+  const chat = await linked();
+  const key = "telegram.previewMode";
+  await db.setting.create({ data: { key, value: "image" } });
+  try {
+    await chat.send("اذن مينون 3 ثنائيه سيدني");
+    expect(chat.api.photos).toHaveLength(1);
+    const [photo] = chat.api.photos;
+    expect(Buffer.from(photo.bytes.subarray(0, 8)).toString("hex")).toBe(
+      "89504e470d0a1a0a",
+    );
+    expect(chat.button(t.confirm, photo.keyboard)).toMatch(/^r:/);
+  } finally {
+    await db.setting.delete({ where: { key } });
+  }
+}, 30000);
 
 it("clarifies an unmapped answer and asks only the new large-quantity question after a typed answer", async () => {
   const chat = await linked();
@@ -404,6 +446,7 @@ it("queues messages while PARSING and processes them in order", async () => {
       { timeout: 10000 },
     );
     expect(chat.api.messages.map((message) => message.text)).toEqual([
+      t.simpleMode,
       t.cancel,
     ]);
     expect(
@@ -429,6 +472,106 @@ it("uses T2 without asking about GREEN matches when the example catalog is compl
   await chat.send("اذن مينون 3 ثنائيه سيدني لفندق الكارما");
   expect((await chat.session()).state).toBe("REVIEW");
   expect(chat.api.messages.at(-1)?.text).toContain(t.previewTitle);
+});
+
+it("rejects a cross-account draft callback and stops confirmation after revocation", async () => {
+  const keeper = await linked();
+  const other = await linked("ADMIN");
+  await keeper.send("اذن مينون 3 ثنائيه سيدني");
+  const confirm = keeper.buttonUpdate(keeper.button(t.confirm));
+  const owned = await keeper.session();
+  // Exercise the ownership check even if an old session survives a link change.
+  await db.telegramSession.create({
+    data: {
+      ...owned,
+      chatId: other.chatId,
+      draftJson: draftData.parse(owned.draftJson),
+      pendingQuestions: questions(owned),
+    },
+  });
+  await other.dispatch({
+    ...confirm,
+    callback_query: {
+      ...confirm.callback_query,
+      from: { id: other.chatId },
+      message: {
+        ...confirm.callback_query.message,
+        chat: { id: other.chatId, type: "private" },
+      },
+    },
+  });
+  expect((await keeper.session()).state).toBe("REVIEW");
+  expect((await other.session()).state).toBe("REVIEW");
+  expect(other.api.documents).toHaveLength(0);
+  await revokeLink({ id: other.id, role: "ADMIN" }, keeper.id);
+  await keeper.dispatch(confirm);
+  expect(keeper.api.callbacks.at(-1)?.text).toBe(t.denied);
+  expect(keeper.api.documents).toHaveLength(0);
+  expect(await db.issueNote.count({ where: { createdById: keeper.id } })).toBe(
+    0,
+  );
+});
+
+it("advances to the next queued message after a terminal update failure", async () => {
+  const chat = await linked();
+  const boss = await openQueue(true);
+  try {
+    await boss.updateQueue(queueName, { retryLimit: 0 });
+    await startConsumer(boss, chat.api);
+    const bad = chat.textUpdate("اذن مينون 3 ثنائيه سيدني");
+    const good = chat.textUpdate("اذن قصر الأناقة 2 ثلاثيه جولد");
+    vi.spyOn(chat.api, "sendMessage").mockRejectedValueOnce(
+      new Error("test transport failure"),
+    );
+    await acceptUpdate(bad, boss);
+    await acceptUpdate(good, boss);
+    await vi.waitFor(
+      async () => {
+        expect(
+          await db.telegramUpdateLog.findUnique({
+            where: { updateId: good.update_id },
+          }),
+        ).toMatchObject({ status: "processed" });
+      },
+      { timeout: 12000 },
+    );
+    expect(
+      await db.telegramUpdateLog.findUnique({
+        where: { updateId: bad.update_id },
+      }),
+    ).toMatchObject({ status: "failed" });
+    expect(mockNote(await chat.session())[0].customer.id).toBe(ids.palace);
+  } finally {
+    await boss.updateQueue(queueName, { retryLimit: 3 });
+    await boss.stop();
+  }
+}, 30000);
+
+it("requires the new acknowledgement button for an identical confirmed note in the same chat", async () => {
+  const chat = await linked();
+  const input = "اذن مينون 3 ثنائيه سيدني";
+  const confirm = async () => {
+    vi.mocked(renderNotePdf).mockResolvedValueOnce(Buffer.from("%PDF-test"));
+    await chat.press(chat.button(t.confirm));
+  };
+  await chat.send(input);
+  await confirm();
+  await chat.send(input);
+  const original = chat.button(t.confirm);
+  await chat.press(original);
+  expect(chat.api.messages.at(-1)?.text).toContain(
+    t.duplicateWarning(1).split(" (")[0],
+  );
+  await chat.press(original);
+  expect(chat.api.documents).toHaveLength(1);
+  vi.mocked(renderNotePdf).mockResolvedValueOnce(Buffer.from("%PDF-test"));
+  await chat.press(chat.button(t.confirmDuplicate));
+  expect(chat.api.documents).toHaveLength(2);
+  const other = await linked();
+  await other.send(input);
+  vi.mocked(renderNotePdf).mockResolvedValueOnce(Buffer.from("%PDF-test"));
+  await other.press(other.button(t.confirm));
+  expect(other.api.documents).toHaveLength(1);
 });
 
 it("applies every button edit in place, asks about unmatched replacements, and cancels", async () => {

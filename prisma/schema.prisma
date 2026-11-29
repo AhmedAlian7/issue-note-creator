@@ -98,8 +98,25 @@ model TelegramUpdateLog {
   updateId BigInt @id
   receivedAt DateTime @default(now())
   status String
+  kind String @default("unknown")
   senderId BigInt?
   @@index([senderId, receivedAt])
+  @@index([receivedAt, kind])
+}
+
+model TelegramDraftLog {
+  id              String   @id @default(uuid())
+  chatId          BigInt
+  userId          String
+  startedAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  status          String   @default("OPEN")
+  questionCount   Int      @default(0)
+  questions       Json     @default("[]")
+  confirmedNoteId String?
+  @@index([startedAt])
+  @@index([status, startedAt])
+  @@index([userId, startedAt])
 }
 
 model IssueNote {
@@ -169,6 +186,7 @@ model AuditLog {
   before    Json?
   after     Json?
   createdAt DateTime @default(now())
+  @@index([action, entity, createdAt])
 }
 
 model Setting {

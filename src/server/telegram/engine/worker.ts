@@ -1,6 +1,5 @@
 import { GrammyError } from "grammy";
 import { createHash } from "node:crypto";
-import { z } from "zod";
 import { match, normalize } from "@/ai/matching";
 import { parseIssueText, type ParsedDraft } from "@/ai/text";
 import { groqTextExtractor } from "@/ai/text/groq";
@@ -11,12 +10,15 @@ import { confirmNote, issuedNoteById } from "../../notes";
 import { loadAiContext } from "../../ai-catalog";
 import { changeCatalog } from "../../catalog";
 import { db, type Prisma } from "../../db";
+import { log } from "../../log";
 import type { Actor } from "../../permissions";
 import { learnAlias } from "../../voice-alias";
 import type { TelegramApi } from "../api";
 import { botEnabled } from "../accounts";
 import { sendNotePdf } from "../documents";
+import { renderPreviewPng } from "../preview-image";
 import { reviewMessage } from "../preview";
+import { loadTelegramSettings } from "../settings";
 import { directAnswer, interpretAnswer } from "./answers";
 import { questionPages, transition } from "./index";
 import { reviewEdits } from "./review-edits";
@@ -31,24 +33,19 @@ import {
   type Settings,
 } from "./model";
 
-const ttlKey = "telegram.draftExpiryMinutes";
-const quantityKey = "telegram.quantityWarningThreshold";
 const openStates = ["NEEDS_INFO", "REVIEW"];
 const reminderWindow = 60_000;
 
-async function settings(tx: Prisma.TransactionClient): Promise<Settings> {
-  const rows = await tx.setting.findMany({
-    where: { key: { in: [ttlKey, quantityKey] } },
-  });
-  const value = (key: string, fallback: number, max: number) =>
-    z
-      .int()
-      .positive()
-      .max(max)
-      .safeParse(rows.find((row) => row.key === key)?.value).data ?? fallback;
+async function settings(
+  tx: Prisma.TransactionClient,
+): Promise<Settings & { enabled: boolean }> {
+  const value = await loadTelegramSettings(tx);
   return {
-    ttl: value(ttlKey, 30, 1440) * 60_000,
-    quantityThreshold: value(quantityKey, 100, 2147483647),
+    enabled: value.enabled,
+    ttl: value.draftExpiryMinutes * 60_000,
+    quantityThreshold: value.quantityWarningThreshold,
+    duplicateWindow: value.duplicateWindowMinutes * 60_000,
+    previewMode: value.previewMode,
   };
 }
 
@@ -67,7 +64,8 @@ async function lockedSession(
   if (!link?.active || !link.user.active || link.chatId !== BigInt(chatId))
     return null;
   const row = await tx.telegramSession.findUnique({ where: { chatId } });
-  if (!row || row.userId !== userId || !row.draftJson)
+  if (row && row.userId !== userId) return null;
+  if (!row?.draftJson)
     return {
       session: initialSession(row?.draftVersion),
       actor: { id: userId, role: link.user.role },
@@ -133,6 +131,102 @@ async function edit(
   }
 }
 
+async function findDuplicate(
+  tx: Prisma.TransactionClient,
+  actor: Actor,
+  chatId: number,
+  draft: ParsedDraft,
+  windowMs: number,
+) {
+  if (!draft.customer.id) return null;
+  const confirmations = await tx.auditLog.findMany({
+    where: {
+      userId: actor.id,
+      action: "confirm",
+      entity: "IssueNote",
+      createdAt: { gte: new Date(Date.now() - windowMs) },
+      after: { path: ["telegramUserId"], equals: String(chatId) },
+    },
+    select: { entityId: true },
+  });
+  if (!confirmations.length) return null;
+  const rows = await tx.issueNote.findMany({
+    where: {
+      id: { in: confirmations.map(({ entityId }) => entityId) },
+      source: "TELEGRAM",
+      status: "CONFIRMED",
+      customerId: draft.customer.id,
+    },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    select: {
+      number: true,
+      lines: { select: { productId: true, quantity: true, remarks: true } },
+    },
+  });
+  const signature = (
+    lines: Pick<
+      ParsedDraft["lines"][number],
+      "productId" | "quantity" | "remarks"
+    >[],
+  ) =>
+    lines
+      .map(({ productId, quantity, remarks }) =>
+        JSON.stringify([productId, quantity, remarks?.trim() || null]),
+      )
+      .sort()
+      .join("|");
+  const target = signature(draft.lines);
+  return rows.find((row) => signature(row.lines) === target)?.number ?? null;
+}
+
+async function writeMetric(
+  tx: Prisma.TransactionClient,
+  chatId: number,
+  userId: string,
+  session: Session,
+) {
+  if (!session.metricId || (session.receipt && session.notes.length === 1))
+    return;
+  const questions = session.askedQuestions.map(({ kind, phrase }) => ({
+    kind,
+    phrase,
+  }));
+  const data = {
+    chatId,
+    userId,
+    status: session.state === "CONFIRMED" ? "CONFIRMED" : "OPEN",
+    questionCount: questions.length,
+    questions,
+  };
+  await tx.telegramDraftLog.upsert({
+    where: { id: session.metricId },
+    create: { id: session.metricId, ...data },
+    update: data,
+  });
+}
+
+async function closeMetric(
+  tx: Prisma.TransactionClient,
+  id: string,
+  status: "CONFIRMED" | "CANCELLED",
+  session: Session,
+  noteId?: string,
+) {
+  const questions = session.askedQuestions.map(({ kind, phrase }) => ({
+    kind,
+    phrase,
+  }));
+  await tx.telegramDraftLog.updateMany({
+    where: { id },
+    data: {
+      status,
+      questionCount: questions.length,
+      questions,
+      ...(noteId ? { confirmedNoteId: noteId } : {}),
+    },
+  });
+}
+
 async function apply(
   tx: Prisma.TransactionClient,
   actor: Actor,
@@ -146,10 +240,34 @@ async function apply(
   let notice: string | undefined;
   const t = ar.telegram;
   async function confirm(callbackId: string) {
-    session = { ...session, confirmCallback: callbackId, edit: null };
+    session = { ...session, edit: null };
+    if (!session.receipt && !session.duplicateWarning) {
+      const duplicate = await findDuplicate(
+        tx,
+        actor,
+        chatId,
+        session.notes[0],
+        event.settings.duplicateWindow,
+      );
+      if (duplicate !== null) {
+        session = {
+          ...session,
+          duplicateWarning: true,
+          duplicateNote: duplicate,
+          confirmCallback: callbackId,
+          draftVersion: session.draftVersion + 1,
+        };
+        redraw = true;
+        return;
+      }
+    }
+    session = { ...session, confirmCallback: callbackId };
     const [draft, ...remaining] = session.notes;
+    const metricId = session.metricId;
     const hash = createHash("sha256")
-      .update(`telegram:${actor.id}:${chatId}:${session.messageId}:${session.draftVersion}`)
+      .update(
+        `telegram:${actor.id}:${chatId}:${session.messageId}:${session.draftVersion}`,
+      )
       .digest("hex");
     const id = `${hash.slice(0, 8)}-${hash.slice(8, 12)}-8${hash.slice(13, 16)}-8${hash.slice(17, 20)}-${hash.slice(20, 32)}`;
     const receipt = session.receipt ?? id;
@@ -166,8 +284,20 @@ async function apply(
               remarks,
             })),
           },
-          checkpoint: (issueTx, noteId) =>
-            save(issueTx, chatId, actor.id, { ...session, receipt: noteId }),
+          checkpoint: async (issueTx, noteId) => {
+            await save(issueTx, chatId, actor.id, {
+              ...session,
+              receipt: noteId,
+            });
+            if (metricId && !remaining.length)
+              await closeMetric(
+                issueTx,
+                metricId,
+                "CONFIRMED",
+                session,
+                noteId,
+              );
+          },
         });
         session = { ...session, receipt: id };
       }
@@ -192,13 +322,29 @@ async function apply(
       ...initialSession(session.draftVersion + 1),
       state: remaining.length ? "REVIEW" : "CONFIRMED",
       notes: remaining,
+      metricId: remaining.length ? metricId : null,
+      askedQuestions: remaining.length ? session.askedQuestions : [],
+      recent: session.recent,
       expiresAt: event.now + event.settings.ttl,
       originalMessageId: null,
     };
+    log.info(
+      {
+        telegramChatId: chatId,
+        userId: actor.id,
+        noteId: receipt,
+        updateId: event.id,
+        remaining: remaining.length,
+      },
+      "telegram note confirmed",
+    );
     const text = t.confirmed + "\n" + caption;
     if (confirmed !== null)
       await edit(api, chatId, confirmed, text).catch(() => {
-        console.error("Telegram confirmation preview update failed");
+        log.warn(
+          { updateId: event.id, userId: actor.id, noteId: receipt },
+          "telegram confirmation preview update failed",
+        );
       });
     redraw = remaining.length > 0;
   }
@@ -219,10 +365,13 @@ async function apply(
           await edit(api, chatId, action.messageId, action.text);
           break;
         case "answer": {
-          const values = await (process.env.GROQ_API_KEY &&
-          process.env.PARSE_MODEL
-            ? interpretAnswer(session, action.text).catch(() => [])
-            : Promise.resolve([]));
+          const values =
+            process.env.GROQ_API_KEY && process.env.PARSE_MODEL
+              ? await interpretAnswer(session, action.text).catch(async () => {
+                  await api.sendMessage(chatId, t.simpleMode);
+                  return [];
+                })
+              : [];
           await step({
             ...event,
             now: Date.now(),
@@ -232,10 +381,12 @@ async function apply(
           break;
         }
         case "reviewEdit": {
-          const result = await reviewEdits(tx, session, action.text);
+          const result = await reviewEdits(tx, session, action.text, () => {
+            notice = t.simpleMode;
+          });
           if (result) await step({ ...event, type: "reviewed", ...result });
           else {
-            notice = t.editInvalid;
+            notice = notice ? notice + "\n" + t.editInvalid : t.editInvalid;
             redraw = true;
           }
           break;
@@ -307,62 +458,140 @@ async function apply(
     const pages = questionPages(session);
     const page = Math.min(session.page, pages.length - 1);
     const { text, keyboard } = pages[page];
+    const body = notice ? notice + "\n\n" + text : text;
     const messageId =
       session.messageId === null
-        ? (await api.sendMessage(chatId, text, keyboard)).message_id
-        : await edit(api, chatId, session.messageId, text, keyboard);
+        ? (await api.sendMessage(chatId, body, keyboard)).message_id
+        : await edit(api, chatId, session.messageId, body, keyboard);
     session = { ...session, page, messageId };
   } else if (redraw && session.state === "REVIEW") {
-    const preview = reviewMessage(session, event.now);
+    const preview = reviewMessage(
+      session,
+      event.now,
+      event.settings.previewMode,
+    );
     const text = notice ? notice + "\n\n" + preview.text : preview.text;
-    const messageId =
-      session.messageId === null
-        ? (await api.sendMessage(chatId, text, preview.keyboard)).message_id
-        : await edit(api, chatId, session.messageId, text, preview.keyboard);
+    const image =
+      event.settings.previewMode === "image" &&
+      !session.edit &&
+      !session.duplicateWarning &&
+      !notice;
+    let messageId: number;
+    if (image) {
+      try {
+        const png = await renderPreviewPng(session.notes[0], event.now);
+        messageId = (
+          await api.sendPhoto(chatId, png, preview.keyboard, t.previewTitle)
+        ).message_id;
+      } catch {
+        messageId = await sendPreviewText(
+          api,
+          chatId,
+          session,
+          text,
+          preview,
+          true,
+        );
+      }
+    } else {
+      messageId = await sendPreviewText(
+        api,
+        chatId,
+        session,
+        text,
+        preview,
+        event.settings.previewMode === "image",
+      );
+    }
     session = { ...session, messageId };
   }
+  if (previous.metricId && previous.metricId !== session.metricId) {
+    if (session.state !== "CONFIRMED")
+      await closeMetric(tx, previous.metricId, "CANCELLED", previous);
+  }
+  if (session.metricId) await writeMetric(tx, chatId, actor.id, session);
+  if (
+    previous.state !== session.state ||
+    previous.draftVersion !== session.draftVersion
+  )
+    log.info(
+      {
+        telegramChatId: chatId,
+        userId: actor.id,
+        updateId: event.id,
+        event: event.type,
+        from: previous.state,
+        to: session.state,
+        draftVersion: session.draftVersion,
+      },
+      "telegram state transition",
+    );
   if (session !== previous) await save(tx, chatId, actor.id, session);
   return session.parse;
+}
+
+async function sendPreviewText(
+  api: TelegramApi,
+  chatId: number,
+  session: Session,
+  text: string,
+  preview: { keyboard: Parameters<TelegramApi["sendMessage"]>[2] },
+  forceNew = false,
+) {
+  return session.messageId === null || forceNew
+    ? (await api.sendMessage(chatId, text, preview.keyboard)).message_id
+    : await edit(api, chatId, session.messageId, text, preview.keyboard);
 }
 
 async function parseNotes(input: NonNullable<Session["parse"]>) {
   const { catalog, limits } = await loadAiContext();
   const notes: ParsedDraft[] = [];
   const deadline = Date.now() + 10_000;
+  let fallback = false;
+  const smart = Boolean(process.env.GROQ_API_KEY && process.env.PARSE_MODEL);
   let text = input.text;
   do {
     const part = firstNote(text);
     const budget = deadline - Date.now();
-    const extractor =
-      budget > 0 && process.env.GROQ_API_KEY && process.env.PARSE_MODEL
-        ? groqTextExtractor
-        : undefined;
+    const extractor = budget > 0 && smart ? groqTextExtractor : undefined;
+    if (smart && !extractor) fallback = true;
     const note = await parseIssueText(
       input.target === "append" ? part.text : text,
-      { catalog, limits, extractor, timeoutMs: budget },
+      {
+        catalog,
+        limits,
+        extractor,
+        timeoutMs: budget,
+        onFallback: () => {
+          fallback = true;
+        },
+      },
     );
     notes.push(note);
     text = input.target === "append" ? part.remainingText : "";
   } while (text);
-  return notes;
+  if (fallback)
+    log.warn(
+      { updateId: input.updateId, target: input.target },
+      "telegram parse used simple mode",
+    );
+  return { notes, fallback };
 }
 
 async function recentCustomers(
   tx: Prisma.TransactionClient,
   userId: string,
 ): Promise<Candidate[]> {
-  const notes = await tx.issueNote.findMany({
-    where: {
-      createdById: userId,
-      status: "CONFIRMED",
-      customer: { active: true },
-    },
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    distinct: ["customerId"],
-    take: 3,
-    select: { customer: { select: { id: true, nameAr: true } } },
-  });
-  return notes.map((note) => note.customer);
+  // Offer the customers this keeper issues notes for most often.
+  return tx.$queryRaw<Candidate[]>`
+    SELECT c.id, c."nameAr"
+    FROM "IssueNote" n JOIN "Customer" c ON c.id = n."customerId"
+    WHERE n."createdById" = ${userId}
+      AND n.status = 'CONFIRMED'
+      AND c.active
+    GROUP BY c.id
+    ORDER BY count(*) DESC, c.id ASC
+    LIMIT 4`;
 }
 
 type Input =
@@ -381,6 +610,8 @@ export async function converse(
       async (tx) => {
         const current = await lockedSession(tx, chatId, userId);
         if (!current) return null;
+        const config = await settings(tx);
+        if (!config.enabled) return null;
         if (current.session.parse && input.type !== "cancel")
           return current.session.parse;
         const processed = await tx.telegramUpdateLog.findUnique({
@@ -396,7 +627,7 @@ export async function converse(
           {
             ...input,
             now: Date.now(),
-            settings: await settings(tx),
+            settings: config,
           },
         );
         if (!pending) await markProcessed(tx, input.id);
@@ -407,22 +638,25 @@ export async function converse(
   let pending = await processEvent();
   while (pending) {
     const parsing = pending;
-    const notes = await parseNotes(parsing);
+    const parsed = await parseNotes(parsing);
     await db.$transaction(
       async (tx) => {
         const current = await lockedSession(tx, chatId, userId);
         if (current?.session.parse?.updateId !== parsing.updateId) return;
+        const config = await settings(tx);
+        if (!config.enabled) return;
         await apply(tx, current.actor, chatId, api, current.session, {
           type: "parsed",
           id: parsing.updateId,
           now: Date.now(),
-          settings: await settings(tx),
-          notes,
+          settings: config,
+          notes: parsed.notes,
           recent: await recentCustomers(tx, userId),
+          fallback: parsed.fallback,
         });
         await markProcessed(tx, parsing.updateId);
       },
-      { timeout: 30_000 },
+      { timeout: 210_000 },
     );
     pending = parsing.updateId === input.id ? null : await processEvent();
   }
@@ -432,6 +666,37 @@ async function markProcessed(tx: Prisma.TransactionClient, id: number) {
   await tx.telegramUpdateLog.updateMany({
     where: { updateId: id },
     data: { status: "processed" },
+  });
+}
+
+// A failed parse must not leave the chat stuck in PARSING and block its FIFO.
+export async function recoverPendingUpdate(chatId: number, updateId: number) {
+  await db.$transaction(async (tx) => {
+    const row = await tx.telegramSession.findUnique({
+      where: { chatId },
+      select: { userId: true },
+    });
+    if (!row) return;
+    const current = await lockedSession(tx, chatId, row.userId);
+    if (current?.session.parse?.updateId !== updateId) return;
+    const { session: data } = current;
+    if (!data.notes.length && data.metricId)
+      await closeMetric(tx, data.metricId, "CANCELLED", data);
+    const session: Session = {
+      ...data,
+      parse: null,
+      metricId: data.notes.length ? data.metricId : null,
+      state: data.questions.length
+        ? "NEEDS_INFO"
+        : data.notes.length
+          ? "REVIEW"
+          : "IDLE",
+    };
+    await save(tx, chatId, row.userId, session);
+    log.warn(
+      { telegramChatId: chatId, updateId, userId: row.userId },
+      "telegram pending parse recovered",
+    );
   });
 }
 
@@ -460,8 +725,15 @@ export async function sweepSessions(api: TelegramApi) {
         },
         { timeout: 30_000 },
       );
-    } catch {
-      console.error("Telegram session timer failed");
+    } catch (error) {
+      log.warn(
+        {
+          userId,
+          telegramChatId: String(chatId),
+          errorType: error instanceof Error ? error.name : "Unknown",
+        },
+        "telegram session timer failed",
+      );
     }
   }
 }

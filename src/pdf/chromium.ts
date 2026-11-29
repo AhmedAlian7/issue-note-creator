@@ -109,6 +109,27 @@ export async function renderWithChromium(html: string): Promise<Uint8Array> {
   }
 }
 
+export function renderImageWithChromium(html: string): Promise<Uint8Array> {
+  return withRenderSlot(async () => {
+    const instance = await getBrowser();
+    const context = await instance.newContext({
+      viewport: { width: 900, height: 800 },
+    });
+    try {
+      return await deadline(
+        (async () => {
+          const page = await context.newPage();
+          await page.setContent(html, { waitUntil: "load" });
+          return page.screenshot({ fullPage: true, type: "png" });
+        })(),
+        renderTimeout,
+      );
+    } finally {
+      await deadline(context.close(), 3000).catch(() => {});
+    }
+  });
+}
+
 export async function closeChromium() {
   const instance = await browser?.catch(() => undefined);
   await instance?.close();

@@ -12,6 +12,7 @@ export async function botEnabled() {
 export async function setEnabled(actor: Actor, value: boolean) {
   authorize(actor, "telegram.manage");
   await db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${settingKey}))::text`;
     await tx.setting.upsert({
       where: { key: settingKey },
       create: { key: settingKey, value },
@@ -96,7 +97,8 @@ export async function redeem(
     });
     if (existing && existing.userId !== user.id) return null;
     // The worker can retry after linking commits but sending the greeting fails.
-    if (existing?.active && existing.linkedUpdateId === BigInt(updateId)) return user;
+    if (existing?.active && existing.linkedUpdateId === BigInt(updateId))
+      return user;
     const now = new Date();
     const claim = await tx.telegramLinkCode.updateMany({
       where: { codeHash, usedAt: null, expiresAt: { gt: now } },

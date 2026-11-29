@@ -79,6 +79,7 @@ export async function reviewEdits(
   tx: Prisma.TransactionClient,
   session: Session,
   text: string,
+  onFallback: () => void,
 ) {
   const before = session.notes[0];
   const note = structuredClone(before);
@@ -200,7 +201,10 @@ export async function reviewEdits(
               current,
               catalog,
               AbortSignal.timeout(6000),
-            ).catch(() => null)
+            ).catch(() => {
+              onFallback();
+              return null;
+            })
           )?.draft.operations
         : undefined;
     if (operations?.length) apply(operations);

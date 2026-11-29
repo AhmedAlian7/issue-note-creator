@@ -7,6 +7,7 @@ const grants = {
   "customer.manage": ["ADMIN"],
   "user.manage": ["ADMIN"],
   "telegram.manage": ["ADMIN"],
+  "telegram.quality": [],
   "user.owner": [],
   "user.screen": [],
   "note.create": ["KEEPER"],

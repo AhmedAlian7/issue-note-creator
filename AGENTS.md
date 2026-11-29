@@ -43,6 +43,14 @@ For local reports run `docker compose up -d db mailhog`. MailHog accepts SMTP on
 - `tests/unit/` contains Vitest tests. `tests/e2e/` contains Playwright tests.
 - `reference/` points to the original files in `references/`. Treat both as read-only.
 
+## Telegram bot
+
+- `src/app/api/telegram/webhook/route.ts` checks the secret header and bounds and validates the request. Polling and the webhook both feed `src/server/telegram/queue.ts`, which deduplicates and rate-limits updates before enqueueing them in a per-chat FIFO.
+- `src/server/telegram/handler.ts` checks the linked account and dispatches commands. `engine/index.ts` transitions draft state. `engine/worker.ts` persists the session, runs parsing and review, and calls the shared note confirmation and PDF services.
+- Use `pnpm telegram:poll` for local polling with `TELEGRAM_MODE=polling`. In webhook mode run `pnpm telegram:worker` alongside the app and use `pnpm telegram:set-webhook` to register the endpoint. Apply migrations before starting either mode. See `docs/TELEGRAM-BOT-PLAN.md` for environment setup.
+- Run `pnpm test tests/unit/telegram.test.ts tests/unit/telegram-conversation.test.ts tests/unit/telegram-retry.test.ts` against local PostgreSQL. Run `pnpm test:e2e tests/e2e/telegram.spec.ts` with the default mobile profile and again with `E2E_DESKTOP=1`. The tests use a fake Telegram API and an isolated database.
+- Keep Telegram logs structured. Include update and user identifiers and state transitions. Keep message text, linking codes, bot credentials and Telegram error payloads out of logs.
+
 ## Interface
 
 - Use the Italin wordmark, self-hosted Cairo and the color tokens in `src/app/globals.css`.

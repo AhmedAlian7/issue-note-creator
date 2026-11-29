@@ -37,6 +37,11 @@ export const editFields = [
   "customer",
   "remarks",
 ] as const;
+const askedQuestion = z.object({
+  id: z.string(),
+  kind: z.string(),
+  phrase: z.string(),
+});
 const snapshot = z.object({
   note: parsedDraft,
   changed: z.number().array(),
@@ -77,6 +82,11 @@ export const draftData = z.object({
     .default(null),
   receipt: z.string().nullable().default(null),
   confirmCallback: z.string().nullable().default(null),
+  duplicateWarning: z.boolean().default(false),
+  duplicateNote: z.int().nullable().default(null),
+  recent: candidate.array().max(4).default([]),
+  metricId: z.string().nullable().default(null),
+  askedQuestions: askedQuestion.array().max(200).default([]),
 });
 export type Session = z.infer<typeof draftData> & {
   state: z.infer<typeof state>;
@@ -105,10 +115,20 @@ export function initialSession(draftVersion = 0): Session {
     edit: null,
     receipt: null,
     confirmCallback: null,
+    duplicateWarning: false,
+    duplicateNote: null,
+    recent: [],
+    metricId: null,
+    askedQuestions: [],
   };
 }
 
-export type Settings = { ttl: number; quantityThreshold: number };
+export type Settings = {
+  ttl: number;
+  quantityThreshold: number;
+  duplicateWindow: number;
+  previewMode: "text" | "numbered" | "image";
+};
 export const resolutions = z.strictObject({
   resolutions: z
     .array(
@@ -142,7 +162,12 @@ export type Event = {
   | { type: "text"; text: string; messageId?: number; edited?: boolean }
   | { type: "button"; data: string; callbackId?: string; messageId?: number }
   | { type: "new" | "cancel" | "tick" }
-  | { type: "parsed"; notes: ParsedDraft[]; recent: Candidate[] }
+  | {
+      type: "parsed";
+      notes: ParsedDraft[];
+      recent: Candidate[];
+      fallback?: boolean;
+    }
   | { type: "resolutions"; values: Resolution[] }
   | {
       type: "matched";

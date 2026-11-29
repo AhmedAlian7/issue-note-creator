@@ -36,11 +36,19 @@ test("keeper signs in and cannot access any admin page", async ({ page }) => {
       0,
     );
     await navigation.getByRole("link", { name: ar.notes.archive }).click();
+    await page.waitForURL("**/archive");
     await expect(
       page.getByRole("heading", { name: ar.notes.archive }),
     ).toBeVisible();
-    for (const section of ["products", "customers", "users", "telegram"]) {
-      await page.goto("/admin/" + section);
+    for (const path of [
+      "/admin/products",
+      "/admin/customers",
+      "/admin/users",
+      "/admin/telegram",
+      "/admin/telegram/quality",
+      "/settings",
+    ]) {
+      await page.goto(path);
       await expect(page).toHaveURL(/\/workspace$/);
     }
     const cookie = (await page.context().cookies()).find(

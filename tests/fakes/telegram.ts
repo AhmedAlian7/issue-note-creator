@@ -8,6 +8,12 @@ export class FakeTelegramApi implements TelegramApi {
     filename: string;
     caption?: string;
   }[] = [];
+  photos: {
+    chatId: number;
+    bytes: Uint8Array;
+    keyboard?: Keyboard;
+    caption?: string;
+  }[] = [];
   async sendMessage(chatId: number, text: string, keyboard?: Keyboard) {
     this.messages.push({ chatId, text, ...(keyboard && { keyboard }) });
     return { message_id: this.messages.length };
@@ -26,6 +32,15 @@ export class FakeTelegramApi implements TelegramApi {
   }
   async answerCallbackQuery(id: string, text?: string) {
     this.callbacks.push({ id, text });
+  }
+  async sendPhoto(
+    chatId: number,
+    bytes: Uint8Array,
+    keyboard?: Keyboard,
+    caption?: string,
+  ) {
+    this.photos.push({ chatId, bytes, keyboard, caption });
+    return { message_id: this.messages.length + this.photos.length };
   }
   async sendDocument(
     chatId: number,

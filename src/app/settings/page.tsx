@@ -3,13 +3,27 @@ import { ar } from "@/lib/i18n";
 import { company, defaultCompany, frequencies } from "@/lib/report-config";
 import { defaults, thresholds } from "@/ai/contracts";
 import { guard } from "@/server/session";
+import { loadTelegramSettings } from "@/server/telegram/settings";
 import { db } from "@/server/db";
 import { getSchedule, confirmationEmailInput } from "@/server/settings";
 import { failedReports } from "@/server/reports/delivery";
 import { SettingsForm } from "./settings-form";
+import { TelegramSettingsForm } from "./telegram-settings-form";
 const t = ar.reports;
 export default async function Settings() {
-  await guard("settings.manage");
+  const actor = await guard("telegram.manage");
+  return (
+    <main className="desk">
+      <header>
+        <h1>{t.settings}</h1>
+      </header>
+      <TelegramSettingsForm settings={await loadTelegramSettings()} />
+      {actor.role === "OWNER" && <OwnerSettings />}
+    </main>
+  );
+}
+
+async function OwnerSettings() {
   const [schedule, rows, failed] = await Promise.all([
     getSchedule(),
     db.setting.findMany({
@@ -28,14 +42,11 @@ export default async function Settings() {
   ]);
   const values = Object.fromEntries(rows.map((r) => [r.key, r.value]));
   return (
-    <main className="desk">
+    <>
       <nav className="tools">
         <Link href="/workspace">{ar.workspace}</Link>
         <Link href="/dashboard">{t.dashboard}</Link>
       </nav>
-      <header>
-        <h1>{t.settings}</h1>
-      </header>
       <SettingsForm
         schedule={schedule}
         confirmation={
@@ -67,6 +78,6 @@ export default async function Settings() {
           <p>{ar.empty}</p>
         )}
       </section>
-    </main>
+    </>
   );
 }

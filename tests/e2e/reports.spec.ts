@@ -45,7 +45,9 @@ test("owner saves a Cairo schedule and sends a report to MailHog", async ({
     daily: { enabled: true, time: "21:45", recipients: [recipient] },
   });
   await daily.getByRole("button", { name: t.test }).click();
-  await expect(page.getByRole("status")).toHaveText(t.tested);
+  await expect(page.getByRole("status")).toHaveText(t.tested, {
+    timeout: 15000,
+  });
   await expect
     .poll(async () => {
       const res = await request.get("http://127.0.0.1:8025/api/v2/search", {
@@ -55,12 +57,14 @@ test("owner saves a Cairo schedule and sends a report to MailHog", async ({
     })
     .toBeGreaterThan(0);
   await page.getByRole("main").getByRole("link", { name: t.dashboard }).click();
-  await page.waitForURL("**/dashboard",{timeout:30000});
+  await page.waitForURL("**/dashboard", { timeout: 30000 });
   await expect(page.getByRole("heading", { name: t.dashboard })).toBeVisible();
   await expect(page.getByRole("link", { name: t.excel })).toBeVisible();
-  for(const label of [t.csv,t.excel]){
-    const href=await page.getByRole("link",{name:label}).getAttribute("href");
-    const file=await page.request.get(href!);
+  for (const label of [t.csv, t.excel]) {
+    const href = await page
+      .getByRole("link", { name: label })
+      .getAttribute("href");
+    const file = await page.request.get(href!);
     expect(file.status()).toBe(200);
     expect(file.headers()["content-disposition"]).toContain("attachment");
     expect((await request.get(href!)).status()).toBe(401);

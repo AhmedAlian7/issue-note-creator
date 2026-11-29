@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { ar } from "@/lib/i18n";
 import { firstNote, looksLikeIssueNote } from "@/ai/text/rules";
 import { productInput } from "@/lib/inputs";
@@ -42,6 +43,7 @@ function start(
         originalMessageId: origin ?? null,
         messageId:
           event.type === "text" && event.edited ? session.messageId : null,
+        metricId: randomUUID(),
       }),
       state: "PARSING",
       parse: { updateId: event.id, text, target },
@@ -88,7 +90,7 @@ function questionsFor(
       ? note.customer.candidates.filter((candidate) => candidate.score > 0)
       : [];
     const choices = [
-      ...new Map([...candidates, ...recent].map((c) => [c.id, c])).values(),
+      ...new Map([...recent, ...candidates].map((c) => [c.id, c])).values(),
     ];
     ask("customer", note.customer.spokenText, null, choices);
   }
@@ -108,7 +110,23 @@ function questionsFor(
 function ready(session: Session): Transition {
   if (session.parse) return { session, actions: [] };
   const state = session.questions.length ? "NEEDS_INFO" : "REVIEW";
-  return { session: { ...session, state }, actions: [render] };
+  const known = new Set(session.askedQuestions.map((item) => item.id));
+  const askedQuestions = [
+    ...session.askedQuestions,
+    ...session.questions
+      .filter((item) => !known.has(item.id))
+      .map(({ id, kind, phrase }) => ({ id, kind, phrase })),
+  ].slice(-200);
+  return {
+    session: {
+      ...session,
+      state,
+      askedQuestions,
+      duplicateWarning: false,
+      duplicateNote: null,
+    },
+    actions: [render],
+  };
 }
 
 function changeQuestion(session: Session, q: Question, next?: Question) {
@@ -126,6 +144,7 @@ function applyCandidate(
   const note = structuredClone(session.notes[q.note]);
   const first = q.line === null ? undefined : note.lines[q.line].candidates[0];
   const line = q.line === null ? undefined : note.lines[q.line];
+  const wasRed = line?.level === "RED";
   if (line) {
     line.productId = candidate.id;
     line.level = "GREEN";
@@ -151,10 +170,11 @@ function applyCandidate(
     notes: session.notes.map((item, i) => (i === q.note ? note : item)),
   };
   const result = ready(applied);
+  // Learn only explicit corrections: a different candidate for a YELLOW line,
+  // or any candidate the keeper picks for a RED (unknown) line.
   if (
     q.kind === "product" &&
-    first &&
-    first.id !== candidate.id &&
+    (wasRed || (first && first.id !== candidate.id)) &&
     line?.spokenText
   )
     result.actions.push({
@@ -318,6 +338,8 @@ function button(session: Session, data: string, event: Event): Transition {
       return next;
     }
   }
+  if (event.type === "button" && event.messageId !== session.messageId)
+    return unchanged;
   if (
     type === "p" &&
     !option &&
@@ -371,7 +393,7 @@ function recordEdit(
   };
   updated.questions = [
     ...session.questions.filter((q) => q.note !== 0),
-    ...questionsFor(updated, 0, [], event).filter(
+    ...questionsFor(updated, 0, updated.recent, event).filter(
       (q) => q.kind !== "unusual" || event.quantityChanges.includes(q.line!),
     ),
   ];
@@ -386,8 +408,6 @@ function reviewButton(
 ): Transition {
   const unchanged = { session, actions: [] };
   if (event.type !== "button") return unchanged;
-  if (event.messageId !== undefined && event.messageId !== session.messageId)
-    return unchanged;
   if (
     action === "undo" &&
     !option &&
@@ -414,6 +434,19 @@ function reviewButton(
     action === "confirm" &&
     !option &&
     !session.edit &&
+    (!session.duplicateWarning || session.receipt) &&
+    event.callbackId &&
+    session.confirmCallback !== event.callbackId
+  )
+    return {
+      session,
+      actions: [{ type: "confirm", callbackId: event.callbackId }],
+    };
+  if (
+    action === "confirmDuplicate" &&
+    !option &&
+    !session.edit &&
+    session.duplicateWarning &&
     event.callbackId &&
     session.confirmCallback !== event.callbackId
   )
@@ -425,6 +458,25 @@ function reviewButton(
   if (action === "cancel" && !option)
     return handle(session, { ...event, type: "cancel" });
   if (action === "back" && !option) return ready({ ...session, edit: null });
+  if (action === "recent" && option && session.edit?.field === "customer") {
+    const recent = session.recent[Number(option)];
+    if (!recent || !/^\d+$/u.test(option)) return unchanged;
+    const note = structuredClone(session.notes[0]);
+    note.customer = {
+      id: recent.id,
+      spokenText: recent.nameAr,
+      level: "GREEN",
+      candidates: [{ ...recent, score: 1 }],
+    };
+    return recordEdit(session, {
+      ...event,
+      type: "reviewed",
+      changed: [],
+      removed: false,
+      quantityChanges: [],
+      note,
+    });
+  }
   const line = option && /^\d{1,2}$/u.test(option) ? Number(option) : 0;
   if ((option && !/^\d{1,2}$/u.test(option)) || !session.notes[0].lines[line])
     return unchanged;
@@ -511,7 +563,7 @@ function handle(session: Session, event: Event): Transition {
   if (event.type === "reviewed") return recordEdit(session, event);
   if (event.type === "parsed" && session.parse) {
     const target = session.parse.target;
-    let next = { ...session, parse: null };
+    let next = { ...session, parse: null, recent: event.recent };
     if (target === "append") {
       next = { ...next, notes: [...session.notes, ...event.notes] };
       next.questions = [
@@ -544,7 +596,10 @@ function handle(session: Session, event: Event): Transition {
         ...questionsFor(next, target, event.recent, event),
       ].sort((a, b) => a.note - b.note);
     }
-    return ready(next);
+    const result = ready(next);
+    if (event.fallback)
+      result.actions.unshift({ type: "reply", text: t.simpleMode });
+    return result;
   }
   if (event.type === "resolutions") {
     let next: Transition = unchanged;
@@ -573,7 +628,14 @@ function handle(session: Session, event: Event): Transition {
           ...q,
           kind: q.kind === "name" ? "product" : q.kind,
           search: true,
-          choices: event.matches,
+          choices:
+            q.kind === "customer"
+              ? [
+                  ...new Map(
+                    [...session.recent, ...event.matches].map((c) => [c.id, c]),
+                  ).values(),
+                ]
+              : event.matches,
           id: questionId(
             event,
             q.kind === "name" ? "product" : q.kind,

@@ -1,12 +1,16 @@
 import { ar } from "@/lib/i18n";
 import { guard } from "@/server/session";
 import { telegramAdmin } from "@/server/telegram/accounts";
+import { recentLearnedAliases } from "@/server/telegram/aliases";
 import { SubmitButton } from "@/app/brand/submit-button";
 import { GenerateForm } from "./generate-form";
-import { revoke, toggle } from "./actions";
+import { removeAlias, revoke, toggle } from "./actions";
 export default async function TelegramPage() {
   const actor = await guard("telegram.manage");
-  const { enabled, users } = await telegramAdmin(actor);
+  const [{ enabled, users }, aliases] = await Promise.all([
+    telegramAdmin(actor),
+    recentLearnedAliases(actor),
+  ]);
   const manageable = (u: (typeof users)[number]) =>
     actor.role === "OWNER" || u.role !== "OWNER";
   const linked = users.filter((u) => u.telegramLink);
@@ -53,6 +57,34 @@ export default async function TelegramPage() {
           </li>
         ))}
       </ul>
+      <section className="report-panel">
+        <h2>{t.aliasesTitle}</h2>
+        {!aliases.length && <p>{t.aliasesEmpty}</p>}
+        <ul>
+          {aliases.map(
+            ({ productId, product, alias, learnedAt, learnedBy }) => (
+              <li key={JSON.stringify([productId, alias])}>
+                <p>
+                  <bdi>{alias}</bdi> · {product}
+                </p>
+                <p>
+                  <time dateTime={learnedAt.toISOString()}>
+                    {learnedAt.toLocaleDateString("ar-EG", {
+                      timeZone: "Africa/Cairo",
+                    })}
+                  </time>
+                  {learnedBy && <> · {learnedBy}</>}
+                </p>
+                <form action={removeAlias}>
+                  <input type="hidden" name="productId" value={productId} />
+                  <input type="hidden" name="alias" value={alias} />
+                  <SubmitButton>{t.removeAlias}</SubmitButton>
+                </form>
+              </li>
+            ),
+          )}
+        </ul>
+      </section>
     </main>
   );
 }
