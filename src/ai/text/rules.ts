@@ -45,6 +45,7 @@ const trigger =
 export function firstNote(text: string) {
   const second = [...text.matchAll(trigger)][1];
   return {
+    remainingText: second ? text.slice(second.index) : "",
     text: second
       ? text
           .slice(0, second.index)
@@ -53,6 +54,19 @@ export function firstNote(text: string) {
       : text,
     multipleNotesDetected: Boolean(second),
   };
+}
+
+export function looksLikeIssueNote(text: string) {
+  if (new RegExp(trigger.source, "u").test(text)) return true;
+  const lines = text.split(/\r?\n/u).filter((line) => line.trim());
+  if (lines.length < 2) return false;
+  const item = (line: string) =>
+    /^\s*[+\-]?[0-9٠-٩۰-۹]+\s*\p{L}/u.test(line) ||
+    /\p{L}\s*[+\-]?[0-9٠-٩۰-۹]+\s*$/u.test(line);
+  return (
+    lines.slice(1).every(item) &&
+    (item(lines[0]) || /^\s*\p{L}/u.test(lines[0]))
+  );
 }
 
 function quantityAtEdge(tokens: string[], side: "start" | "end") {

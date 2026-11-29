@@ -1,11 +1,18 @@
 import { Api, InputFile } from "grammy";
 
+export type Keyboard = { text: string; callback_data: string }[][];
+
 export interface TelegramApi {
-  sendMessage(chatId: number, text: string): Promise<unknown>;
+  sendMessage(
+    chatId: number,
+    text: string,
+    keyboard?: Keyboard,
+  ): Promise<{ message_id: number }>;
   editMessageText(
     chatId: number,
     messageId: number,
     text: string,
+    keyboard?: Keyboard,
   ): Promise<unknown>;
   answerCallbackQuery(id: string, text?: string): Promise<unknown>;
   sendDocument(
@@ -23,9 +30,16 @@ export function telegramClient() {
 }
 export function telegramApi(client = telegramClient()): TelegramApi {
   return {
-    sendMessage: (id, text) => client.sendMessage(id, text),
-    editMessageText: (id, messageId, text) =>
-      client.editMessageText(id, messageId, text),
+    sendMessage: (id, text, keyboard) =>
+      client.sendMessage(
+        id,
+        text,
+        keyboard && { reply_markup: { inline_keyboard: keyboard } },
+      ),
+    editMessageText: (id, messageId, text, keyboard = []) =>
+      client.editMessageText(id, messageId, text, {
+        reply_markup: { inline_keyboard: keyboard },
+      }),
     answerCallbackQuery: (id, text) => client.answerCallbackQuery(id, { text }),
     sendDocument: (id, bytes, name) =>
       client.sendDocument(id, new InputFile(bytes, name)),

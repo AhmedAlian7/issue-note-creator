@@ -15,6 +15,14 @@ export const confirmationEmailInput = z
 export const settingInput = z.discriminatedUnion("key", [
   z.strictObject({ key: z.literal("voiceThresholds"), value: thresholds }),
   z.strictObject({
+    key: z.literal("telegram.draftExpiryMinutes"),
+    value: z.int().positive().max(1440),
+  }),
+  z.strictObject({
+    key: z.literal("telegram.quantityWarningThreshold"),
+    value: z.int().positive().max(2147483647),
+  }),
+  z.strictObject({
     key: z.literal("confirmationEmail"),
     value: confirmationEmailInput,
   }),

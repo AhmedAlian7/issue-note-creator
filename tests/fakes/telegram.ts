@@ -1,16 +1,23 @@
-import type { TelegramApi } from "@/server/telegram/api";
+import type { Keyboard, TelegramApi } from "@/server/telegram/api";
 export class FakeTelegramApi implements TelegramApi {
-  messages: { chatId: number; text: string }[] = [];
+  messages: { chatId: number; text: string; keyboard?: Keyboard }[] = [];
   callbacks: { id: string; text?: string }[] = [];
   documents: { chatId: number; bytes: Uint8Array; filename: string }[] = [];
-  async sendMessage(chatId: number, text: string) {
-    this.messages.push({ chatId, text });
+  async sendMessage(chatId: number, text: string, keyboard?: Keyboard) {
+    this.messages.push({ chatId, text, ...(keyboard && { keyboard }) });
+    return { message_id: this.messages.length };
   }
-  async editMessageText(chatId: number, messageId: number, text: string) {
+  async editMessageText(
+    chatId: number,
+    messageId: number,
+    text: string,
+    keyboard?: Keyboard,
+  ) {
     const message = this.messages[messageId - 1];
     if (!message || message.chatId !== chatId)
       throw new Error("Unknown fake message");
     message.text = text;
+    message.keyboard = keyboard;
   }
   async answerCallbackQuery(id: string, text?: string) {
     this.callbacks.push({ id, text });

@@ -1,9 +1,10 @@
-import { PgBoss, fromPrisma } from "pg-boss";
+import { PgBoss, fromPrisma, type WorkWithMetadataHandler } from "pg-boss";
 import { db } from "../db";
 import { projectUpdate, updateInput, type TelegramJob } from "./update";
 import { handleUpdate } from "./handler";
 import type { TelegramApi } from "./api";
-export const queueName = "telegram-updates";
+const legacyQueueName = "telegram-updates";
+export const queueName = "telegram-conversation-updates";
 let producer: Promise<PgBoss> | undefined;
 export async function openQueue(worker = false) {
   const boss = new PgBoss({
@@ -16,9 +17,11 @@ export async function openQueue(worker = false) {
   try {
     await boss.start();
     await boss.createQueue(queueName, {
+      policy: "key_strict_fifo",
       retryLimit: 3,
       retryDelay: 5,
       retryBackoff: true,
+      deleteAfterSeconds: 60,
     });
     return boss;
   } catch (error) {
@@ -61,30 +64,44 @@ export async function acceptUpdate(input: unknown, boss?: PgBoss) {
       });
       return;
     }
-    if (!(await queue.send(queueName, job, { db: fromPrisma(tx) })))
+    if (
+      !(await queue.send(queueName, job, {
+        singletonKey: String(job.chatId),
+        db: fromPrisma(tx),
+      }))
+    )
       throw new Error("Telegram enqueue failed");
   });
 }
 export async function startConsumer(boss: PgBoss, api: TelegramApi) {
-  await boss.work<TelegramJob>(
-    queueName,
-    { pollingIntervalSeconds: 1 },
-    async ([{ data }]) => {
-      const where = { updateId: data.updateId };
-      try {
-        await handleUpdate(data, api);
-        await db.telegramUpdateLog.update({
-          where,
-          data: { status: "processed" },
-        });
-      } catch {
-        await db.telegramUpdateLog.update({
-          where,
-          data: { status: "failed" },
-        });
-        // pg-boss persists thrown errors. Never pass a Telegram transport error through.
-        throw new Error("Telegram update processing failed");
-      }
-    },
-  );
+  const handle: WorkWithMetadataHandler<TelegramJob> = async ([
+    { data, retryCount, retryLimit },
+  ]) => {
+    const where = { updateId: data.updateId };
+    try {
+      await handleUpdate(data, api);
+      await db.telegramUpdateLog.update({
+        where,
+        data: { status: "processed" },
+      });
+    } catch {
+      await db.telegramUpdateLog.update({
+        where,
+        data: { status: "failed" },
+      });
+      // A failed FIFO head blocks the entire chat. After the final attempt the
+      // update log keeps the failure while the queue releases the next update.
+      if (retryCount >= retryLimit) return;
+      // pg-boss persists thrown errors. Never pass a Telegram transport error through.
+      throw new Error("Telegram update processing failed");
+    }
+  };
+  const work = (name: string) =>
+    boss.work(
+      name,
+      { pollingIntervalSeconds: 1, includeMetadata: true, localConcurrency: 2 },
+      handle,
+    );
+  await work(queueName);
+  if (await boss.getQueue(legacyQueueName)) await work(legacyQueueName);
 }

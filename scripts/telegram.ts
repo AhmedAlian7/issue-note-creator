@@ -7,6 +7,7 @@ import {
 } from "../src/server/telegram/queue";
 import { allowedUpdates } from "../src/server/telegram/update";
 import { db } from "../src/server/db";
+import { sweepSessions } from "../src/server/telegram/engine/worker";
 
 async function main() {
   const command = process.argv[2];
@@ -24,11 +25,14 @@ async function main() {
     await client.setWebhook(url.href, {
       secret_token: secret,
       allowed_updates: [...allowedUpdates],
+      max_connections: 1,
     });
     return;
   }
   const polling = command === "poll";
   if (polling !== (process.env.TELEGRAM_MODE === "polling")) throw new Error();
+  if (polling && (await client.getWebhookInfo()).url)
+    throw new Error("Polling requires a bot without a webhook");
   const api = telegramApi(client);
   await api.getMe();
   const boss = await openQueue(true);
@@ -36,6 +40,14 @@ async function main() {
   const stop = () => controller.abort();
   process.once("SIGTERM", stop);
   process.once("SIGINT", stop);
+  let sweep: Promise<void> | undefined;
+  const timer = setInterval(() => {
+    sweep ??= sweepSessions(api)
+      .catch(() => console.error("Telegram session sweep failed"))
+      .finally(() => {
+        sweep = undefined;
+      });
+  }, 5_000);
   try {
     await startConsumer(boss, api);
     if (!polling) {
@@ -48,7 +60,6 @@ async function main() {
       });
       return;
     }
-    await client.deleteWebhook();
     let offset = 0;
     while (!controller.signal.aborted) {
       const updates = await client.getUpdates({
@@ -64,6 +75,8 @@ async function main() {
   } catch (error) {
     if (!controller.signal.aborted) throw error;
   } finally {
+    clearInterval(timer);
+    await sweep;
     await boss.stop();
     await db.$disconnect();
   }

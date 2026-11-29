@@ -1,0 +1,50 @@
+import type { Keyboard } from "@/server/telegram/api";
+import { handleUpdate } from "@/server/telegram/handler";
+import { updateInput, projectUpdate } from "@/server/telegram/update";
+import { db } from "@/server/db";
+import { FakeTelegramApi } from "./telegram";
+
+let nextUpdateId = 100_000;
+
+export function conversation(chatId: number) {
+  const api = new FakeTelegramApi();
+  const message = {
+    chat: { id: chatId, type: "private" },
+    from: { id: chatId },
+  };
+  const textUpdate = (text: string) => ({
+    update_id: nextUpdateId++,
+    message: { ...message, text },
+  });
+  function dispatch(input: unknown) {
+    const update = projectUpdate(updateInput.parse(input));
+    if (!update) throw new Error("Simulator produced an invalid update");
+    return handleUpdate(update, api);
+  }
+  const press = (data: string) =>
+    dispatch({
+      update_id: nextUpdateId++,
+      callback_query: {
+        id: String(nextUpdateId),
+        data,
+        from: message.from,
+        message,
+      },
+    });
+  const button = (label: string, keyboard?: Keyboard) => {
+    const options = (keyboard ?? api.messages.at(-1)?.keyboard)?.flat() ?? [];
+    const exact = options.find((item) => item.text === label);
+    const choice = exact ?? options.find((item) => item.text.includes(label));
+    if (!choice) throw new Error(`No button for ${label}`);
+    return choice.callback_data;
+  };
+  return {
+    api,
+    textUpdate,
+    dispatch,
+    button,
+    press,
+    send: (text: string) => dispatch(textUpdate(text)),
+    session: () => db.telegramSession.findUniqueOrThrow({ where: { chatId } }),
+  };
+}

@@ -143,6 +143,8 @@ If an update fails after applying a schema migration, restore the pre-update bac
 
 ## Telegram
 
-For local chat, set `TELEGRAM_MODE=polling`, `TELEGRAM_BOT_TOKEN` and `TELEGRAM_BOT_USERNAME` (without @) in .env. Run `pnpm exec prisma migrate deploy`, start the website and run `pnpm telegram:poll` in a second terminal. Polling removes the webhook while preserving pending updates. From the signed-in Telegram admin page, generate a link for the keeper and open it in a private chat within 15 minutes.
+For local chat, set `TELEGRAM_MODE=polling`, `TELEGRAM_BOT_TOKEN` and `TELEGRAM_BOT_USERNAME` (without @) in .env. Use a test bot with no webhook registered. Run `pnpm exec prisma migrate deploy`, start the website and run `pnpm telegram:poll` in a second terminal. From the signed-in Telegram admin page, generate a link for the keeper and open it in a private chat within 15 minutes.
 
 For webhook delivery, use `TELEGRAM_MODE=webhook`, a public HTTPS `APP_BASE_URL` and a random `TELEGRAM_WEBHOOK_SECRET` (letters, digits, underscores and hyphens). Run `pnpm telegram:worker` as a supervised, continuously running process from the installed checkout with the same database and bot credentials. The database role needs permission to create the pg-boss schema. A serverless web deployment needs a separate worker host. Register the endpoint with `pnpm telegram:set-webhook`. Use `pnpm telegram:delete-webhook` to unregister it.
+
+The worker reads the numeric Settings `telegram.draftExpiryMinutes` and `telegram.quantityWarningThreshold`. Their defaults are 30 minutes and 100 pieces. The worker checks active drafts for upcoming expiry and sends one reminder per period of inactivity.

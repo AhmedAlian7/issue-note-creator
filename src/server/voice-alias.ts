@@ -1,4 +1,4 @@
-import { db } from "./db";
+import { db, type Prisma } from "./db";
 import { audit } from "./audit";
 import { authorize, type Actor } from "./permissions";
 import { normalize } from "@/ai/matching";
@@ -7,9 +7,10 @@ export async function learnAlias(
   kind: "product" | "customer",
   id: string,
   phrase: string,
+  transaction?: Prisma.TransactionClient,
 ) {
   authorize(actor, "workspace");
-  return db.$transaction(async (tx) => {
+  const learn = async (tx: Prisma.TransactionClient) => {
     if (kind === "product")
       await tx.$queryRaw`SELECT id FROM "Product" WHERE id=${id} FOR UPDATE`;
     else
@@ -38,5 +39,6 @@ export async function learnAlias(
       { aliases },
     );
     return aliases;
-  });
+  };
+  return transaction ? learn(transaction) : db.$transaction(learn);
 }

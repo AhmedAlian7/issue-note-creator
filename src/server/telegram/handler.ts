@@ -4,6 +4,7 @@ import { allowed } from "../permissions";
 import { redeem, botEnabled } from "./accounts";
 import type { TelegramApi } from "./api";
 import type { TelegramJob } from "./update";
+import { converse } from "./engine/worker";
 const t = ar.telegram;
 export async function handleUpdate(job: TelegramJob, api: TelegramApi) {
   const reply = (text: string) =>
@@ -13,7 +14,9 @@ export async function handleUpdate(job: TelegramJob, api: TelegramApi) {
   if (!(await botEnabled())) return reply(t.unavailable);
   const link = await db.telegramLink.findUnique({
     where: { telegramUserId: job.senderId },
-    include: { user: { select: { active: true, name: true, role: true } } },
+    include: {
+      user: { select: { id: true, active: true, name: true, role: true } },
+    },
   });
   const user =
     job.codeHash && !job.oversized
@@ -23,6 +26,27 @@ export async function handleUpdate(job: TelegramJob, api: TelegramApi) {
         : null;
   if (!user?.active || !allowed(user.role, "workspace")) return reply(t.denied);
   if (job.oversized) return reply(t.tooLong);
-  if (job.callbackId) return api.answerCallbackQuery(job.callbackId);
-  return reply(job.command === "start" ? t.welcome(user.name) : t.help);
+  if (job.callbackId) {
+    await api.answerCallbackQuery(job.callbackId).catch(() => {});
+    if (job.callbackData)
+      await converse(job.chatId, user.id, api, {
+        type: "button",
+        id: job.updateId,
+        data: job.callbackData,
+      });
+    return;
+  }
+  if (job.command === "start") return reply(t.welcome(user.name));
+  if (job.command === "cancel" || job.command === "new")
+    return converse(job.chatId, user.id, api, {
+      type: job.command,
+      id: job.updateId,
+    });
+  if (job.command === "other" && job.text)
+    return converse(job.chatId, user.id, api, {
+      type: "text",
+      id: job.updateId,
+      text: job.text,
+    });
+  return reply(t.help);
 }

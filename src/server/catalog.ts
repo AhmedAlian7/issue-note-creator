@@ -2,7 +2,7 @@ import { z } from "zod";
 import { productInput, customerInput, userInput, id } from "@/lib/inputs";
 import { authorize, type Actor } from "./permissions";
 import { audit } from "./audit";
-import { db } from "./db";
+import { db, type Prisma } from "./db";
 import { hashPin } from "./auth";
 
 export class MissingPin extends Error {}
@@ -25,7 +25,11 @@ export const catalogCommand = z
       c.kind !== "state" || c.entity !== "user" || c.operation === "archive",
   );
 type Command = z.infer<typeof catalogCommand>;
-export async function changeCatalog(actor: Actor, command: Command) {
+export async function changeCatalog(
+  actor: Actor,
+  command: Command,
+  options?: { transaction: Prisma.TransactionClient; keeperProduct?: boolean },
+) {
   const entity = command.kind === "state" ? command.entity : command.kind;
   const action =
     entity === "product"
@@ -36,7 +40,7 @@ export async function changeCatalog(actor: Actor, command: Command) {
         ? "user.manage"
         : "customer.manage";
   authorize(actor, action);
-  return db.$transaction(async (tx) => {
+  const change = async (tx: Prisma.TransactionClient) => {
     if (entity === "user") {
       const userId = command.id;
       if (userId)
@@ -90,8 +94,9 @@ export async function changeCatalog(actor: Actor, command: Command) {
         ? await tx.product.findUniqueOrThrow({ where: { id: command.id } })
         : undefined;
       const flags = {
-        createdByKeeper: actor.role === "KEEPER",
-        needsReview: actor.role === "KEEPER",
+        createdByKeeper:
+          actor.role === "KEEPER" || options?.keeperProduct === true,
+        needsReview: actor.role === "KEEPER" || options?.keeperProduct === true,
       };
       const after =
         command.kind === "product"
@@ -151,5 +156,6 @@ export async function changeCatalog(actor: Actor, command: Command) {
       after,
     );
     return after.id;
-  });
+  };
+  return options ? change(options.transaction) : db.$transaction(change);
 }
