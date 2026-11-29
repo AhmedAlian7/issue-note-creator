@@ -1,20 +1,12 @@
-import { execFileSync } from "node:child_process";
 import { expect, it, vi } from "vitest";
 import { PDFDocument } from "pdf-lib";
 import { rendererName, renderNotePdf } from "../../src/pdf/render-note-pdf";
 import { sample } from "../../scripts/pdf-sample-data";
-import { compareNote } from "../../scripts/pdf-comparison";
+import { compareNote, hasPoppler } from "../../scripts/pdf-comparison";
 
 // The pixel comparison needs Poppler. CI installs it; a bare Windows machine
 // still verifies page geometry with the structural test below.
-const poppler = (() => {
-  try {
-    execFileSync("pdftoppm", ["-v"], { stdio: "ignore" });
-    return true;
-  } catch {
-    return false;
-  }
-})();
+const poppler = hasPoppler();
 
 it("uses Cloudflare on Netlify even if Playwright is configured", () => {
   vi.stubEnv("PDF_RENDERER", "playwright");

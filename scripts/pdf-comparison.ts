@@ -1,9 +1,55 @@
 import { execFileSync } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { PNG } from "pngjs";
+import { PDFDocument } from "pdf-lib";
 import pixelmatch from "pixelmatch";
 import { renderNotePdf } from "../src/pdf/render-note-pdf";
 import { sample } from "./pdf-sample-data";
+const dpi = "150";
+
+export function hasPoppler() {
+  try {
+    execFileSync("pdftoppm", ["-v"], { stdio: "ignore" });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function samePdfContent(actual: Buffer, expected: Buffer) {
+  const [a, b] = await Promise.all([
+    PDFDocument.load(actual),
+    PDFDocument.load(expected),
+  ]);
+  if (a.getPageCount() !== b.getPageCount()) return false;
+  for (let i = 1; i <= a.getPageCount(); i++) {
+    const raster = (input: Buffer) =>
+      execFileSync(
+        "pdftoppm",
+        [
+          "-r",
+          dpi,
+          "-f",
+          String(i),
+          "-l",
+          String(i),
+          "-png",
+          "-singlefile",
+          "-",
+        ],
+        { input, maxBuffer: 16 * 1024 * 1024 },
+      );
+    const left = PNG.sync.read(raster(actual));
+    const right = PNG.sync.read(raster(expected));
+    if (
+      left.width !== right.width ||
+      left.height !== right.height ||
+      !left.data.equals(right.data)
+    )
+      return false;
+  }
+  return true;
+}
 export async function compareNote(
   name: "Template" | "Sample-972",
   previews = false,
@@ -16,7 +62,7 @@ export async function compareNote(
   );
   execFileSync("pdftoppm", [
     "-r",
-    "150",
+    dpi,
     "-png",
     "-singlefile",
     dir + "/actual.pdf",
