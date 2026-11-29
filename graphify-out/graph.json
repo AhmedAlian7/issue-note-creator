@@ -942,7 +942,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "scripts_ai_eval_text_evaluate",
-      "community": 3,
+      "community": 58,
       "norm_label": "evaluate()"
     },
     {
@@ -952,7 +952,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "scripts_ai_eval",
-      "community": 3,
+      "community": 63,
       "norm_label": "ai-eval.ts"
     },
     {
@@ -986,10 +986,30 @@
       "norm_label": "pdf-comparison.ts"
     },
     {
+      "label": "hasPoppler()",
+      "file_type": "code",
+      "source_file": "scripts/pdf-comparison.ts",
+      "source_location": "L10",
+      "_origin": "ast",
+      "id": "scripts_pdf_comparison_haspoppler",
+      "community": 6,
+      "norm_label": "haspoppler()"
+    },
+    {
+      "label": "samePdfContent()",
+      "file_type": "code",
+      "source_file": "scripts/pdf-comparison.ts",
+      "source_location": "L19",
+      "_origin": "ast",
+      "id": "scripts_pdf_comparison_samepdfcontent",
+      "community": 6,
+      "norm_label": "samepdfcontent()"
+    },
+    {
       "label": "compareNote()",
       "file_type": "code",
       "source_file": "scripts/pdf-comparison.ts",
-      "source_location": "L7",
+      "source_location": "L53",
       "_origin": "ast",
       "id": "scripts_pdf_comparison_comparenote",
       "community": 6,
@@ -1062,7 +1082,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ai_contracts",
-      "community": 3,
+      "community": 45,
       "norm_label": "contracts.ts"
     },
     {
@@ -1092,7 +1112,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "ai_contracts_score",
-      "community": 3,
+      "community": 45,
       "norm_label": "score"
     },
     {
@@ -1102,7 +1122,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "ai_contracts_phrase",
-      "community": 3,
+      "community": 45,
       "norm_label": "phrase"
     },
     {
@@ -1112,7 +1132,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "ai_contracts_extraction",
-      "community": 3,
+      "community": 45,
       "norm_label": "extraction"
     },
     {
@@ -1122,7 +1142,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "ai_contracts_thresholds",
-      "community": 3,
+      "community": 45,
       "norm_label": "thresholds"
     },
     {
@@ -1132,7 +1152,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "ai_contracts_defaults",
-      "community": 3,
+      "community": 45,
       "norm_label": "defaults"
     },
     {
@@ -1142,7 +1162,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "ai_contracts_transcriptinput",
-      "community": 3,
+      "community": 57,
       "norm_label": "transcriptinput"
     },
     {
@@ -1152,7 +1172,7 @@
       "source_location": "L29",
       "_origin": "ast",
       "id": "ai_contracts_transcriber",
-      "community": 3,
+      "community": 45,
       "norm_label": "transcriber"
     },
     {
@@ -1162,7 +1182,7 @@
       "source_location": "L35",
       "_origin": "ast",
       "id": "ai_contracts_extractor",
-      "community": 3,
+      "community": 45,
       "norm_label": "extractor"
     },
     {
@@ -1172,7 +1192,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ai_edits",
-      "community": 3,
+      "community": 45,
       "norm_label": "edits.ts"
     },
     {
@@ -1182,7 +1202,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "ai_edits_editcontext",
-      "community": 3,
+      "community": 45,
       "norm_label": "editcontext"
     },
     {
@@ -1192,7 +1212,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "ai_edits_edits",
-      "community": 3,
+      "community": 45,
       "norm_label": "edits"
     },
     {
@@ -1202,7 +1222,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ai_fakes",
-      "community": 3,
+      "community": 45,
       "norm_label": "fakes.ts"
     },
     {
@@ -1212,7 +1232,7 @@
       "source_location": "L2",
       "_origin": "ast",
       "id": "ai_fakes_faketranscriber",
-      "community": 3,
+      "community": 45,
       "norm_label": "faketranscriber"
     },
     {
@@ -1222,7 +1242,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "ai_fakes_faketranscriber_constructor",
-      "community": 3,
+      "community": 45,
       "norm_label": ".constructor()"
     },
     {
@@ -1232,7 +1252,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "ai_fakes_faketranscriber_transcribe",
-      "community": 3,
+      "community": 45,
       "norm_label": ".transcribe()"
     },
     {
@@ -1242,7 +1262,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "ai_fakes_fakeextractor",
-      "community": 3,
+      "community": 45,
       "norm_label": "fakeextractor"
     },
     {
@@ -1252,7 +1272,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "ai_fakes_fakeextractor_constructor",
-      "community": 3,
+      "community": 45,
       "norm_label": ".constructor()"
     },
     {
@@ -1262,7 +1282,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "ai_fakes_fakeextractor_extract",
-      "community": 3,
+      "community": 45,
       "norm_label": ".extract()"
     },
     {
@@ -1272,7 +1292,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ai_fixture_provider",
-      "community": 3,
+      "community": 45,
       "norm_label": "fixture-provider.ts"
     },
     {
@@ -1292,7 +1312,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "ai_fixture_provider_fixtureproviders",
-      "community": 3,
+      "community": 45,
       "norm_label": "fixtureproviders()"
     },
     {
@@ -1302,7 +1322,7 @@
       "source_location": "L40",
       "_origin": "ast",
       "id": "ai_fixture_provider_fixtureedits",
-      "community": 3,
+      "community": 45,
       "norm_label": "fixtureedits()"
     },
     {
@@ -1312,7 +1332,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ai_groq",
-      "community": 3,
+      "community": 63,
       "norm_label": "groq.ts"
     },
     {
@@ -1322,7 +1342,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "ai_groq_instructions",
-      "community": 3,
+      "community": 63,
       "norm_label": "instructions"
     },
     {
@@ -1352,7 +1372,7 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "ai_groq_providerquotaexhausted",
-      "community": 3,
+      "community": 63,
       "norm_label": "providerquotaexhausted"
     },
     {
@@ -1362,7 +1382,7 @@
       "source_location": "L31",
       "_origin": "ast",
       "id": "ai_groq_post",
-      "community": 3,
+      "community": 63,
       "norm_label": "post()"
     },
     {
@@ -1372,7 +1392,7 @@
       "source_location": "L86",
       "_origin": "ast",
       "id": "ai_groq_usage",
-      "community": 3,
+      "community": 63,
       "norm_label": "usage"
     },
     {
@@ -1382,7 +1402,7 @@
       "source_location": "L87",
       "_origin": "ast",
       "id": "ai_groq_responseschema",
-      "community": 3,
+      "community": 63,
       "norm_label": "responseschema()"
     },
     {
@@ -1392,7 +1412,7 @@
       "source_location": "L110",
       "_origin": "ast",
       "id": "ai_groq_transcriptionprompt",
-      "community": 3,
+      "community": 63,
       "norm_label": "transcriptionprompt()"
     },
     {
@@ -1402,7 +1422,7 @@
       "source_location": "L128",
       "_origin": "ast",
       "id": "ai_groq_groqtranscriber",
-      "community": 3,
+      "community": 63,
       "norm_label": "groqtranscriber"
     },
     {
@@ -1412,7 +1432,7 @@
       "source_location": "L145",
       "_origin": "ast",
       "id": "ai_groq_structured",
-      "community": 3,
+      "community": 63,
       "norm_label": "structured()"
     },
     {
@@ -1422,7 +1442,7 @@
       "source_location": "L185",
       "_origin": "ast",
       "id": "ai_groq_groqextractor",
-      "community": 3,
+      "community": 63,
       "norm_label": "groqextractor"
     },
     {
@@ -1432,7 +1452,7 @@
       "source_location": "L190",
       "_origin": "ast",
       "id": "ai_groq_extractedits",
-      "community": 3,
+      "community": 45,
       "norm_label": "extractedits()"
     },
     {
@@ -1442,7 +1462,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ai_matching",
-      "community": 3,
+      "community": 52,
       "norm_label": "matching.ts"
     },
     {
@@ -1452,7 +1472,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "ai_matching_normalizearabic",
-      "community": 3,
+      "community": 52,
       "norm_label": "normalizearabic()"
     },
     {
@@ -1462,7 +1482,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "ai_matching_words",
-      "community": 3,
+      "community": 52,
       "norm_label": "words()"
     },
     {
@@ -1472,7 +1492,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "ai_matching_normalize",
-      "community": 3,
+      "community": 52,
       "norm_label": "normalize()"
     },
     {
@@ -1482,7 +1502,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "ai_matching_similarity",
-      "community": 3,
+      "community": 52,
       "norm_label": "similarity()"
     },
     {
@@ -1492,7 +1512,7 @@
       "source_location": "L37",
       "_origin": "ast",
       "id": "ai_matching_match",
-      "community": 3,
+      "community": 52,
       "norm_label": "match()"
     },
     {
@@ -1502,7 +1522,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ai_pipeline",
-      "community": 3,
+      "community": 52,
       "norm_label": "pipeline.ts"
     },
     {
@@ -1512,7 +1532,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "ai_pipeline_verifyline",
-      "community": 3,
+      "community": 52,
       "norm_label": "verifyline()"
     },
     {
@@ -1522,7 +1542,7 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "ai_pipeline_parsevoice",
-      "community": 3,
+      "community": 52,
       "norm_label": "parsevoice()"
     },
     {
@@ -1542,7 +1562,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ai_quantity",
-      "community": 3,
+      "community": 52,
       "norm_label": "quantity.ts"
     },
     {
@@ -1552,7 +1572,7 @@
       "source_location": "L2",
       "_origin": "ast",
       "id": "ai_quantity_names",
-      "community": 3,
+      "community": 52,
       "norm_label": "names"
     },
     {
@@ -1562,7 +1582,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "ai_quantity_values",
-      "community": 3,
+      "community": 52,
       "norm_label": "values"
     },
     {
@@ -1572,7 +1592,7 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "ai_quantity_tens",
-      "community": 3,
+      "community": 52,
       "norm_label": "tens"
     },
     {
@@ -1582,7 +1602,7 @@
       "source_location": "L33",
       "_origin": "ast",
       "id": "ai_quantity_parsequantity",
-      "community": 3,
+      "community": 52,
       "norm_label": "parsequantity()"
     },
     {
@@ -1592,7 +1612,7 @@
       "source_location": "L58",
       "_origin": "ast",
       "id": "ai_quantity_recoverquantity",
-      "community": 3,
+      "community": 52,
       "norm_label": "recoverquantity()"
     },
     {
@@ -1662,7 +1682,7 @@
       "source_location": "L46",
       "_origin": "ast",
       "id": "text_contracts_parseddraft",
-      "community": 58,
+      "community": 3,
       "norm_label": "parseddraft"
     },
     {
@@ -1742,7 +1762,7 @@
       "source_location": "L69",
       "_origin": "ast",
       "id": "text_index_parseissuetext",
-      "community": 3,
+      "community": 58,
       "norm_label": "parseissuetext()"
     },
     {
@@ -1802,7 +1822,7 @@
       "source_location": "L45",
       "_origin": "ast",
       "id": "text_rules_firstnote",
-      "community": 3,
+      "community": 58,
       "norm_label": "firstnote()"
     },
     {
@@ -1852,7 +1872,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "section_page",
-      "community": 55,
+      "community": 5,
       "norm_label": "page.tsx"
     },
     {
@@ -1862,7 +1882,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "section_page_sections",
-      "community": 55,
+      "community": 5,
       "norm_label": "sections"
     },
     {
@@ -1872,7 +1892,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "section_page_catalog",
-      "community": 55,
+      "community": 5,
       "norm_label": "catalog()"
     },
     {
@@ -1882,7 +1902,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "admin_layout",
-      "community": 56,
+      "community": 5,
       "norm_label": "layout.tsx"
     },
     {
@@ -1892,7 +1912,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "telegram_actions",
-      "community": 5,
+      "community": 44,
       "norm_label": "actions.ts"
     },
     {
@@ -1902,7 +1922,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "telegram_actions_generate",
-      "community": 5,
+      "community": 44,
       "norm_label": "generate()"
     },
     {
@@ -1912,7 +1932,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "telegram_actions_revoke",
-      "community": 5,
+      "community": 44,
       "norm_label": "revoke()"
     },
     {
@@ -1922,7 +1942,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "telegram_actions_toggle",
-      "community": 5,
+      "community": 44,
       "norm_label": "toggle()"
     },
     {
@@ -1992,7 +2012,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_app_api_customers_id_aliases_route_ts_aliases_route",
-      "community": 5,
+      "community": 65,
       "norm_label": "route.ts"
     },
     {
@@ -2002,7 +2022,7 @@
       "source_location": "L2",
       "_origin": "ast",
       "id": "src_app_api_customers_id_aliases_route_ts_aliases_route_post",
-      "community": 5,
+      "community": 65,
       "norm_label": "post"
     },
     {
@@ -2012,7 +2032,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "health_route",
-      "community": 45,
+      "community": 29,
       "norm_label": "route.ts"
     },
     {
@@ -2022,7 +2042,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "health_route_databasehealthy",
-      "community": 45,
+      "community": 29,
       "norm_label": "databasehealthy()"
     },
     {
@@ -2032,7 +2052,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "health_route_get",
-      "community": 45,
+      "community": 29,
       "norm_label": "get"
     },
     {
@@ -2042,7 +2062,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "pdf_route",
-      "community": 0,
+      "community": 62,
       "norm_label": "route.ts"
     },
     {
@@ -2052,7 +2072,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "pdf_route_get",
-      "community": 0,
+      "community": 62,
       "norm_label": "get"
     },
     {
@@ -2062,7 +2082,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_app_api_products_id_aliases_route_ts_aliases_route",
-      "community": 5,
+      "community": 65,
       "norm_label": "route.ts"
     },
     {
@@ -2072,7 +2092,7 @@
       "source_location": "L2",
       "_origin": "ast",
       "id": "src_app_api_products_id_aliases_route_ts_aliases_route_post",
-      "community": 5,
+      "community": 65,
       "norm_label": "post"
     },
     {
@@ -2102,7 +2122,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "id_route",
-      "community": 0,
+      "community": 62,
       "norm_label": "route.ts"
     },
     {
@@ -2112,7 +2132,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "id_route_get",
-      "community": 0,
+      "community": 62,
       "norm_label": "get"
     },
     {
@@ -2162,7 +2182,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "voice_alias_handler",
-      "community": 5,
+      "community": 65,
       "norm_label": "alias-handler.ts"
     },
     {
@@ -2172,7 +2192,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "voice_alias_handler_body",
-      "community": 5,
+      "community": 65,
       "norm_label": "body"
     },
     {
@@ -2182,7 +2202,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "voice_alias_handler_aliashandler",
-      "community": 5,
+      "community": 65,
       "norm_label": "aliashandler()"
     },
     {
@@ -2192,7 +2212,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "edit_route",
-      "community": 5,
+      "community": 57,
       "norm_label": "route.ts"
     },
     {
@@ -2212,7 +2232,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "parse_route",
-      "community": 5,
+      "community": 57,
       "norm_label": "route.ts"
     },
     {
@@ -2222,7 +2242,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "parse_route_post",
-      "community": 5,
+      "community": 57,
       "norm_label": "post"
     },
     {
@@ -2232,7 +2252,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "warehouse_route",
-      "community": 0,
+      "community": 56,
       "norm_label": "route.ts"
     },
     {
@@ -2242,7 +2262,7 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "warehouse_route_command",
-      "community": 0,
+      "community": 56,
       "norm_label": "command"
     },
     {
@@ -2252,7 +2272,7 @@
       "source_location": "L55",
       "_origin": "ast",
       "id": "warehouse_route_post",
-      "community": 0,
+      "community": 56,
       "norm_label": "post"
     },
     {
@@ -2262,7 +2282,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "archive_layout",
-      "community": 56,
+      "community": 5,
       "norm_label": "layout.tsx"
     },
     {
@@ -2272,7 +2292,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "archive_page",
-      "community": 52,
+      "community": 5,
       "norm_label": "page.tsx"
     },
     {
@@ -2282,7 +2302,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "archive_page_archive",
-      "community": 52,
+      "community": 5,
       "norm_label": "archive()"
     },
     {
@@ -2292,7 +2312,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "brand_navigation",
-      "community": 56,
+      "community": 5,
       "norm_label": "navigation.tsx"
     },
     {
@@ -2302,7 +2322,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "brand_navigation_navigation",
-      "community": 56,
+      "community": 5,
       "norm_label": "navigation()"
     },
     {
@@ -2312,7 +2332,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "brand_pending_indicator",
-      "community": 45,
+      "community": 5,
       "norm_label": "pending-indicator.tsx"
     },
     {
@@ -2322,7 +2342,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "brand_pending_indicator_pendingindicator",
-      "community": 45,
+      "community": 5,
       "norm_label": "pendingindicator()"
     },
     {
@@ -2332,7 +2352,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "brand_pending_link",
-      "community": 52,
+      "community": 5,
       "norm_label": "pending-link.tsx"
     },
     {
@@ -2342,7 +2362,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "brand_pending_link_linkfeedback",
-      "community": 52,
+      "community": 5,
       "norm_label": "linkfeedback()"
     },
     {
@@ -2352,7 +2372,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "brand_pending_link_pendinglink",
-      "community": 52,
+      "community": 5,
       "norm_label": "pendinglink()"
     },
     {
@@ -2362,7 +2382,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "brand_search_form",
-      "community": 55,
+      "community": 5,
       "norm_label": "search-form.tsx"
     },
     {
@@ -2372,7 +2392,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "brand_search_form_searchform",
-      "community": 55,
+      "community": 5,
       "norm_label": "searchform()"
     },
     {
@@ -2402,7 +2422,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "brand_wordmark",
-      "community": 57,
+      "community": 5,
       "norm_label": "wordmark.tsx"
     },
     {
@@ -2412,7 +2432,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "brand_wordmark_wordmark",
-      "community": 57,
+      "community": 5,
       "norm_label": "wordmark()"
     },
     {
@@ -2422,7 +2442,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "brand_workspace_layout",
-      "community": 56,
+      "community": 5,
       "norm_label": "workspace-layout.tsx"
     },
     {
@@ -2442,7 +2462,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "app_catalog_forms",
-      "community": 55,
+      "community": 5,
       "norm_label": "catalog-forms.tsx"
     },
     {
@@ -2452,7 +2472,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "app_catalog_forms_entity",
-      "community": 55,
+      "community": 5,
       "norm_label": "entity"
     },
     {
@@ -2462,7 +2482,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "app_catalog_forms_recordfields",
-      "community": 55,
+      "community": 5,
       "norm_label": "recordfields"
     },
     {
@@ -2472,7 +2492,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "app_catalog_forms_usemutation",
-      "community": 55,
+      "community": 5,
       "norm_label": "usemutation()"
     },
     {
@@ -2482,7 +2502,7 @@
       "source_location": "L56",
       "_origin": "ast",
       "id": "app_catalog_forms_catalogform",
-      "community": 55,
+      "community": 5,
       "norm_label": "catalogform()"
     },
     {
@@ -2492,7 +2512,7 @@
       "source_location": "L171",
       "_origin": "ast",
       "id": "app_catalog_forms_statebutton",
-      "community": 55,
+      "community": 5,
       "norm_label": "statebutton()"
     },
     {
@@ -2532,7 +2552,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "dashboard_layout",
-      "community": 56,
+      "community": 5,
       "norm_label": "layout.tsx"
     },
     {
@@ -2562,7 +2582,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "app_error",
-      "community": 65,
+      "community": 5,
       "norm_label": "error.tsx"
     },
     {
@@ -2572,7 +2592,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "app_error_errorpage",
-      "community": 65,
+      "community": 5,
       "norm_label": "errorpage()"
     },
     {
@@ -2582,7 +2602,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "app_global_error",
-      "community": 65,
+      "community": 5,
       "norm_label": "global-error.tsx"
     },
     {
@@ -2592,7 +2612,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "app_global_error_globalerror",
-      "community": 65,
+      "community": 5,
       "norm_label": "globalerror()"
     },
     {
@@ -2602,7 +2622,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "app_layout",
-      "community": 57,
+      "community": 5,
       "norm_label": "layout.tsx"
     },
     {
@@ -2612,7 +2632,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "app_layout_metadata",
-      "community": 57,
+      "community": 5,
       "norm_label": "metadata"
     },
     {
@@ -2622,7 +2642,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "app_layout_rootlayout",
-      "community": 57,
+      "community": 5,
       "norm_label": "rootlayout()"
     },
     {
@@ -2632,7 +2652,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "app_loading",
-      "community": 45,
+      "community": 5,
       "norm_label": "loading.tsx"
     },
     {
@@ -2642,7 +2662,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "app_loading_loading",
-      "community": 45,
+      "community": 5,
       "norm_label": "loading()"
     },
     {
@@ -2722,7 +2742,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "app_manifest",
-      "community": 45,
+      "community": 5,
       "norm_label": "manifest.ts"
     },
     {
@@ -2732,7 +2752,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "app_manifest_manifest",
-      "community": 45,
+      "community": 5,
       "norm_label": "manifest()"
     },
     {
@@ -2742,7 +2762,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "app_not_found",
-      "community": 52,
+      "community": 5,
       "norm_label": "not-found.tsx"
     },
     {
@@ -2752,7 +2772,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "app_not_found_missingpage",
-      "community": 52,
+      "community": 5,
       "norm_label": "missingpage()"
     },
     {
@@ -2762,7 +2782,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "id_page",
-      "community": 0,
+      "community": 5,
       "norm_label": "page.tsx"
     },
     {
@@ -2772,7 +2792,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "id_page_notepage",
-      "community": 0,
+      "community": 5,
       "norm_label": "notepage()"
     },
     {
@@ -2782,7 +2802,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "notes_command",
-      "community": 45,
+      "community": 5,
       "norm_label": "command.ts"
     },
     {
@@ -2792,7 +2812,7 @@
       "source_location": "L2",
       "_origin": "ast",
       "id": "notes_command_command",
-      "community": 45,
+      "community": 5,
       "norm_label": "command()"
     },
     {
@@ -2862,7 +2882,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "notes_layout",
-      "community": 56,
+      "community": 5,
       "norm_label": "layout.tsx"
     },
     {
@@ -2872,7 +2892,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "notes_note_list",
-      "community": 52,
+      "community": 5,
       "norm_label": "note-list.tsx"
     },
     {
@@ -2882,7 +2902,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "notes_note_list_notelist",
-      "community": 52,
+      "community": 5,
       "norm_label": "notelist()"
     },
     {
@@ -2912,7 +2932,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "notes_pdf_preview",
-      "community": 45,
+      "community": 5,
       "norm_label": "pdf-preview.tsx"
     },
     {
@@ -2922,7 +2942,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "notes_pdf_preview_sender",
-      "community": 45,
+      "community": 5,
       "norm_label": "sender"
     },
     {
@@ -2932,7 +2952,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "notes_pdf_preview_pdfpreview",
-      "community": 45,
+      "community": 5,
       "norm_label": "pdfpreview()"
     },
     {
@@ -2942,7 +2962,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "notes_remark_fields",
-      "community": 45,
+      "community": 37,
       "norm_label": "remark-fields.tsx"
     },
     {
@@ -2952,7 +2972,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "notes_remark_fields_remark",
-      "community": 45,
+      "community": 37,
       "norm_label": "remark"
     },
     {
@@ -2962,7 +2982,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "notes_remark_fields_remarkfields",
-      "community": 45,
+      "community": 37,
       "norm_label": "remarkfields()"
     },
     {
@@ -2972,7 +2992,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "notes_void_form",
-      "community": 45,
+      "community": 5,
       "norm_label": "void-form.tsx"
     },
     {
@@ -2982,7 +3002,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "notes_void_form_voidform",
-      "community": 45,
+      "community": 5,
       "norm_label": "voidform()"
     },
     {
@@ -3042,7 +3062,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "app_page",
-      "community": 57,
+      "community": 5,
       "norm_label": "page.tsx"
     },
     {
@@ -3052,7 +3072,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "app_page_home",
-      "community": 57,
+      "community": 5,
       "norm_label": "home()"
     },
     {
@@ -3062,7 +3082,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "products_layout",
-      "community": 56,
+      "community": 5,
       "norm_label": "layout.tsx"
     },
     {
@@ -3072,7 +3092,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "new_page",
-      "community": 52,
+      "community": 5,
       "norm_label": "page.tsx"
     },
     {
@@ -3082,7 +3102,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "new_page_newproduct",
-      "community": 52,
+      "community": 5,
       "norm_label": "newproduct()"
     },
     {
@@ -3222,7 +3242,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "pwa_register",
-      "community": 57,
+      "community": 5,
       "norm_label": "register.tsx"
     },
     {
@@ -3232,7 +3252,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "pwa_register_registerworker",
-      "community": 57,
+      "community": 5,
       "norm_label": "registerworker()"
     },
     {
@@ -3302,7 +3322,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "settings_layout",
-      "community": 56,
+      "community": 5,
       "norm_label": "layout.tsx"
     },
     {
@@ -3322,7 +3342,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "settings_page_settings",
-      "community": 29,
+      "community": 48,
       "norm_label": "settings()"
     },
     {
@@ -3412,7 +3432,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "voice_layout",
-      "community": 56,
+      "community": 5,
       "norm_label": "layout.tsx"
     },
     {
@@ -3612,7 +3632,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "workspace_layout",
-      "community": 56,
+      "community": 5,
       "norm_label": "layout.tsx"
     },
     {
@@ -3642,7 +3662,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "lib_i18n",
-      "community": 45,
+      "community": 5,
       "norm_label": "i18n.ts"
     },
     {
@@ -3652,7 +3672,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "lib_i18n_ar",
-      "community": 45,
+      "community": 5,
       "norm_label": "ar"
     },
     {
@@ -3662,7 +3682,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "lib_inputs",
-      "community": 0,
+      "community": 56,
       "norm_label": "inputs.ts"
     },
     {
@@ -3672,7 +3692,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "lib_inputs_digits",
-      "community": 0,
+      "community": 56,
       "norm_label": "digits()"
     },
     {
@@ -3692,7 +3712,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "lib_inputs_pin",
-      "community": 0,
+      "community": 56,
       "norm_label": "pin"
     },
     {
@@ -3712,7 +3732,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "lib_inputs_id",
-      "community": 0,
+      "community": 56,
       "norm_label": "id"
     },
     {
@@ -3732,7 +3752,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "lib_inputs_optionaltext",
-      "community": 0,
+      "community": 56,
       "norm_label": "optionaltext"
     },
     {
@@ -3742,7 +3762,7 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "lib_inputs_aliases",
-      "community": 0,
+      "community": 56,
       "norm_label": "aliases"
     },
     {
@@ -3752,7 +3772,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "lib_inputs_productinput",
-      "community": 0,
+      "community": 56,
       "norm_label": "productinput"
     },
     {
@@ -3762,7 +3782,7 @@
       "source_location": "L32",
       "_origin": "ast",
       "id": "lib_inputs_customerinput",
-      "community": 0,
+      "community": 56,
       "norm_label": "customerinput"
     },
     {
@@ -3772,7 +3792,7 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "lib_inputs_userinput",
-      "community": 0,
+      "community": 56,
       "norm_label": "userinput"
     },
     {
@@ -3782,7 +3802,7 @@
       "source_location": "L44",
       "_origin": "ast",
       "id": "lib_inputs_noteinput",
-      "community": 0,
+      "community": 56,
       "norm_label": "noteinput"
     },
     {
@@ -3792,7 +3812,7 @@
       "source_location": "L62",
       "_origin": "ast",
       "id": "lib_inputs_reasoninput",
-      "community": 0,
+      "community": 56,
       "norm_label": "reasoninput"
     },
     {
@@ -3802,7 +3822,7 @@
       "source_location": "L63",
       "_origin": "ast",
       "id": "lib_inputs_drafttimestamp",
-      "community": 0,
+      "community": 56,
       "norm_label": "drafttimestamp"
     },
     {
@@ -3812,7 +3832,7 @@
       "source_location": "L64",
       "_origin": "ast",
       "id": "lib_inputs_notenumber",
-      "community": 0,
+      "community": 56,
       "norm_label": "notenumber"
     },
     {
@@ -3832,7 +3852,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "lib_note_filters",
-      "community": 0,
+      "community": 37,
       "norm_label": "note-filters.ts"
     },
     {
@@ -3842,7 +3862,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "lib_note_filters_filters",
-      "community": 0,
+      "community": 37,
       "norm_label": "filters"
     },
     {
@@ -3862,7 +3882,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "lib_note_pdf_name",
-      "community": 0,
+      "community": 62,
       "norm_label": "note-pdf-name.ts"
     },
     {
@@ -3872,7 +3892,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "lib_note_pdf_name_notepdfname",
-      "community": 0,
+      "community": 62,
       "norm_label": "notepdfname()"
     },
     {
@@ -3882,7 +3902,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "lib_note_pdf_name_notepdfdisposition",
-      "community": 0,
+      "community": 62,
       "norm_label": "notepdfdisposition()"
     },
     {
@@ -3892,7 +3912,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "lib_remarks",
-      "community": 45,
+      "community": 37,
       "norm_label": "remarks.ts"
     },
     {
@@ -3902,7 +3922,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "lib_remarks_cancolorremark",
-      "community": 45,
+      "community": 37,
       "norm_label": "cancolorremark()"
     },
     {
@@ -3932,7 +3952,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "lib_report_config_frequency",
-      "community": 29,
+      "community": 48,
       "norm_label": "frequency"
     },
     {
@@ -3972,7 +3992,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "lib_report_config_defaultschedule",
-      "community": 48,
+      "community": 29,
       "norm_label": "defaultschedule"
     },
     {
@@ -4352,7 +4372,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_ai_catalog",
-      "community": 3,
+      "community": 45,
       "norm_label": "ai-catalog.ts"
     },
     {
@@ -4362,7 +4382,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "server_ai_catalog_loadaicontext",
-      "community": 3,
+      "community": 45,
       "norm_label": "loadaicontext()"
     },
     {
@@ -4502,7 +4522,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_catalog_list",
-      "community": 5,
+      "community": 55,
       "norm_label": "catalog-list.ts"
     },
     {
@@ -4512,7 +4532,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "server_catalog_list_listusers",
-      "community": 5,
+      "community": 55,
       "norm_label": "listusers()"
     },
     {
@@ -4532,7 +4552,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_catalog",
-      "community": 0,
+      "community": 56,
       "norm_label": "catalog.ts"
     },
     {
@@ -4542,7 +4562,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "server_catalog_missingpin",
-      "community": 0,
+      "community": 56,
       "norm_label": "missingpin"
     },
     {
@@ -4552,7 +4572,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "server_catalog_target",
-      "community": 0,
+      "community": 56,
       "norm_label": "target"
     },
     {
@@ -4562,7 +4582,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "server_catalog_catalogcommand",
-      "community": 0,
+      "community": 56,
       "norm_label": "catalogcommand"
     },
     {
@@ -4572,7 +4592,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "server_catalog_command",
-      "community": 0,
+      "community": 56,
       "norm_label": "command"
     },
     {
@@ -4582,7 +4602,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "server_catalog_changecatalog",
-      "community": 0,
+      "community": 56,
       "norm_label": "changecatalog()"
     },
     {
@@ -4642,7 +4662,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_http",
-      "community": 5,
+      "community": 57,
       "norm_label": "http.ts"
     },
     {
@@ -4652,7 +4672,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "server_http_apiroute",
-      "community": 5,
+      "community": 29,
       "norm_label": "apiroute()"
     },
     {
@@ -4662,7 +4682,7 @@
       "source_location": "L63",
       "_origin": "ast",
       "id": "server_http_boundedjson",
-      "community": 5,
+      "community": 57,
       "norm_label": "boundedjson()"
     },
     {
@@ -4672,7 +4692,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_log",
-      "community": 5,
+      "community": 57,
       "norm_label": "log.ts"
     },
     {
@@ -4682,7 +4702,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "server_log_requests",
-      "community": 5,
+      "community": 57,
       "norm_label": "requests"
     },
     {
@@ -4692,7 +4712,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "server_log_withrequestid",
-      "community": 5,
+      "community": 57,
       "norm_label": "withrequestid"
     },
     {
@@ -4702,7 +4722,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "server_log_log",
-      "community": 5,
+      "community": 57,
       "norm_label": "log"
     },
     {
@@ -4746,10 +4766,20 @@
       "norm_label": "note"
     },
     {
-      "label": "NoteConflict",
+      "label": "TelegramConfirmation",
       "file_type": "code",
       "source_file": "src/server/notes/index.ts",
       "source_location": "L22",
+      "_origin": "ast",
+      "id": "notes_index_telegramconfirmation",
+      "community": 0,
+      "norm_label": "telegramconfirmation"
+    },
+    {
+      "label": "NoteConflict",
+      "file_type": "code",
+      "source_file": "src/server/notes/index.ts",
+      "source_location": "L28",
       "_origin": "ast",
       "id": "notes_index_noteconflict",
       "community": 0,
@@ -4759,7 +4789,7 @@
       "label": "cairo",
       "file_type": "code",
       "source_file": "src/server/notes/index.ts",
-      "source_location": "L23",
+      "source_location": "L29",
       "_origin": "ast",
       "id": "notes_index_cairo",
       "community": 0,
@@ -4769,7 +4799,7 @@
       "label": "today()",
       "file_type": "code",
       "source_file": "src/server/notes/index.ts",
-      "source_location": "L29",
+      "source_location": "L35",
       "_origin": "ast",
       "id": "notes_index_today",
       "community": 0,
@@ -4779,17 +4809,17 @@
       "label": "scope()",
       "file_type": "code",
       "source_file": "src/server/notes/index.ts",
-      "source_location": "L30",
+      "source_location": "L36",
       "_origin": "ast",
       "id": "notes_index_scope",
-      "community": 0,
+      "community": 64,
       "norm_label": "scope()"
     },
     {
       "label": "archiveStatus()",
       "file_type": "code",
       "source_file": "src/server/notes/index.ts",
-      "source_location": "L32",
+      "source_location": "L38",
       "_origin": "ast",
       "id": "notes_index_archivestatus",
       "community": 0,
@@ -4799,17 +4829,17 @@
       "label": "find()",
       "file_type": "code",
       "source_file": "src/server/notes/index.ts",
-      "source_location": "L39",
+      "source_location": "L45",
       "_origin": "ast",
       "id": "notes_index_find",
-      "community": 0,
+      "community": 64,
       "norm_label": "find()"
     },
     {
       "label": "fields()",
       "file_type": "code",
       "source_file": "src/server/notes/index.ts",
-      "source_location": "L48",
+      "source_location": "L54",
       "_origin": "ast",
       "id": "notes_index_fields",
       "community": 0,
@@ -4819,7 +4849,7 @@
       "label": "draft()",
       "file_type": "code",
       "source_file": "src/server/notes/index.ts",
-      "source_location": "L57",
+      "source_location": "L63",
       "_origin": "ast",
       "id": "notes_index_draft",
       "community": 0,
@@ -4829,7 +4859,7 @@
       "label": "createDraft()",
       "file_type": "code",
       "source_file": "src/server/notes/index.ts",
-      "source_location": "L69",
+      "source_location": "L75",
       "_origin": "ast",
       "id": "notes_index_createdraft",
       "community": 0,
@@ -4839,7 +4869,7 @@
       "label": "duplicateNote()",
       "file_type": "code",
       "source_file": "src/server/notes/index.ts",
-      "source_location": "L77",
+      "source_location": "L83",
       "_origin": "ast",
       "id": "notes_index_duplicatenote",
       "community": 0,
@@ -4849,7 +4879,7 @@
       "label": "requireCurrentDraft()",
       "file_type": "code",
       "source_file": "src/server/notes/index.ts",
-      "source_location": "L104",
+      "source_location": "L110",
       "_origin": "ast",
       "id": "notes_index_requirecurrentdraft",
       "community": 0,
@@ -4859,7 +4889,7 @@
       "label": "updateDraft()",
       "file_type": "code",
       "source_file": "src/server/notes/index.ts",
-      "source_location": "L112",
+      "source_location": "L118",
       "_origin": "ast",
       "id": "notes_index_updatedraft",
       "community": 0,
@@ -4869,7 +4899,7 @@
       "label": "issueTransaction()",
       "file_type": "code",
       "source_file": "src/server/notes/index.ts",
-      "source_location": "L133",
+      "source_location": "L139",
       "_origin": "ast",
       "id": "notes_index_issuetransaction",
       "community": 0,
@@ -4879,7 +4909,7 @@
       "label": "issue()",
       "file_type": "code",
       "source_file": "src/server/notes/index.ts",
-      "source_location": "L150",
+      "source_location": "L156",
       "_origin": "ast",
       "id": "notes_index_issue",
       "community": 0,
@@ -4889,17 +4919,47 @@
       "label": "confirmNote()",
       "file_type": "code",
       "source_file": "src/server/notes/index.ts",
-      "source_location": "L174",
+      "source_location": "L180",
       "_origin": "ast",
       "id": "notes_index_confirmnote",
       "community": 0,
       "norm_label": "confirmnote()"
     },
     {
+      "label": "recentIssuedNotes()",
+      "file_type": "code",
+      "source_file": "src/server/notes/index.ts",
+      "source_location": "L247",
+      "_origin": "ast",
+      "id": "notes_index_recentissuednotes",
+      "community": 64,
+      "norm_label": "recentissuednotes()"
+    },
+    {
+      "label": "issuedNoteByNumber()",
+      "file_type": "code",
+      "source_file": "src/server/notes/index.ts",
+      "source_location": "L261",
+      "_origin": "ast",
+      "id": "notes_index_issuednotebynumber",
+      "community": 64,
+      "norm_label": "issuednotebynumber()"
+    },
+    {
+      "label": "issuedNoteById()",
+      "file_type": "code",
+      "source_file": "src/server/notes/index.ts",
+      "source_location": "L275",
+      "_origin": "ast",
+      "id": "notes_index_issuednotebyid",
+      "community": 64,
+      "norm_label": "issuednotebyid()"
+    },
+    {
       "label": "supersedeNote()",
       "file_type": "code",
       "source_file": "src/server/notes/index.ts",
-      "source_location": "L202",
+      "source_location": "L289",
       "_origin": "ast",
       "id": "notes_index_supersedenote",
       "community": 0,
@@ -4909,7 +4969,7 @@
       "label": "voidNote()",
       "file_type": "code",
       "source_file": "src/server/notes/index.ts",
-      "source_location": "L223",
+      "source_location": "L310",
       "_origin": "ast",
       "id": "notes_index_voidnote",
       "community": 0,
@@ -4919,40 +4979,40 @@
       "label": "getNote()",
       "file_type": "code",
       "source_file": "src/server/notes/index.ts",
-      "source_location": "L239",
+      "source_location": "L326",
       "_origin": "ast",
       "id": "notes_index_getnote",
-      "community": 0,
+      "community": 62,
       "norm_label": "getnote()"
     },
     {
       "label": "listNotes()",
       "file_type": "code",
       "source_file": "src/server/notes/index.ts",
-      "source_location": "L247",
+      "source_location": "L334",
       "_origin": "ast",
       "id": "notes_index_listnotes",
-      "community": 52,
+      "community": 0,
       "norm_label": "listnotes()"
     },
     {
       "label": "noteCatalog()",
       "file_type": "code",
       "source_file": "src/server/notes/index.ts",
-      "source_location": "L290",
+      "source_location": "L377",
       "_origin": "ast",
       "id": "notes_index_notecatalog",
-      "community": 0,
+      "community": 5,
       "norm_label": "notecatalog()"
     },
     {
       "label": "recentNotes()",
       "file_type": "code",
       "source_file": "src/server/notes/index.ts",
-      "source_location": "L304",
+      "source_location": "L391",
       "_origin": "ast",
       "id": "notes_index_recentnotes",
-      "community": 0,
+      "community": 5,
       "norm_label": "recentnotes()"
     },
     {
@@ -4962,7 +5022,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_pdf_storage",
-      "community": 0,
+      "community": 62,
       "norm_label": "pdf-storage.ts"
     },
     {
@@ -4972,7 +5032,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "server_pdf_storage_pdftarget",
-      "community": 0,
+      "community": 64,
       "norm_label": "pdftarget"
     },
     {
@@ -4982,7 +5042,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "server_pdf_storage_storedpdf",
-      "community": 0,
+      "community": 62,
       "norm_label": "storedpdf"
     },
     {
@@ -4992,7 +5052,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "server_pdf_storage_usesfilesystem",
-      "community": 0,
+      "community": 62,
       "norm_label": "usesfilesystem()"
     },
     {
@@ -5002,7 +5062,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "server_pdf_storage_savepdf",
-      "community": 0,
+      "community": 62,
       "norm_label": "savepdf()"
     },
     {
@@ -5012,7 +5072,7 @@
       "source_location": "L31",
       "_origin": "ast",
       "id": "server_pdf_storage_removepdffile",
-      "community": 0,
+      "community": 62,
       "norm_label": "removepdffile()"
     },
     {
@@ -5022,7 +5082,7 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "server_pdf_storage_readpdf",
-      "community": 0,
+      "community": 62,
       "norm_label": "readpdf()"
     },
     {
@@ -5032,7 +5092,7 @@
       "source_location": "L51",
       "_origin": "ast",
       "id": "server_pdf_storage_haspdf",
-      "community": 0,
+      "community": 62,
       "norm_label": "haspdf()"
     },
     {
@@ -5042,7 +5102,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_permissions",
-      "community": 5,
+      "community": 55,
       "norm_label": "permissions.ts"
     },
     {
@@ -5052,7 +5112,7 @@
       "source_location": "L2",
       "_origin": "ast",
       "id": "server_permissions_actor",
-      "community": 5,
+      "community": 55,
       "norm_label": "actor"
     },
     {
@@ -5062,7 +5122,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "server_permissions_action",
-      "community": 5,
+      "community": 55,
       "norm_label": "action"
     },
     {
@@ -5072,7 +5132,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "server_permissions_denied",
-      "community": 0,
+      "community": 55,
       "norm_label": "denied"
     },
     {
@@ -5212,7 +5272,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "reports_delivery",
-      "community": 29,
+      "community": 48,
       "norm_label": "delivery.ts"
     },
     {
@@ -5222,7 +5282,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "reports_delivery_key",
-      "community": 29,
+      "community": 48,
       "norm_label": "key"
     },
     {
@@ -5232,7 +5292,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "reports_delivery_deliveryresult",
-      "community": 29,
+      "community": 48,
       "norm_label": "deliveryresult"
     },
     {
@@ -5242,7 +5302,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "reports_delivery_failedreports",
-      "community": 29,
+      "community": 48,
       "norm_label": "failedreports()"
     },
     {
@@ -5262,7 +5322,7 @@
       "source_location": "L91",
       "_origin": "ast",
       "id": "reports_delivery_sendreport",
-      "community": 29,
+      "community": 48,
       "norm_label": "sendreport()"
     },
     {
@@ -5272,7 +5332,7 @@
       "source_location": "L132",
       "_origin": "ast",
       "id": "reports_delivery_retryreport",
-      "community": 29,
+      "community": 48,
       "norm_label": "retryreport()"
     },
     {
@@ -5392,7 +5452,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "reports_index_loadreport",
-      "community": 42,
+      "community": 59,
       "norm_label": "loadreport()"
     },
     {
@@ -5402,7 +5462,7 @@
       "source_location": "L44",
       "_origin": "ast",
       "id": "reports_index_report",
-      "community": 53,
+      "community": 59,
       "norm_label": "report"
     },
     {
@@ -5642,7 +5702,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "reports_schedule",
-      "community": 29,
+      "community": 48,
       "norm_label": "schedule.ts"
     },
     {
@@ -5652,7 +5712,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "reports_schedule_reportrun",
-      "community": 29,
+      "community": 48,
       "norm_label": "reportrun"
     },
     {
@@ -5662,7 +5722,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "reports_schedule_runduereports",
-      "community": 29,
+      "community": 48,
       "norm_label": "runduereports()"
     },
     {
@@ -5732,7 +5792,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "server_settings_confirmationemailinput",
-      "community": 48,
+      "community": 54,
       "norm_label": "confirmationemailinput"
     },
     {
@@ -5752,7 +5812,7 @@
       "source_location": "L46",
       "_origin": "ast",
       "id": "server_settings_getschedule",
-      "community": 29,
+      "community": 48,
       "norm_label": "getschedule()"
     },
     {
@@ -5882,7 +5942,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "telegram_accounts",
-      "community": 5,
+      "community": 44,
       "norm_label": "accounts.ts"
     },
     {
@@ -5902,7 +5962,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "telegram_accounts_setenabled",
-      "community": 5,
+      "community": 44,
       "norm_label": "setenabled()"
     },
     {
@@ -5912,7 +5972,7 @@
       "source_location": "L31",
       "_origin": "ast",
       "id": "telegram_accounts_lockaccount",
-      "community": 5,
+      "community": 44,
       "norm_label": "lockaccount()"
     },
     {
@@ -5922,7 +5982,7 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "telegram_accounts_invalidate",
-      "community": 5,
+      "community": 44,
       "norm_label": "invalidate()"
     },
     {
@@ -5932,7 +5992,7 @@
       "source_location": "L44",
       "_origin": "ast",
       "id": "telegram_accounts_generatelink",
-      "community": 5,
+      "community": 44,
       "norm_label": "generatelink()"
     },
     {
@@ -5942,7 +6002,7 @@
       "source_location": "L68",
       "_origin": "ast",
       "id": "telegram_accounts_revokelink",
-      "community": 5,
+      "community": 44,
       "norm_label": "revokelink()"
     },
     {
@@ -5989,7 +6049,7 @@
       "label": "telegramApi",
       "file_type": "code",
       "source_file": "src/server/telegram/api.ts",
-      "source_location": "L31",
+      "source_location": "L32",
       "_origin": "ast",
       "id": "telegram_api_telegramapi",
       "community": 44,
@@ -5999,11 +6059,61 @@
       "label": "telegramClient()",
       "file_type": "code",
       "source_file": "src/server/telegram/api.ts",
-      "source_location": "L26",
+      "source_location": "L27",
       "_origin": "ast",
       "id": "telegram_api_telegramclient",
       "community": 44,
       "norm_label": "telegramclient()"
+    },
+    {
+      "label": "documents.ts",
+      "file_type": "code",
+      "source_file": "src/server/telegram/documents.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "telegram_documents",
+      "community": 64,
+      "norm_label": "documents.ts"
+    },
+    {
+      "label": "IssuedNote",
+      "file_type": "code",
+      "source_file": "src/server/telegram/documents.ts",
+      "source_location": "L13",
+      "_origin": "ast",
+      "id": "telegram_documents_issuednote",
+      "community": 64,
+      "norm_label": "issuednote"
+    },
+    {
+      "label": "sendNotePdf()",
+      "file_type": "code",
+      "source_file": "src/server/telegram/documents.ts",
+      "source_location": "L18",
+      "_origin": "ast",
+      "id": "telegram_documents_sendnotepdf",
+      "community": 64,
+      "norm_label": "sendnotepdf()"
+    },
+    {
+      "label": "listRecent()",
+      "file_type": "code",
+      "source_file": "src/server/telegram/documents.ts",
+      "source_location": "L34",
+      "_origin": "ast",
+      "id": "telegram_documents_listrecent",
+      "community": 64,
+      "norm_label": "listrecent()"
+    },
+    {
+      "label": "resend()",
+      "file_type": "code",
+      "source_file": "src/server/telegram/documents.ts",
+      "source_location": "L59",
+      "_origin": "ast",
+      "id": "telegram_documents_resend",
+      "community": 64,
+      "norm_label": "resend()"
     },
     {
       "label": "answers.ts",
@@ -6059,7 +6169,7 @@
       "label": "reply()",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/index.ts",
-      "source_location": "L17",
+      "source_location": "L18",
       "_origin": "ast",
       "id": "engine_index_reply",
       "community": 58,
@@ -6069,17 +6179,17 @@
       "label": "render",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/index.ts",
-      "source_location": "L18",
+      "source_location": "L19",
       "_origin": "ast",
       "id": "engine_index_render",
-      "community": 6,
+      "community": 58,
       "norm_label": "render"
     },
     {
       "label": "close()",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/index.ts",
-      "source_location": "L21",
+      "source_location": "L22",
       "_origin": "ast",
       "id": "engine_index_close",
       "community": 58,
@@ -6089,7 +6199,7 @@
       "label": "start()",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/index.ts",
-      "source_location": "L27",
+      "source_location": "L28",
       "_origin": "ast",
       "id": "engine_index_start",
       "community": 58,
@@ -6099,7 +6209,7 @@
       "label": "questionId()",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/index.ts",
-      "source_location": "L46",
+      "source_location": "L54",
       "_origin": "ast",
       "id": "engine_index_questionid",
       "community": 58,
@@ -6109,7 +6219,7 @@
       "label": "questionsFor()",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/index.ts",
-      "source_location": "L55",
+      "source_location": "L63",
       "_origin": "ast",
       "id": "engine_index_questionsfor",
       "community": 58,
@@ -6119,7 +6229,7 @@
       "label": "ready()",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/index.ts",
-      "source_location": "L100",
+      "source_location": "L108",
       "_origin": "ast",
       "id": "engine_index_ready",
       "community": 58,
@@ -6129,7 +6239,7 @@
       "label": "changeQuestion()",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/index.ts",
-      "source_location": "L106",
+      "source_location": "L114",
       "_origin": "ast",
       "id": "engine_index_changequestion",
       "community": 58,
@@ -6139,7 +6249,7 @@
       "label": "applyCandidate()",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/index.ts",
-      "source_location": "L113",
+      "source_location": "L121",
       "_origin": "ast",
       "id": "engine_index_applycandidate",
       "community": 58,
@@ -6149,7 +6259,7 @@
       "label": "resolve()",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/index.ts",
-      "source_location": "L150",
+      "source_location": "L168",
       "_origin": "ast",
       "id": "engine_index_resolve",
       "community": 58,
@@ -6159,7 +6269,7 @@
       "label": "buttonActions",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/index.ts",
-      "source_location": "L275",
+      "source_location": "L293",
       "_origin": "ast",
       "id": "engine_index_buttonactions",
       "community": 58,
@@ -6169,17 +6279,37 @@
       "label": "button()",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/index.ts",
-      "source_location": "L283",
+      "source_location": "L301",
       "_origin": "ast",
       "id": "engine_index_button",
       "community": 58,
       "norm_label": "button()"
     },
     {
+      "label": "recordEdit()",
+      "file_type": "code",
+      "source_file": "src/server/telegram/engine/index.ts",
+      "source_location": "L353",
+      "_origin": "ast",
+      "id": "engine_index_recordedit",
+      "community": 58,
+      "norm_label": "recordedit()"
+    },
+    {
+      "label": "reviewButton()",
+      "file_type": "code",
+      "source_file": "src/server/telegram/engine/index.ts",
+      "source_location": "L381",
+      "_origin": "ast",
+      "id": "engine_index_reviewbutton",
+      "community": 58,
+      "norm_label": "reviewbutton()"
+    },
+    {
       "label": "handle()",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/index.ts",
-      "source_location": "L334",
+      "source_location": "L455",
       "_origin": "ast",
       "id": "engine_index_handle",
       "community": 58,
@@ -6189,7 +6319,7 @@
       "label": "transition()",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/index.ts",
-      "source_location": "L464",
+      "source_location": "L605",
       "_origin": "ast",
       "id": "engine_index_transition",
       "community": 58,
@@ -6229,7 +6359,7 @@
       "label": "questionLabel()",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/messages.ts",
-      "source_location": "L68",
+      "source_location": "L72",
       "_origin": "ast",
       "id": "engine_messages_questionlabel",
       "community": 58,
@@ -6239,21 +6369,11 @@
       "label": "draftPrompt()",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/messages.ts",
-      "source_location": "L112",
+      "source_location": "L116",
       "_origin": "ast",
       "id": "engine_messages_draftprompt",
       "community": 58,
       "norm_label": "draftprompt()"
-    },
-    {
-      "label": "reviewReply()",
-      "file_type": "code",
-      "source_file": "src/server/telegram/engine/messages.ts",
-      "source_location": "L132",
-      "_origin": "ast",
-      "id": "engine_messages_reviewreply",
-      "community": 58,
-      "norm_label": "reviewreply()"
     },
     {
       "label": "model.ts",
@@ -6296,10 +6416,30 @@
       "norm_label": "state"
     },
     {
-      "label": "draftData",
+      "label": "editFields",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/model.ts",
       "source_location": "L33",
+      "_origin": "ast",
+      "id": "engine_model_editfields",
+      "community": 58,
+      "norm_label": "editfields"
+    },
+    {
+      "label": "snapshot",
+      "file_type": "code",
+      "source_file": "src/server/telegram/engine/model.ts",
+      "source_location": "L40",
+      "_origin": "ast",
+      "id": "engine_model_snapshot",
+      "community": 58,
+      "norm_label": "snapshot"
+    },
+    {
+      "label": "draftData",
+      "file_type": "code",
+      "source_file": "src/server/telegram/engine/model.ts",
+      "source_location": "L45",
       "_origin": "ast",
       "id": "engine_model_draftdata",
       "community": 58,
@@ -6309,7 +6449,7 @@
       "label": "Session",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/model.ts",
-      "source_location": "L50",
+      "source_location": "L81",
       "_origin": "ast",
       "id": "engine_model_session",
       "community": 58,
@@ -6319,7 +6459,7 @@
       "label": "initialSession()",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/model.ts",
-      "source_location": "L58",
+      "source_location": "L89",
       "_origin": "ast",
       "id": "engine_model_initialsession",
       "community": 58,
@@ -6329,7 +6469,7 @@
       "label": "Settings",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/model.ts",
-      "source_location": "L73",
+      "source_location": "L111",
       "_origin": "ast",
       "id": "engine_model_settings",
       "community": 58,
@@ -6339,7 +6479,7 @@
       "label": "resolutions",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/model.ts",
-      "source_location": "L74",
+      "source_location": "L112",
       "_origin": "ast",
       "id": "engine_model_resolutions",
       "community": 58,
@@ -6349,7 +6489,7 @@
       "label": "Resolution",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/model.ts",
-      "source_location": "L97",
+      "source_location": "L135",
       "_origin": "ast",
       "id": "engine_model_resolution",
       "community": 58,
@@ -6359,7 +6499,7 @@
       "label": "Event",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/model.ts",
-      "source_location": "L99",
+      "source_location": "L137",
       "_origin": "ast",
       "id": "engine_model_event",
       "community": 58,
@@ -6369,7 +6509,7 @@
       "label": "Action",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/model.ts",
-      "source_location": "L118",
+      "source_location": "L163",
       "_origin": "ast",
       "id": "engine_model_action",
       "community": 58,
@@ -6379,11 +6519,81 @@
       "label": "Transition",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/model.ts",
-      "source_location": "L128",
+      "source_location": "L175",
       "_origin": "ast",
       "id": "engine_model_transition",
       "community": 58,
       "norm_label": "transition"
+    },
+    {
+      "label": "review-edits.ts",
+      "file_type": "code",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "engine_review_edits",
+      "community": 52,
+      "norm_label": "review-edits.ts"
+    },
+    {
+      "label": "Operation",
+      "file_type": "code",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L13",
+      "_origin": "ast",
+      "id": "engine_review_edits_operation",
+      "community": 52,
+      "norm_label": "operation"
+    },
+    {
+      "label": "key()",
+      "file_type": "code",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L14",
+      "_origin": "ast",
+      "id": "engine_review_edits_key",
+      "community": 52,
+      "norm_label": "key()"
+    },
+    {
+      "label": "bounded()",
+      "file_type": "code",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L16",
+      "_origin": "ast",
+      "id": "engine_review_edits_bounded",
+      "community": 52,
+      "norm_label": "bounded()"
+    },
+    {
+      "label": "product()",
+      "file_type": "code",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L17",
+      "_origin": "ast",
+      "id": "engine_review_edits_product",
+      "community": 52,
+      "norm_label": "product()"
+    },
+    {
+      "label": "direct()",
+      "file_type": "code",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L31",
+      "_origin": "ast",
+      "id": "engine_review_edits_direct",
+      "community": 52,
+      "norm_label": "direct()"
+    },
+    {
+      "label": "reviewEdits()",
+      "file_type": "code",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L78",
+      "_origin": "ast",
+      "id": "engine_review_edits_reviewedits",
+      "community": 52,
+      "norm_label": "reviewedits()"
     },
     {
       "label": "worker.ts",
@@ -6399,7 +6609,7 @@
       "label": "openStates",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/worker.ts",
-      "source_location": "L30",
+      "source_location": "L36",
       "_origin": "ast",
       "id": "engine_worker_openstates",
       "community": 58,
@@ -6409,7 +6619,7 @@
       "label": "settings()",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/worker.ts",
-      "source_location": "L33",
+      "source_location": "L39",
       "_origin": "ast",
       "id": "engine_worker_settings",
       "community": 58,
@@ -6419,7 +6629,7 @@
       "label": "lockedSession()",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/worker.ts",
-      "source_location": "L49",
+      "source_location": "L55",
       "_origin": "ast",
       "id": "engine_worker_lockedsession",
       "community": 58,
@@ -6429,7 +6639,7 @@
       "label": "save()",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/worker.ts",
-      "source_location": "L81",
+      "source_location": "L88",
       "_origin": "ast",
       "id": "engine_worker_save",
       "community": 58,
@@ -6439,7 +6649,7 @@
       "label": "edit()",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/worker.ts",
-      "source_location": "L105",
+      "source_location": "L112",
       "_origin": "ast",
       "id": "engine_worker_edit",
       "community": 58,
@@ -6449,7 +6659,7 @@
       "label": "apply()",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/worker.ts",
-      "source_location": "L129",
+      "source_location": "L136",
       "_origin": "ast",
       "id": "engine_worker_apply",
       "community": 58,
@@ -6459,17 +6669,17 @@
       "label": "parseNotes()",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/worker.ts",
-      "source_location": "L247",
+      "source_location": "L328",
       "_origin": "ast",
       "id": "engine_worker_parsenotes",
-      "community": 3,
+      "community": 58,
       "norm_label": "parsenotes()"
     },
     {
       "label": "recentCustomers()",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/worker.ts",
-      "source_location": "L269",
+      "source_location": "L350",
       "_origin": "ast",
       "id": "engine_worker_recentcustomers",
       "community": 58,
@@ -6479,7 +6689,7 @@
       "label": "Input",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/worker.ts",
-      "source_location": "L287",
+      "source_location": "L368",
       "_origin": "ast",
       "id": "engine_worker_input",
       "community": 58,
@@ -6489,7 +6699,7 @@
       "label": "WithoutTiming",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/worker.ts",
-      "source_location": "L290",
+      "source_location": "L371",
       "_origin": "ast",
       "id": "engine_worker_withouttiming",
       "community": 58,
@@ -6499,7 +6709,7 @@
       "label": "converse()",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/worker.ts",
-      "source_location": "L292",
+      "source_location": "L373",
       "_origin": "ast",
       "id": "engine_worker_converse",
       "community": 44,
@@ -6509,7 +6719,7 @@
       "label": "markProcessed()",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/worker.ts",
-      "source_location": "L350",
+      "source_location": "L431",
       "_origin": "ast",
       "id": "engine_worker_markprocessed",
       "community": 58,
@@ -6519,7 +6729,7 @@
       "label": "sweepSessions()",
       "file_type": "code",
       "source_file": "src/server/telegram/engine/worker.ts",
-      "source_location": "L357",
+      "source_location": "L438",
       "_origin": "ast",
       "id": "engine_worker_sweepsessions",
       "community": 44,
@@ -6539,11 +6749,121 @@
       "label": "handleUpdate()",
       "file_type": "code",
       "source_file": "src/server/telegram/handler.ts",
-      "source_location": "L9",
+      "source_location": "L10",
       "_origin": "ast",
       "id": "telegram_handler_handleupdate",
       "community": 44,
       "norm_label": "handleupdate()"
+    },
+    {
+      "label": "preview.ts",
+      "file_type": "code",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "telegram_preview",
+      "community": 58,
+      "norm_label": "preview.ts"
+    },
+    {
+      "label": "cairo",
+      "file_type": "code",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L7",
+      "_origin": "ast",
+      "id": "telegram_preview_cairo",
+      "community": 58,
+      "norm_label": "cairo"
+    },
+    {
+      "label": "isolate()",
+      "file_type": "code",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L9",
+      "_origin": "ast",
+      "id": "telegram_preview_isolate",
+      "community": 58,
+      "norm_label": "isolate()"
+    },
+    {
+      "label": "shorten()",
+      "file_type": "code",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L10",
+      "_origin": "ast",
+      "id": "telegram_preview_shorten",
+      "community": 58,
+      "norm_label": "shorten()"
+    },
+    {
+      "label": "clean()",
+      "file_type": "code",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L12",
+      "_origin": "ast",
+      "id": "telegram_preview_clean",
+      "community": 58,
+      "norm_label": "clean()"
+    },
+    {
+      "label": "serial()",
+      "file_type": "code",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L13",
+      "_origin": "ast",
+      "id": "telegram_preview_serial",
+      "community": 58,
+      "norm_label": "serial()"
+    },
+    {
+      "label": "customerName()",
+      "file_type": "code",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L14",
+      "_origin": "ast",
+      "id": "telegram_preview_customername",
+      "community": 58,
+      "norm_label": "customername()"
+    },
+    {
+      "label": "productName()",
+      "file_type": "code",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L17",
+      "_origin": "ast",
+      "id": "telegram_preview_productname",
+      "community": 58,
+      "norm_label": "productname()"
+    },
+    {
+      "label": "PreviewMode",
+      "file_type": "code",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L21",
+      "_origin": "ast",
+      "id": "telegram_preview_previewmode",
+      "community": 58,
+      "norm_label": "previewmode"
+    },
+    {
+      "label": "formatPreview()",
+      "file_type": "code",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L22",
+      "_origin": "ast",
+      "id": "telegram_preview_formatpreview",
+      "community": 58,
+      "norm_label": "formatpreview()"
+    },
+    {
+      "label": "reviewMessage()",
+      "file_type": "code",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L90",
+      "_origin": "ast",
+      "id": "telegram_preview_reviewmessage",
+      "community": 58,
+      "norm_label": "reviewmessage()"
     },
     {
       "label": "queue.ts",
@@ -6659,7 +6979,7 @@
       "label": "TelegramJob",
       "file_type": "code",
       "source_file": "src/server/telegram/update.ts",
-      "source_location": "L66",
+      "source_location": "L74",
       "_origin": "ast",
       "id": "telegram_update_telegramjob",
       "community": 44,
@@ -6672,7 +6992,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_voice_alias",
-      "community": 5,
+      "community": 51,
       "norm_label": "voice-alias.ts"
     },
     {
@@ -6682,7 +7002,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "server_voice_alias_learnalias",
-      "community": 5,
+      "community": 65,
       "norm_label": "learnalias()"
     },
     {
@@ -6692,7 +7012,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_voice_body",
-      "community": 5,
+      "community": 57,
       "norm_label": "voice-body.ts"
     },
     {
@@ -6702,7 +7022,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "server_voice_body_inputfailure",
-      "community": 5,
+      "community": 57,
       "norm_label": "inputfailure"
     },
     {
@@ -6712,7 +7032,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "server_voice_body_inputfailure_constructor",
-      "community": 5,
+      "community": 57,
       "norm_label": ".constructor()"
     },
     {
@@ -6722,7 +7042,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "server_voice_body_mime",
-      "community": 5,
+      "community": 57,
       "norm_label": "mime"
     },
     {
@@ -6732,7 +7052,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "server_voice_body_voicebody",
-      "community": 5,
+      "community": 57,
       "norm_label": "voicebody()"
     },
     {
@@ -6742,7 +7062,7 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "server_voice_body_boundedblob",
-      "community": 5,
+      "community": 57,
       "norm_label": "boundedblob()"
     },
     {
@@ -6752,7 +7072,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_voice",
-      "community": 3,
+      "community": 45,
       "norm_label": "voice.ts"
     },
     {
@@ -6762,7 +7082,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "server_voice_windows",
-      "community": 3,
+      "community": 45,
       "norm_label": "windows"
     },
     {
@@ -6772,7 +7092,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "server_voice_allowvoicerequest",
-      "community": 5,
+      "community": 57,
       "norm_label": "allowvoicerequest()"
     },
     {
@@ -6782,7 +7102,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "server_voice_processvoice",
-      "community": 3,
+      "community": 45,
       "norm_label": "processvoice()"
     },
     {
@@ -6792,7 +7112,7 @@
       "source_location": "L67",
       "_origin": "ast",
       "id": "server_voice_storedrecording",
-      "community": 3,
+      "community": 45,
       "norm_label": "storedrecording()"
     },
     {
@@ -6802,7 +7122,7 @@
       "source_location": "L81",
       "_origin": "ast",
       "id": "server_voice_processedit",
-      "community": 3,
+      "community": 45,
       "norm_label": "processedit()"
     },
     {
@@ -6832,7 +7152,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "e2e_home_spec",
-      "community": 45,
+      "community": 5,
       "norm_label": "home.spec.ts"
     },
     {
@@ -6862,7 +7182,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "e2e_pending_spec",
-      "community": 45,
+      "community": 5,
       "norm_label": "pending.spec.ts"
     },
     {
@@ -6882,7 +7202,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "e2e_telegram_spec",
-      "community": 44,
+      "community": 6,
       "norm_label": "telegram.spec.ts"
     },
     {
@@ -6952,7 +7272,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "fakes_telegram_conversation_conversation",
-      "community": 58,
+      "community": 44,
       "norm_label": "conversation()"
     },
     {
@@ -6979,7 +7299,7 @@
       "label": ".sendMessage()",
       "file_type": "code",
       "source_file": "tests/fakes/telegram.ts",
-      "source_location": "L6",
+      "source_location": "L11",
       "_origin": "ast",
       "id": "fakes_telegram_faketelegramapi_sendmessage",
       "community": 44,
@@ -6989,7 +7309,7 @@
       "label": ".editMessageText()",
       "file_type": "code",
       "source_file": "tests/fakes/telegram.ts",
-      "source_location": "L10",
+      "source_location": "L15",
       "_origin": "ast",
       "id": "fakes_telegram_faketelegramapi_editmessagetext",
       "community": 44,
@@ -6999,7 +7319,7 @@
       "label": ".answerCallbackQuery()",
       "file_type": "code",
       "source_file": "tests/fakes/telegram.ts",
-      "source_location": "L22",
+      "source_location": "L27",
       "_origin": "ast",
       "id": "fakes_telegram_faketelegramapi_answercallbackquery",
       "community": 44,
@@ -7009,7 +7329,7 @@
       "label": ".sendDocument()",
       "file_type": "code",
       "source_file": "tests/fakes/telegram.ts",
-      "source_location": "L25",
+      "source_location": "L30",
       "_origin": "ast",
       "id": "fakes_telegram_faketelegramapi_senddocument",
       "community": 44,
@@ -7019,7 +7339,7 @@
       "label": ".getMe()",
       "file_type": "code",
       "source_file": "tests/fakes/telegram.ts",
-      "source_location": "L28",
+      "source_location": "L38",
       "_origin": "ast",
       "id": "fakes_telegram_faketelegramapi_getme",
       "community": 44,
@@ -7142,7 +7462,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "voice_load",
-      "community": 3,
+      "community": 63,
       "norm_label": "load.ts"
     },
     {
@@ -7152,7 +7472,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "voice_load_directory",
-      "community": 3,
+      "community": 63,
       "norm_label": "directory"
     },
     {
@@ -7162,7 +7482,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "voice_load_fixture",
-      "community": 3,
+      "community": 63,
       "norm_label": "fixture"
     },
     {
@@ -7172,7 +7492,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "voice_load_fixtures",
-      "community": 3,
+      "community": 63,
       "norm_label": "fixtures"
     },
     {
@@ -7312,7 +7632,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "unit_home_test",
-      "community": 57,
+      "community": 5,
       "norm_label": "home.test.tsx"
     },
     {
@@ -7342,7 +7662,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "unit_pdf_storage_test",
-      "community": 0,
+      "community": 62,
       "norm_label": "pdf-storage.test.ts"
     },
     {
@@ -7352,7 +7672,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "unit_pdf_storage_test_draft",
-      "community": 0,
+      "community": 62,
       "norm_label": "draft()"
     },
     {
@@ -7369,7 +7689,7 @@
       "label": "poppler",
       "file_type": "code",
       "source_file": "tests/unit/pdf.test.ts",
-      "source_location": "L10",
+      "source_location": "L9",
       "_origin": "ast",
       "id": "unit_pdf_test_poppler",
       "community": 6,
@@ -7382,7 +7702,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "unit_permissions_test",
-      "community": 5,
+      "community": 55,
       "norm_label": "permissions.test.ts"
     },
     {
@@ -7442,7 +7762,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "unit_reports_test_customer",
-      "community": 53,
+      "community": 52,
       "norm_label": "customer"
     },
     {
@@ -7472,77 +7792,77 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "unit_telegram_conversation_test",
-      "community": 58,
+      "community": 44,
       "norm_label": "telegram-conversation.test.ts"
     },
     {
       "label": "mock",
       "file_type": "code",
       "source_file": "tests/unit/telegram-conversation.test.ts",
-      "source_location": "L23",
+      "source_location": "L24",
       "_origin": "ast",
       "id": "unit_telegram_conversation_test_mock",
-      "community": 58,
+      "community": 44,
       "norm_label": "mock"
     },
     {
       "label": "constructor()",
       "file_type": "code",
       "source_file": "tests/unit/telegram-conversation.test.ts",
-      "source_location": "L36",
+      "source_location": "L46",
       "_origin": "ast",
       "id": "unit_telegram_conversation_test_constructor",
-      "community": 58,
+      "community": 44,
       "norm_label": "constructor()"
     },
     {
       "label": "ids",
       "file_type": "code",
       "source_file": "tests/unit/telegram-conversation.test.ts",
-      "source_location": "L55",
+      "source_location": "L65",
       "_origin": "ast",
       "id": "unit_telegram_conversation_test_ids",
-      "community": 58,
+      "community": 44,
       "norm_label": "ids"
     },
     {
       "label": "mockNote()",
       "file_type": "code",
       "source_file": "tests/unit/telegram-conversation.test.ts",
-      "source_location": "L62",
+      "source_location": "L72",
       "_origin": "ast",
       "id": "unit_telegram_conversation_test_mocknote",
-      "community": 58,
+      "community": 44,
       "norm_label": "mocknote()"
     },
     {
       "label": "questions()",
       "file_type": "code",
       "source_file": "tests/unit/telegram-conversation.test.ts",
-      "source_location": "L64",
+      "source_location": "L74",
       "_origin": "ast",
       "id": "unit_telegram_conversation_test_questions",
-      "community": 58,
+      "community": 44,
       "norm_label": "questions()"
     },
     {
       "label": "fixtureText()",
       "file_type": "code",
       "source_file": "tests/unit/telegram-conversation.test.ts",
-      "source_location": "L66",
+      "source_location": "L76",
       "_origin": "ast",
       "id": "unit_telegram_conversation_test_fixturetext",
-      "community": 58,
+      "community": 44,
       "norm_label": "fixturetext()"
     },
     {
       "label": "linked()",
       "file_type": "code",
       "source_file": "tests/unit/telegram-conversation.test.ts",
-      "source_location": "L85",
+      "source_location": "L99",
       "_origin": "ast",
       "id": "unit_telegram_conversation_test_linked",
-      "community": 58,
+      "community": 44,
       "norm_label": "linked()"
     },
     {
@@ -7632,7 +7952,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "unit_voice_api_test",
-      "community": 5,
+      "community": 57,
       "norm_label": "voice-api.test.ts"
     },
     {
@@ -7642,7 +7962,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "unit_voice_api_test_post",
-      "community": 5,
+      "community": 57,
       "norm_label": "post()"
     },
     {
@@ -7652,7 +7972,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "unit_voice_provider_test",
-      "community": 3,
+      "community": 63,
       "norm_label": "voice-provider.test.ts"
     },
     {
@@ -7702,7 +8022,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "unit_voice_test",
-      "community": 3,
+      "community": 52,
       "norm_label": "voice.test.ts"
     },
     {
@@ -11386,6 +11706,17 @@
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "tests/e2e/telegram.spec.ts",
+      "source_location": "L14",
+      "weight": 1.0,
+      "source": "e2e_telegram_spec",
+      "target": "scripts_pdf_comparison",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "scripts/pdf-comparison.ts",
       "source_location": "L5",
       "weight": 1.0,
@@ -11413,6 +11744,26 @@
       "confidence_score": 1.0,
       "source": "scripts_pdf_comparison",
       "target": "scripts_pdf_comparison_comparenote"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "scripts/pdf-comparison.ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "source": "scripts_pdf_comparison",
+      "target": "scripts_pdf_comparison_haspoppler",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "scripts/pdf-comparison.ts",
+      "source_location": "L19",
+      "weight": 1.0,
+      "source": "scripts_pdf_comparison",
+      "target": "scripts_pdf_comparison_samepdfcontent",
+      "confidence_score": 1.0
     },
     {
       "relation": "imports_from",
@@ -11457,6 +11808,39 @@
       "confidence_score": 1.0,
       "source": "unit_pdf_test",
       "target": "scripts_pdf_comparison"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/e2e/telegram.spec.ts",
+      "source_location": "L14",
+      "weight": 1.0,
+      "source": "e2e_telegram_spec",
+      "target": "scripts_pdf_comparison_haspoppler",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/unit/pdf.test.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "unit_pdf_test",
+      "target": "scripts_pdf_comparison_haspoppler",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/e2e/telegram.spec.ts",
+      "source_location": "L14",
+      "weight": 1.0,
+      "source": "e2e_telegram_spec",
+      "target": "scripts_pdf_comparison_samepdfcontent",
+      "confidence_score": 1.0
     },
     {
       "relation": "calls",
@@ -12691,6 +13075,17 @@
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "engine_review_edits",
+      "target": "ai_edits",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/server/voice.ts",
       "source_location": "L11",
       "weight": 1.0,
@@ -12746,6 +13141,17 @@
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "engine_review_edits",
+      "target": "ai_edits_editcontext",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/server/voice.ts",
       "source_location": "L11",
       "weight": 1.0,
@@ -12774,6 +13180,17 @@
       "confidence_score": 1.0,
       "source": "ai_groq",
       "target": "ai_edits_edits"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "engine_review_edits",
+      "target": "ai_edits_edits",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -13265,6 +13682,17 @@
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "engine_review_edits",
+      "target": "ai_groq",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/app/api/voice/parse/route.ts",
       "source_location": "L2",
       "weight": 1.0,
@@ -13484,6 +13912,28 @@
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "engine_review_edits",
+      "target": "ai_groq_extractedits",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L198",
+      "weight": 1.0,
+      "source": "engine_review_edits_reviewedits",
+      "target": "ai_groq_extractedits"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/server/voice.ts",
       "source_location": "L14",
       "weight": 1.0,
@@ -13584,6 +14034,17 @@
       "confidence_score": 1.0,
       "source": "engine_answers",
       "target": "ai_matching"
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "engine_review_edits",
+      "target": "ai_matching",
+      "confidence_score": 1.0
     },
     {
       "relation": "imports_from",
@@ -13693,6 +14154,39 @@
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "ai_matching_words",
+      "target": "ai_matching_normalizearabic"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "engine_review_edits",
+      "target": "ai_matching_normalizearabic",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L36",
+      "weight": 1.0,
+      "source": "engine_review_edits_direct",
+      "target": "ai_matching_normalizearabic",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L168",
+      "weight": 1.0,
+      "source": "engine_review_edits_reviewedits",
       "target": "ai_matching_normalizearabic"
     },
     {
@@ -13831,6 +14325,28 @@
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "engine_review_edits",
+      "target": "ai_matching_normalize",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L40",
+      "weight": 1.0,
+      "source": "engine_review_edits_direct",
+      "target": "ai_matching_normalize",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/server/telegram/engine/worker.ts",
       "source_location": "L3",
       "weight": 1.0,
@@ -13925,6 +14441,28 @@
       "weight": 1.0,
       "source": "ai_pipeline_verifyline",
       "target": "ai_matching_match"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "engine_review_edits",
+      "target": "ai_matching_match",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L26",
+      "weight": 1.0,
+      "source": "engine_review_edits_product",
+      "target": "ai_matching_match",
+      "confidence_score": 1.0
     },
     {
       "relation": "imports",
@@ -14362,6 +14900,17 @@
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "engine_review_edits",
+      "target": "ai_quantity",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/ai/text/rules.ts",
       "source_location": "L4",
       "weight": 1.0,
@@ -14389,6 +14938,39 @@
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "ai_quantity_recoverquantity",
+      "target": "ai_quantity_parsequantity"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "engine_review_edits",
+      "target": "ai_quantity_parsequantity",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L42",
+      "weight": 1.0,
+      "source": "engine_review_edits_direct",
+      "target": "ai_quantity_parsequantity",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L167",
+      "weight": 1.0,
+      "source": "engine_review_edits_reviewedits",
       "target": "ai_quantity_parsequantity"
     },
     {
@@ -14423,6 +15005,17 @@
       "confidence_score": 1.0,
       "source": "unit_voice_test",
       "target": "ai_quantity_parsequantity"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "engine_review_edits",
+      "target": "ai_quantity_recoverquantity",
+      "confidence_score": 1.0
     },
     {
       "relation": "imports",
@@ -14617,6 +15210,17 @@
       "target": "text_contracts_parseddraft"
     },
     {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "telegram_preview",
+      "target": "text_contracts_parseddraft",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "re_exports",
       "context": "re-export",
       "confidence": "EXTRACTED",
@@ -14716,6 +15320,17 @@
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "engine_review_edits",
+      "target": "text_index",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/server/telegram/engine/worker.ts",
       "source_location": "L4",
       "weight": 1.0,
@@ -14733,6 +15348,17 @@
       "confidence_score": 1.0,
       "source": "telegram_cases",
       "target": "text_index"
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "telegram_preview",
+      "target": "text_index",
+      "confidence_score": 1.0
     },
     {
       "relation": "imports_from",
@@ -14884,6 +15510,17 @@
       "confidence_score": 1.0,
       "source": "text_index_parseissuetext",
       "target": "text_index_extract"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "engine_review_edits",
+      "target": "text_index_parseissuetext",
+      "confidence_score": 1.0
     },
     {
       "relation": "imports",
@@ -24142,6 +24779,28 @@
       "target": "lib_i18n"
     },
     {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L8",
+      "weight": 1.0,
+      "source": "engine_review_edits",
+      "target": "lib_i18n",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/worker.ts",
+      "source_location": "L9",
+      "weight": 1.0,
+      "source": "engine_worker",
+      "target": "lib_i18n",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/i18n.ts",
@@ -24265,12 +24924,34 @@
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/documents.ts",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "telegram_documents",
+      "target": "lib_i18n",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/server/telegram/handler.ts",
       "source_location": "L1",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "telegram_handler",
       "target": "lib_i18n"
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "telegram_preview",
+      "target": "lib_i18n",
+      "confidence_score": 1.0
     },
     {
       "relation": "imports_from",
@@ -24441,6 +25122,28 @@
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L8",
+      "weight": 1.0,
+      "source": "engine_review_edits",
+      "target": "lib_i18n_ar",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/worker.ts",
+      "source_location": "L9",
+      "weight": 1.0,
+      "source": "engine_worker",
+      "target": "lib_i18n_ar",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/lib/note-pdf-name.ts",
       "source_location": "L1",
       "weight": 1.0,
@@ -24551,12 +25254,34 @@
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/documents.ts",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "telegram_documents",
+      "target": "lib_i18n_ar",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/server/telegram/handler.ts",
       "source_location": "L1",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "telegram_handler",
       "target": "lib_i18n_ar"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "telegram_preview",
+      "target": "lib_i18n_ar",
+      "confidence_score": 1.0
     },
     {
       "relation": "imports",
@@ -24854,6 +25579,17 @@
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/documents.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "telegram_documents",
+      "target": "lib_inputs",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "tests/unit/login.test.ts",
       "source_location": "L6",
       "weight": 1.0,
@@ -25005,6 +25741,17 @@
       "target": "lib_inputs_drafttimestamp"
     },
     {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/documents.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "telegram_documents",
+      "target": "lib_inputs_notenumbertext",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/note-filters.ts",
@@ -25086,6 +25833,17 @@
       "confidence_score": 1.0,
       "source": "lib_remarks",
       "target": "lib_remarks_cancolorremark"
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/e2e/telegram.spec.ts",
+      "source_location": "L13",
+      "weight": 1.0,
+      "source": "e2e_telegram_spec",
+      "target": "lib_report_config",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -25385,6 +26143,17 @@
       "confidence_score": 1.0,
       "source": "unit_reports_test",
       "target": "lib_report_config_defaultschedule"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/e2e/telegram.spec.ts",
+      "source_location": "L13",
+      "weight": 1.0,
+      "source": "e2e_telegram_spec",
+      "target": "lib_report_config_company",
+      "confidence_score": 1.0
     },
     {
       "relation": "imports",
@@ -26004,6 +26773,17 @@
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "tests/e2e/telegram.spec.ts",
+      "source_location": "L12",
+      "weight": 1.0,
+      "source": "e2e_telegram_spec",
+      "target": "pdf_render_note_pdf",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/server/notes/index.ts",
       "source_location": "L6",
       "weight": 1.0,
@@ -26074,6 +26854,17 @@
       "target": "pdf_render_note_pdf"
     },
     {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/unit/telegram-conversation.test.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "unit_telegram_conversation_test",
+      "target": "pdf_render_note_pdf",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
@@ -26105,6 +26896,17 @@
       "confidence_score": 1.0,
       "source": "pdf_render_note_pdf_rendernotepdf",
       "target": "pdf_render_note_pdf_cloudflarepdf"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/e2e/telegram.spec.ts",
+      "source_location": "L12",
+      "weight": 1.0,
+      "source": "e2e_telegram_spec",
+      "target": "pdf_render_note_pdf_rendernotepdf",
+      "confidence_score": 1.0
     },
     {
       "relation": "imports",
@@ -26149,6 +26951,17 @@
       "confidence_score": 1.0,
       "source": "unit_pdf_test",
       "target": "pdf_render_note_pdf_rendernotepdf"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/unit/telegram-conversation.test.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "unit_telegram_conversation_test",
+      "target": "pdf_render_note_pdf_rendernotepdf",
+      "confidence_score": 1.0
     },
     {
       "relation": "imports_from",
@@ -26262,6 +27075,17 @@
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "engine_review_edits",
+      "target": "server_ai_catalog",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/server/telegram/engine/worker.ts",
       "source_location": "L8",
       "weight": 1.0,
@@ -26300,6 +27124,28 @@
       "confidence_score": 1.0,
       "source": "server_voice",
       "target": "server_ai_catalog"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "engine_review_edits",
+      "target": "server_ai_catalog_loadaicontext",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L85",
+      "weight": 1.0,
+      "source": "engine_review_edits_reviewedits",
+      "target": "server_ai_catalog_loadaicontext"
     },
     {
       "relation": "imports",
@@ -27618,6 +28464,17 @@
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "engine_review_edits",
+      "target": "server_db",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/server/telegram/engine/worker.ts",
       "source_location": "L10",
       "weight": 1.0,
@@ -28049,6 +28906,17 @@
       "target": "server_log_log"
     },
     {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/worker.ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "source": "engine_worker",
+      "target": "notes_index",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/server/notes/index.ts",
@@ -28162,6 +29030,26 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/server/notes/index.ts",
+      "source_location": "L275",
+      "weight": 1.0,
+      "source": "notes_index",
+      "target": "notes_index_issuednotebyid",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/notes/index.ts",
+      "source_location": "L261",
+      "weight": 1.0,
+      "source": "notes_index",
+      "target": "notes_index_issuednotebynumber",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/notes/index.ts",
       "source_location": "L120",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -28212,6 +29100,16 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/server/notes/index.ts",
+      "source_location": "L247",
+      "weight": 1.0,
+      "source": "notes_index",
+      "target": "notes_index_recentissuednotes",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/notes/index.ts",
       "source_location": "L282",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -28247,6 +29145,16 @@
       "confidence_score": 1.0,
       "source": "notes_index",
       "target": "notes_index_supersedenote"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/notes/index.ts",
+      "source_location": "L22",
+      "weight": 1.0,
+      "source": "notes_index",
+      "target": "notes_index_telegramconfirmation",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -28380,6 +29288,17 @@
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/documents.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "telegram_documents",
+      "target": "notes_index",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "tests/unit/notes.test.ts",
       "source_location": "L4",
       "weight": 1.0,
@@ -28430,6 +29349,28 @@
       "confidence_score": 1.0,
       "source": "notes_index_find",
       "target": "notes_index_scope"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/notes/index.ts",
+      "source_location": "L280",
+      "weight": 1.0,
+      "source": "notes_index_issuednotebyid",
+      "target": "notes_index_scope",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/notes/index.ts",
+      "source_location": "L264",
+      "weight": 1.0,
+      "source": "notes_index_issuednotebynumber",
+      "target": "notes_index_scope",
+      "confidence_score": 1.0
     },
     {
       "relation": "imports",
@@ -28597,6 +29538,28 @@
       "target": "server_pdf_storage_savepdf"
     },
     {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/worker.ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "source": "engine_worker",
+      "target": "notes_index_confirmnote",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/worker.ts",
+      "source_location": "L158",
+      "weight": 1.0,
+      "source": "engine_worker_apply",
+      "target": "notes_index_confirmnote",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
@@ -28617,6 +29580,127 @@
       "confidence_score": 1.0,
       "source": "unit_notes_test",
       "target": "notes_index_confirmnote"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/server/notes/index.ts",
+      "source_location": "L248",
+      "weight": 1.0,
+      "source": "notes_index_recentissuednotes",
+      "target": "server_permissions_authorize"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/documents.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "telegram_documents",
+      "target": "notes_index_recentissuednotes",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/server/telegram/documents.ts",
+      "source_location": "L39",
+      "weight": 1.0,
+      "source": "telegram_documents_listrecent",
+      "target": "notes_index_recentissuednotes"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/server/notes/index.ts",
+      "source_location": "L262",
+      "weight": 1.0,
+      "source": "notes_index_issuednotebynumber",
+      "target": "server_permissions_authorize"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/documents.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "telegram_documents",
+      "target": "notes_index_issuednotebynumber",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/server/telegram/documents.ts",
+      "source_location": "L70",
+      "weight": 1.0,
+      "source": "telegram_documents_resend",
+      "target": "notes_index_issuednotebynumber"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/worker.ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "source": "engine_worker",
+      "target": "notes_index_issuednotebyid",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/worker.ts",
+      "source_location": "L181",
+      "weight": 1.0,
+      "source": "engine_worker_apply",
+      "target": "notes_index_issuednotebyid",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/server/notes/index.ts",
+      "source_location": "L276",
+      "weight": 1.0,
+      "source": "notes_index_issuednotebyid",
+      "target": "server_permissions_authorize"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/documents.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "telegram_documents",
+      "target": "notes_index_issuednotebyid",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/server/telegram/documents.ts",
+      "source_location": "L69",
+      "weight": 1.0,
+      "source": "telegram_documents_resend",
+      "target": "notes_index_issuednotebyid"
     },
     {
       "relation": "calls",
@@ -28802,12 +29886,34 @@
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/documents.ts",
+      "source_location": "L8",
+      "weight": 1.0,
+      "source": "telegram_documents",
+      "target": "server_pdf_storage",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "tests/unit/pdf-storage.test.ts",
       "source_location": "L6",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "unit_pdf_storage_test",
       "target": "server_pdf_storage"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/documents.ts",
+      "source_location": "L8",
+      "weight": 1.0,
+      "source": "telegram_documents",
+      "target": "server_pdf_storage_pdftarget",
+      "confidence_score": 1.0
     },
     {
       "relation": "calls",
@@ -28852,6 +29958,28 @@
       "confidence_score": 1.0,
       "source": "unit_pdf_storage_test",
       "target": "server_pdf_storage_savepdf"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/documents.ts",
+      "source_location": "L8",
+      "weight": 1.0,
+      "source": "telegram_documents",
+      "target": "server_pdf_storage_readpdf",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/server/telegram/documents.ts",
+      "source_location": "L23",
+      "weight": 1.0,
+      "source": "telegram_documents_sendnotepdf",
+      "target": "server_pdf_storage_readpdf"
     },
     {
       "relation": "imports",
@@ -28995,6 +30123,17 @@
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/documents.ts",
+      "source_location": "L9",
+      "weight": 1.0,
+      "source": "telegram_documents",
+      "target": "server_permissions",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/server/telegram/handler.ts",
       "source_location": "L3",
       "weight": 1.0,
@@ -29078,6 +30217,17 @@
       "confidence_score": 1.0,
       "source": "telegram_accounts",
       "target": "server_permissions_actor"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/documents.ts",
+      "source_location": "L9",
+      "weight": 1.0,
+      "source": "telegram_documents",
+      "target": "server_permissions_actor",
+      "confidence_score": 1.0
     },
     {
       "relation": "imports",
@@ -31540,12 +32690,34 @@
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/documents.ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "source": "telegram_documents",
+      "target": "telegram_api",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/server/telegram/handler.ts",
       "source_location": "L5",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "telegram_handler",
       "target": "telegram_api"
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "telegram_preview",
+      "target": "telegram_api",
+      "confidence_score": 1.0
     },
     {
       "relation": "imports_from",
@@ -31639,6 +32811,17 @@
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "telegram_preview",
+      "target": "telegram_api_keyboard",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/server/telegram/engine/worker.ts",
       "source_location": "L13",
       "weight": 1.0,
@@ -31672,6 +32855,17 @@
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/documents.ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "source": "telegram_documents",
+      "target": "telegram_api_telegramapi",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/server/telegram/handler.ts",
       "source_location": "L5",
       "weight": 1.0,
@@ -31689,6 +32883,145 @@
       "confidence_score": 1.0,
       "source": "telegram_queue",
       "target": "telegram_api_telegramapi"
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/worker.ts",
+      "source_location": "L18",
+      "weight": 1.0,
+      "source": "engine_worker",
+      "target": "telegram_documents",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/documents.ts",
+      "source_location": "L13",
+      "weight": 1.0,
+      "source": "telegram_documents",
+      "target": "telegram_documents_issuednote",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/documents.ts",
+      "source_location": "L34",
+      "weight": 1.0,
+      "source": "telegram_documents",
+      "target": "telegram_documents_listrecent",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/documents.ts",
+      "source_location": "L59",
+      "weight": 1.0,
+      "source": "telegram_documents",
+      "target": "telegram_documents_resend",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/documents.ts",
+      "source_location": "L18",
+      "weight": 1.0,
+      "source": "telegram_documents",
+      "target": "telegram_documents_sendnotepdf",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/handler.ts",
+      "source_location": "L8",
+      "weight": 1.0,
+      "source": "telegram_handler",
+      "target": "telegram_documents",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/worker.ts",
+      "source_location": "L18",
+      "weight": 1.0,
+      "source": "engine_worker",
+      "target": "telegram_documents_sendnotepdf",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/worker.ts",
+      "source_location": "L182",
+      "weight": 1.0,
+      "source": "engine_worker_apply",
+      "target": "telegram_documents_sendnotepdf",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/documents.ts",
+      "source_location": "L72",
+      "weight": 1.0,
+      "source": "telegram_documents_resend",
+      "target": "telegram_documents_sendnotepdf",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/handler.ts",
+      "source_location": "L8",
+      "weight": 1.0,
+      "source": "telegram_handler",
+      "target": "telegram_documents_listrecent",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/server/telegram/handler.ts",
+      "source_location": "L47",
+      "weight": 1.0,
+      "source": "telegram_handler_handleupdate",
+      "target": "telegram_documents_listrecent"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/handler.ts",
+      "source_location": "L8",
+      "weight": 1.0,
+      "source": "telegram_handler",
+      "target": "telegram_documents_resend",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/server/telegram/handler.ts",
+      "source_location": "L35",
+      "weight": 1.0,
+      "source": "telegram_handler_handleupdate",
+      "target": "telegram_documents_resend"
     },
     {
       "relation": "contains",
@@ -31902,6 +33235,16 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/server/telegram/engine/index.ts",
+      "source_location": "L353",
+      "weight": 1.0,
+      "source": "engine_index",
+      "target": "engine_index_recordedit",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/index.ts",
       "source_location": "L18",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -31927,6 +33270,16 @@
       "confidence_score": 1.0,
       "source": "engine_index",
       "target": "engine_index_resolve"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/index.ts",
+      "source_location": "L381",
+      "weight": 1.0,
+      "source": "engine_index",
+      "target": "engine_index_reviewbutton",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -31982,17 +33335,6 @@
       "target": "engine_messages_questionpages"
     },
     {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/server/telegram/engine/index.ts",
-      "source_location": "L4",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "engine_index",
-      "target": "engine_messages_reviewreply"
-    },
-    {
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
@@ -32024,6 +33366,17 @@
       "confidence_score": 1.0,
       "source": "engine_index",
       "target": "engine_model_candidate"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/index.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "engine_index",
+      "target": "engine_model_editfields",
+      "confidence_score": 1.0
     },
     {
       "relation": "imports",
@@ -32171,6 +33524,17 @@
     {
       "relation": "calls",
       "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L73",
+      "weight": 1.0,
+      "source": "telegram_preview_formatpreview",
+      "target": "engine_index_render"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/server/telegram/engine/index.ts",
       "source_location": "L302",
@@ -32283,6 +33647,17 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/server/telegram/engine/index.ts",
+      "source_location": "L374",
+      "weight": 1.0,
+      "source": "engine_index_recordedit",
+      "target": "engine_index_questionsfor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/index.ts",
       "source_location": "L134",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -32305,11 +33680,33 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/server/telegram/engine/index.ts",
+      "source_location": "L378",
+      "weight": 1.0,
+      "source": "engine_index_recordedit",
+      "target": "engine_index_ready",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/index.ts",
       "source_location": "L227",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "engine_index_resolve",
       "target": "engine_index_ready"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/index.ts",
+      "source_location": "L399",
+      "weight": 1.0,
+      "source": "engine_index_reviewbutton",
+      "target": "engine_index_ready",
+      "confidence_score": 1.0
     },
     {
       "relation": "calls",
@@ -32393,6 +33790,17 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/server/telegram/engine/index.ts",
+      "source_location": "L306",
+      "weight": 1.0,
+      "source": "engine_index_button",
+      "target": "engine_index_reviewbutton",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/index.ts",
       "source_location": "L310",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -32424,6 +33832,50 @@
     {
       "relation": "calls",
       "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L104",
+      "weight": 1.0,
+      "source": "telegram_preview_reviewmessage",
+      "target": "engine_index_button"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/index.ts",
+      "source_location": "L511",
+      "weight": 1.0,
+      "source": "engine_index_handle",
+      "target": "engine_index_recordedit",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/index.ts",
+      "source_location": "L432",
+      "weight": 1.0,
+      "source": "engine_index_reviewbutton",
+      "target": "engine_index_recordedit",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/index.ts",
+      "source_location": "L426",
+      "weight": 1.0,
+      "source": "engine_index_reviewbutton",
+      "target": "engine_index_handle",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/server/telegram/engine/index.ts",
       "source_location": "L361",
@@ -32431,17 +33883,6 @@
       "confidence_score": 1.0,
       "source": "engine_index_handle",
       "target": "engine_messages_draftprompt"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "src/server/telegram/engine/index.ts",
-      "source_location": "L371",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "engine_index_handle",
-      "target": "engine_messages_reviewreply"
     },
     {
       "relation": "calls",
@@ -32527,16 +33968,6 @@
       "confidence_score": 1.0,
       "source": "engine_messages",
       "target": "engine_messages_questionpages"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "src/server/telegram/engine/messages.ts",
-      "source_location": "L127",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "engine_messages",
-      "target": "engine_messages_reviewreply"
     },
     {
       "relation": "contains",
@@ -32637,28 +34068,6 @@
       "target": "engine_messages_questionpages"
     },
     {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/server/telegram/engine/worker.ts",
-      "source_location": "L16",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "engine_worker",
-      "target": "engine_messages_reviewreply"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "src/server/telegram/engine/worker.ts",
-      "source_location": "L238",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "engine_worker_apply",
-      "target": "engine_messages_reviewreply"
-    },
-    {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/server/telegram/engine/model.ts",
@@ -32687,6 +34096,16 @@
       "confidence_score": 1.0,
       "source": "engine_model",
       "target": "engine_model_draftdata"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/model.ts",
+      "source_location": "L33",
+      "weight": 1.0,
+      "source": "engine_model",
+      "target": "engine_model_editfields",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -32762,6 +34181,16 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/server/telegram/engine/model.ts",
+      "source_location": "L40",
+      "weight": 1.0,
+      "source": "engine_model",
+      "target": "engine_model_snapshot",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/model.ts",
       "source_location": "L25",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -32782,12 +34211,34 @@
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L11",
+      "weight": 1.0,
+      "source": "engine_review_edits",
+      "target": "engine_model",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/server/telegram/engine/worker.ts",
       "source_location": "L17",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "engine_worker",
       "target": "engine_model"
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "telegram_preview",
+      "target": "engine_model",
+      "confidence_score": 1.0
     },
     {
       "relation": "imports_from",
@@ -32870,12 +34321,34 @@
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L11",
+      "weight": 1.0,
+      "source": "engine_review_edits",
+      "target": "engine_model_session",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/server/telegram/engine/worker.ts",
       "source_location": "L17",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "engine_worker",
       "target": "engine_model_session"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "telegram_preview",
+      "target": "engine_model_session",
+      "confidence_score": 1.0
     },
     {
       "relation": "imports",
@@ -32898,6 +34371,17 @@
       "confidence_score": 1.0,
       "source": "engine_worker",
       "target": "engine_model_initialsession"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/worker.ts",
+      "source_location": "L192",
+      "weight": 1.0,
+      "source": "engine_worker_apply",
+      "target": "engine_model_initialsession",
+      "confidence_score": 1.0
     },
     {
       "relation": "calls",
@@ -32942,6 +34426,198 @@
       "confidence_score": 1.0,
       "source": "engine_worker",
       "target": "engine_model_event"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L16",
+      "weight": 1.0,
+      "source": "engine_review_edits",
+      "target": "engine_review_edits_bounded",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L31",
+      "weight": 1.0,
+      "source": "engine_review_edits",
+      "target": "engine_review_edits_direct",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L14",
+      "weight": 1.0,
+      "source": "engine_review_edits",
+      "target": "engine_review_edits_key",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L13",
+      "weight": 1.0,
+      "source": "engine_review_edits",
+      "target": "engine_review_edits_operation",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L17",
+      "weight": 1.0,
+      "source": "engine_review_edits",
+      "target": "engine_review_edits_product",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L78",
+      "weight": 1.0,
+      "source": "engine_review_edits",
+      "target": "engine_review_edits_reviewedits",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "source": "engine_review_edits",
+      "target": "telegram_preview",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "source": "engine_review_edits",
+      "target": "telegram_preview_productname",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/worker.ts",
+      "source_location": "L22",
+      "weight": 1.0,
+      "source": "engine_worker",
+      "target": "engine_review_edits",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L169",
+      "weight": 1.0,
+      "source": "engine_review_edits_reviewedits",
+      "target": "engine_review_edits_key",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L71",
+      "weight": 1.0,
+      "source": "engine_review_edits_direct",
+      "target": "engine_review_edits_bounded",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L165",
+      "weight": 1.0,
+      "source": "engine_review_edits_reviewedits",
+      "target": "engine_review_edits_bounded",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L173",
+      "weight": 1.0,
+      "source": "engine_review_edits_reviewedits",
+      "target": "engine_review_edits_product",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L73",
+      "weight": 1.0,
+      "source": "engine_review_edits_direct",
+      "target": "unit_reports_test_customer"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L208",
+      "weight": 1.0,
+      "source": "engine_review_edits_reviewedits",
+      "target": "engine_review_edits_direct",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L169",
+      "weight": 1.0,
+      "source": "engine_review_edits_reviewedits",
+      "target": "engine_worker_apply"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "src/server/telegram/engine/review-edits.ts",
+      "source_location": "L165",
+      "weight": 1.0,
+      "source": "engine_review_edits_reviewedits",
+      "target": "unit_reports_test_customer"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/worker.ts",
+      "source_location": "L22",
+      "weight": 1.0,
+      "source": "engine_worker",
+      "target": "engine_review_edits_reviewedits",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -33099,6 +34775,28 @@
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/worker.ts",
+      "source_location": "L19",
+      "weight": 1.0,
+      "source": "engine_worker",
+      "target": "telegram_preview",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/worker.ts",
+      "source_location": "L19",
+      "weight": 1.0,
+      "source": "engine_worker",
+      "target": "telegram_preview_reviewmessage",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/server/telegram/handler.ts",
       "source_location": "L7",
       "weight": 1.0,
@@ -33149,6 +34847,17 @@
       "confidence_score": 1.0,
       "source": "engine_worker_apply",
       "target": "server_voice_alias_learnalias"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/engine/worker.ts",
+      "source_location": "L316",
+      "weight": 1.0,
+      "source": "engine_worker_apply",
+      "target": "telegram_preview_reviewmessage",
+      "confidence_score": 1.0
     },
     {
       "relation": "calls",
@@ -33324,6 +35033,183 @@
       "confidence_score": 1.0,
       "source": "unit_telegram_test_send",
       "target": "telegram_handler_handleupdate"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "telegram_preview",
+      "target": "telegram_preview_cairo",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L12",
+      "weight": 1.0,
+      "source": "telegram_preview",
+      "target": "telegram_preview_clean",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L14",
+      "weight": 1.0,
+      "source": "telegram_preview",
+      "target": "telegram_preview_customername",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L22",
+      "weight": 1.0,
+      "source": "telegram_preview",
+      "target": "telegram_preview_formatpreview",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L9",
+      "weight": 1.0,
+      "source": "telegram_preview",
+      "target": "telegram_preview_isolate",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L21",
+      "weight": 1.0,
+      "source": "telegram_preview",
+      "target": "telegram_preview_previewmode",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L17",
+      "weight": 1.0,
+      "source": "telegram_preview",
+      "target": "telegram_preview_productname",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L90",
+      "weight": 1.0,
+      "source": "telegram_preview",
+      "target": "telegram_preview_reviewmessage",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L13",
+      "weight": 1.0,
+      "source": "telegram_preview",
+      "target": "telegram_preview_serial",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "source": "telegram_preview",
+      "target": "telegram_preview_shorten",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L41",
+      "weight": 1.0,
+      "source": "telegram_preview_formatpreview",
+      "target": "telegram_preview_isolate",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L129",
+      "weight": 1.0,
+      "source": "telegram_preview_reviewmessage",
+      "target": "telegram_preview_shorten",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L41",
+      "weight": 1.0,
+      "source": "telegram_preview_formatpreview",
+      "target": "telegram_preview_clean",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L129",
+      "weight": 1.0,
+      "source": "telegram_preview_reviewmessage",
+      "target": "telegram_preview_serial",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L41",
+      "weight": 1.0,
+      "source": "telegram_preview_formatpreview",
+      "target": "telegram_preview_customername",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L123",
+      "weight": 1.0,
+      "source": "telegram_preview_reviewmessage",
+      "target": "telegram_preview_productname",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/server/telegram/preview.ts",
+      "source_location": "L92",
+      "weight": 1.0,
+      "source": "telegram_preview_reviewmessage",
+      "target": "telegram_preview_formatpreview",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -33876,6 +35762,28 @@
       "target": "fakes_telegram"
     },
     {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/e2e/telegram.spec.ts",
+      "source_location": "L9",
+      "weight": 1.0,
+      "source": "e2e_telegram_spec",
+      "target": "fakes_telegram_conversation",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/e2e/telegram.spec.ts",
+      "source_location": "L9",
+      "weight": 1.0,
+      "source": "e2e_telegram_spec",
+      "target": "fakes_telegram_conversation_conversation",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
@@ -33885,6 +35793,50 @@
       "confidence_score": 1.0,
       "source": "e2e_telegram_spec",
       "target": "fakes_telegram_faketelegramapi"
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/e2e/telegram.spec.ts",
+      "source_location": "L11",
+      "weight": 1.0,
+      "source": "e2e_telegram_spec",
+      "target": "telegram_cases",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/e2e/telegram.spec.ts",
+      "source_location": "L11",
+      "weight": 1.0,
+      "source": "e2e_telegram_spec",
+      "target": "telegram_cases_fixtures",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/e2e/telegram.spec.ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "source": "e2e_telegram_spec",
+      "target": "telegram_catalog",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/e2e/telegram.spec.ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "source": "e2e_telegram_spec",
+      "target": "telegram_catalog_catalog",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -36890,5 +38842,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "2e062160199a4497a968c9ec883926d74ef0a809"
+  "built_at_commit": "4891f92766ac8d79defa738868d75064d514d800"
 }
