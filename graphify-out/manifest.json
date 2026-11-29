@@ -1230,8 +1230,8 @@
     "semantic_hash": ""
   },
   "tests/e2e/telegram.spec.ts": {
-    "mtime": 1795946186.8422704,
-    "ast_hash": "bdb09ac6eec8d79b9c5a9fd32eed17e9",
+    "mtime": 1795963698.6747148,
+    "ast_hash": "97620d93be441036a26d220e02f8562e",
     "semantic_hash": ""
   },
   "tests/fakes/telegram.ts": {

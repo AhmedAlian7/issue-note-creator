@@ -8,6 +8,7 @@ import { handleUpdate } from "@/server/telegram/handler";
 import { FakeTelegramApi } from "../fakes/telegram";
 test("admin generates a one-time link and revokes keeper access", async ({
   page,
+  isMobile,
 }) => {
   test.setTimeout(120000);
   const username = "09000000982";
@@ -28,10 +29,8 @@ test("admin generates a one-time link and revokes keeper access", async ({
   await page.getByLabel(ar.pin).fill("12345");
   await page.getByRole("button", { name: ar.login }).click();
   await page.waitForURL("**/workspace");
-  const navigation = page.getByRole("link", { name: ar.telegram.title });
-  if (!(await navigation.isVisible()))
-    await page.locator(".brand-mobile-nav summary").click();
-  await navigation.click();
+  if (isMobile) await page.locator(".brand-mobile-nav summary").click();
+  await page.getByRole("link", { name: ar.telegram.title }).click();
   await page.getByLabel(ar.telegram.choose).selectOption(keeper.id);
   await page.getByRole("button", { name: ar.telegram.generate }).click();
   const issued = page.getByRole("link", { name: /https:\/\/t\.me\// });
