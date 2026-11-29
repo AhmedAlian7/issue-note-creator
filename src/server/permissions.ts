@@ -6,6 +6,7 @@ const grants = {
   "product.manage": ["ADMIN"],
   "customer.manage": ["ADMIN"],
   "user.manage": ["ADMIN"],
+  "telegram.manage": ["ADMIN"],
   "user.owner": [],
   "user.screen": [],
   "note.create": ["KEEPER"],

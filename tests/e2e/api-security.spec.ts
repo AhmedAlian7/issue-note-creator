@@ -13,6 +13,7 @@ const routes = [
   ["GET", "reports/export"],
   ["GET", "reports/pdf/[id]"],
   ["GET", "users"],
+  ["POST", "telegram/webhook"],
   ["POST", "voice/edit"],
   ["POST", "voice/parse"],
   ["POST", "warehouse"],

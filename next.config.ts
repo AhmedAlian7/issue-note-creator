@@ -23,6 +23,7 @@ const nextConfig: NextConfig = {
     ];
   },
   serverExternalPackages: [
+    "pg-boss",
     "playwright",
     "playwright-core",
     "exceljs",

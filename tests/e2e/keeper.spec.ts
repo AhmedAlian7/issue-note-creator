@@ -39,7 +39,7 @@ test("keeper signs in and cannot access any admin page", async ({ page }) => {
     await expect(
       page.getByRole("heading", { name: ar.notes.archive }),
     ).toBeVisible();
-    for (const section of ["products", "customers", "users"]) {
+    for (const section of ["products", "customers", "users", "telegram"]) {
       await page.goto("/admin/" + section);
       await expect(page).toHaveURL(/\/workspace$/);
     }

@@ -30,6 +30,9 @@ model User {
   recordings Recording[]
   logs       AuditLog[]
   sessions   Session[]
+  telegramLink TelegramLink?
+  telegramCodes TelegramLinkCode[]
+  telegramSessions TelegramSession[]
 }
 
 model Product {
@@ -54,7 +57,53 @@ model Customer {
   notes              IssueNote[]
 }
 
+enum NoteSource {
+  WEB
+  TELEGRAM
+}
+
+model TelegramLink {
+  userId String @id
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  telegramUserId BigInt @unique
+  chatId BigInt
+  linkedAt DateTime @default(now())
+  linkedUpdateId BigInt?
+  active Boolean @default(true)
+}
+
+model TelegramLinkCode {
+  codeHash String @id
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt DateTime?
+  @@index([userId])
+}
+
+model TelegramSession {
+  chatId BigInt @id
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  state String @default("IDLE")
+  draftJson Json?
+  pendingQuestions Json @default("[]")
+  draftVersion Int @default(0)
+  lastMessageId Int?
+  expiresAt DateTime
+  updatedAt DateTime @updatedAt
+}
+
+model TelegramUpdateLog {
+  updateId BigInt @id
+  receivedAt DateTime @default(now())
+  status String
+  senderId BigInt?
+  @@index([senderId, receivedAt])
+}
+
 model IssueNote {
+  source NoteSource @default(WEB)
   id           String      @id @default(uuid())
   number       Int?
   date         DateTime    @db.Date

@@ -12,6 +12,10 @@ export default defineConfig({
   webServer: {
     env: {
       AI_PROVIDER: "fake",
+      TELEGRAM_BOT_USERNAME: "warehouse_test_bot",
+      TELEGRAM_WEBHOOK_SECRET: "isolated-test-webhook-secret",
+      TELEGRAM_BOT_TOKEN: "",
+      TELEGRAM_MODE: "webhook",
       SMTP_HOST: "127.0.0.1",
       SMTP_PORT: "1025",
       SMTP_USER: "",

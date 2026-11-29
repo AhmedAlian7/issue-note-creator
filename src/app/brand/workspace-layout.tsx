@@ -32,6 +32,9 @@ export default async function WorkspaceLayout({
   } else if (allowed(user.role, "product.add")) {
     items.push({ href: "/products/new", label: ar.addProduct });
   }
+  if (allowed(user.role, "telegram.manage")) {
+    items.push({ href: "/admin/telegram", label: ar.telegram.title });
+  }
   if (allowed(user.role, "user.screen")) {
     items.push({ href: "/admin/users", label: ar.users });
   }

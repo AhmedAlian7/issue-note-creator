@@ -25,14 +25,15 @@ export function proxy(request: NextRequest) {
   headers.set("Content-Security-Policy", policy);
   const path = request.nextUrl.pathname;
   const api = path.startsWith("/api/");
-  const bearerOnly = path === "/api/cron/reports";
+  const serviceEndpoint =
+    path === "/api/cron/reports" || path === "/api/telegram/webhook";
   const safe = ["GET", "HEAD", "OPTIONS"].includes(request.method);
   const origin = request.headers.get("origin");
   const expected = requestOrigin(request.headers) ?? request.nextUrl.origin;
   const sameOrigin = origin === expected;
   const action = request.headers.has("next-action");
   const response =
-    (api || action) && !safe && !bearerOnly && !sameOrigin
+    (api || action) && !safe && !serviceEndpoint && !sameOrigin
       ? NextResponse.json({ error: ar.denied }, { status: 403 })
       : NextResponse.next({ request: { headers } });
   response.headers.set("X-Request-Id", requestId);

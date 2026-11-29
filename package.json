@@ -8,6 +8,10 @@
     "node": "^22.15.0 || ^24.0.0"
   },
   "scripts": {
+    "telegram:poll": "tsx scripts/telegram.ts poll",
+    "telegram:worker": "tsx scripts/telegram.ts worker",
+    "telegram:set-webhook": "tsx scripts/telegram.ts set-webhook",
+    "telegram:delete-webhook": "tsx scripts/telegram.ts delete-webhook",
     "ai:eval": "tsx scripts/ai-eval.ts",
     "pdf:diff": "tsx scripts/pdf-diff.ts",
     "pdf:sample": "tsx scripts/pdf-sample.ts",
@@ -29,10 +33,12 @@
     "@prisma/client": "^7.0.0",
     "@types/nodemailer": "^8.0.2",
     "exceljs": "^4.4.0",
+    "grammy": "^1.48.0",
     "next": "^16.2.0",
     "nodemailer": "^10.6.1",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
+    "pg-boss": "^12.40.0",
     "pino": "^10.4.0",
     "playwright": "1.65.1",
     "react": "^19.2.0",
