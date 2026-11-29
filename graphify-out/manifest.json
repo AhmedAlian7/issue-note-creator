@@ -20,13 +20,13 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1795945840.7790153,
-    "ast_hash": "55d1ef7571753baa1c69e8618e642de5",
+    "mtime": 1795959778.876947,
+    "ast_hash": "9bc4ebbe916bb69c6ccf6fc12115c732",
     "semantic_hash": ""
   },
   "playwright.config.ts": {
-    "mtime": 1795946377.902742,
-    "ast_hash": "012d6960c90a1e98e69f96a2340af156",
+    "mtime": 1795946662.7342021,
+    "ast_hash": "0d38b7c92fe7001c1f38b3119d012f8d",
     "semantic_hash": ""
   },
   "postcss.config.mjs": {
@@ -435,18 +435,18 @@
     "semantic_hash": ""
   },
   "src/ai/contracts.ts": {
-    "mtime": 1795450431.6510017,
-    "ast_hash": "023b051da637d875f0efb4c51d72941b",
+    "mtime": 1795959787.94923,
+    "ast_hash": "99724e692aea4d045329e744731db2bf",
     "semantic_hash": ""
   },
   "src/ai/fakes.ts": {
-    "mtime": 1795277883.6341052,
-    "ast_hash": "32b7d2a0c6434e9c946b9249105318c2",
+    "mtime": 1795959542.6420615,
+    "ast_hash": "2fe0832cfa987f9ac79ffbc17df52417",
     "semantic_hash": ""
   },
   "src/ai/matching.ts": {
-    "mtime": 1795277883.6789825,
-    "ast_hash": "dadfa9c4759d4efe7da2c520b3dcde09",
+    "mtime": 1795959824.174961,
+    "ast_hash": "3d982d4c31a6cf5de0432d7b61209852",
     "semantic_hash": ""
   },
   "src/ai/pipeline.ts": {
@@ -505,8 +505,8 @@
     "semantic_hash": ""
   },
   "src/server/voice.ts": {
-    "mtime": 1795614375.2624836,
-    "ast_hash": "7b666f07ba506f270cc5ec5dc22b3c1d",
+    "mtime": 1795959977.2533896,
+    "ast_hash": "016b5bb2f16fe60ab68ce72ca30b434b",
     "semantic_hash": ""
   },
   "tests/e2e/voice.spec.ts": {
@@ -620,8 +620,8 @@
     "semantic_hash": ""
   },
   "src/ai/groq.ts": {
-    "mtime": 1795614375.153986,
-    "ast_hash": "00c11efeb3a2efa154b3bb4bc9d36a92",
+    "mtime": 1795959788.1479924,
+    "ast_hash": "69feacd24a821cddd89e96e11b874c5c",
     "semantic_hash": ""
   },
   "src/ai/edits.ts": {
@@ -860,8 +860,8 @@
     "semantic_hash": ""
   },
   "src/app/brand/workspace-layout.tsx": {
-    "mtime": 1795945841.1658819,
-    "ast_hash": "d0d85252686d9de09acb0c7f74258973",
+    "mtime": 1795946563.687682,
+    "ast_hash": "dd183efa1a5df25ac0c6b5b08bb5b659",
     "semantic_hash": ""
   },
   "src/app/dashboard/layout.tsx": {
@@ -1030,8 +1030,8 @@
     "semantic_hash": ""
   },
   "src/proxy.ts": {
-    "mtime": 1795945839.8059657,
-    "ast_hash": "a04b2733c4fb6c37c651f941f84b2278",
+    "mtime": 1795946570.0341308,
+    "ast_hash": "97232e2533c0fec91e1670bbcfcb1ede",
     "semantic_hash": ""
   },
   "src/server/app-redirect.ts": {
@@ -1125,8 +1125,8 @@
     "semantic_hash": ""
   },
   "docs/DEPLOY.md": {
-    "mtime": 1795946168.1034157,
-    "ast_hash": "237a1d0bcee8b5a3e490836e1c694454",
+    "mtime": 1795946509.2754402,
+    "ast_hash": "3d351498ccd51368c63c32cb4633e68b",
     "semantic_hash": ""
   },
   "public/icons/warehouse-192.png": {
@@ -1257,6 +1257,56 @@
   "references/real-messages.txt": {
     "mtime": 1795944811.9270458,
     "ast_hash": "8c9244010daff45a9ad2cc19396c0e5e",
+    "semantic_hash": ""
+  },
+  "scripts/ai-eval-text.ts": {
+    "mtime": 1795960063.7031312,
+    "ast_hash": "91845a82f823c51c2a9e54ee261a164e",
+    "semantic_hash": ""
+  },
+  "src/ai/text/contracts.ts": {
+    "mtime": 1795959788.2434824,
+    "ast_hash": "a64effc43dace12584264fe8be68bce0",
+    "semantic_hash": ""
+  },
+  "src/ai/text/index.ts": {
+    "mtime": 1795959788.288275,
+    "ast_hash": "f25c47151c584d174a86778be2f04e03",
+    "semantic_hash": ""
+  },
+  "src/ai/text/openai.ts": {
+    "mtime": 1795959788.3212473,
+    "ast_hash": "2905c22ed4e25375c115ee6d534856a1",
+    "semantic_hash": ""
+  },
+  "src/ai/text/rules.ts": {
+    "mtime": 1795959905.6188312,
+    "ast_hash": "d4589e792c327182229ff785871768e6",
+    "semantic_hash": ""
+  },
+  "src/server/ai-catalog.ts": {
+    "mtime": 1795959904.9055598,
+    "ast_hash": "ec1f2ba951c943c0765ba8ac6700a131",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/telegram/cases.ts": {
+    "mtime": 1795959788.5628612,
+    "ast_hash": "d1e5a28f507419d7319fed380ba86a19",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/telegram/catalog.ts": {
+    "mtime": 1795959730.334711,
+    "ast_hash": "c44eac8fcad60806902d4650e1dd904d",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/telegram/real-inputs.json": {
+    "mtime": 1795959780.9739492,
+    "ast_hash": "02773a68a211edd129bfc4ea9daaf9e2",
+    "semantic_hash": ""
+  },
+  "tests/unit/text.test.ts": {
+    "mtime": 1795959977.7264738,
+    "ast_hash": "095fac8827ce4c0efd4610cf15dbc4fb",
     "semantic_hash": ""
   }
 }
