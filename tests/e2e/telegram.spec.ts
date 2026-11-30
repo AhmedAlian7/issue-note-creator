@@ -226,8 +226,9 @@ test("confirms the Telegram example once and serves the same PDF from the web ar
       telegramLink: { create: { telegramUserId: chatId, chatId } },
     },
   });
-  const { nameAr, aliases } = catalog.customers[0];
-  const customer = await db.customer.create({ data: { nameAr, aliases } });
+  const customer = await db.customer.create({
+    data: { nameAr: "شركة السرو", aliases: ["السرو"] },
+  });
   await db.product.createMany({
     data: catalog.products
       .filter(({ id }) =>
@@ -239,7 +240,7 @@ test("confirms the Telegram example once and serves the same PDF from the web ar
   const model = process.env.PARSE_MODEL;
   delete process.env.PARSE_MODEL;
   try {
-    await chat.send(fixtures[0].text);
+    await chat.send(fixtures[0].text.replace("مينون", "السرو"));
     await chat.press(chat.button(t.addProduct));
     await chat.press(chat.button(t.confirmProduct));
     await chat.send("خلي كرسي طوكيو 8");
