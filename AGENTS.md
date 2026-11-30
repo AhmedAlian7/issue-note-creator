@@ -16,12 +16,14 @@ Use Node.js 24 or Node.js 22.15 or newer in the 22.x line. Use the pnpm version 
 | `pnpm typecheck`                        | Generate route types and run the TypeScript compiler.                                                                     |
 | `pnpm test`                             | Run Vitest unit tests once.                                                                                               |
 | `pnpm exec playwright install chromium` | Install Chromium for end-to-end tests on this machine.                                                                    |
-| `pnpm test:e2e`                         | Run Playwright against a dedicated dev server on port 3100. Stop any existing Next.js dev server for this checkout first. |
+| `pnpm test:e2e`                         | Build and run the app on port 3100 for Playwright, including the offline shell.                                            |
 | `pnpm build`                            | Build the app for production.                                                                                             |
 | `pnpm format`                           | Format supported files with Prettier.                                                                                     |
 | `pnpm exec prisma validate`             | Validate the Prisma schema.                                                                                               |
 
 Copy `.env.example` to `.env` for local integration settings. Its database URL connects to the Compose database from the host. The Compose app uses `db` as its database hostname. `TZ` defaults to `Africa/Cairo`.
+
+For repeated Playwright runs against a production build that already matches the checkout, set `E2E_SKIP_BUILD=1`.
 
 ## Production
 

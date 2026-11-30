@@ -2,10 +2,11 @@ import { defineConfig, devices } from "@playwright/test";
 
 const port = 3100;
 const baseURL = `http://127.0.0.1:${port}`;
+const start = `pnpm exec next start --hostname 127.0.0.1 --port ${port}`;
 
 export default defineConfig({
   testDir: "./tests/e2e",
-  // The suite shares a database and one dev server that compiles routes on demand.
+  // The suite shares a database and one application server.
   workers: 1,
   timeout: 120_000,
   use: {
@@ -27,9 +28,11 @@ export default defineConfig({
       SESSION_SECRET: "isolated-playwright-signing-secret",
       APP_BASE_URL: baseURL,
     },
-    command: `pnpm dev --hostname 127.0.0.1 --port ${port}`,
+    // The production bundles let the service worker serve the shell offline.
+    command:
+      process.env.E2E_SKIP_BUILD === "1" ? start : `pnpm build && ${start}`,
     url: baseURL,
-    timeout: 120_000,
+    timeout: 600_000,
     reuseExistingServer: false,
   },
 });

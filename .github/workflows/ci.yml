@@ -39,9 +39,12 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: pnpm test:e2e
+        env:
+          E2E_SKIP_BUILD: "1"
       - run: pnpm test:e2e
         env:
           E2E_DESKTOP: "1"
+          E2E_SKIP_BUILD: "1"
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
