@@ -9319,7 +9319,7 @@
       "label": "Production",
       "file_type": "document",
       "source_file": "AGENTS.md",
-      "source_location": "L26",
+      "source_location": "L28",
       "_origin": "ast",
       "id": "agents_production",
       "community": 11,
@@ -9329,7 +9329,7 @@
       "label": "Folder layout",
       "file_type": "document",
       "source_file": "AGENTS.md",
-      "source_location": "L33",
+      "source_location": "L35",
       "_origin": "ast",
       "id": "agents_folder_layout",
       "community": 11,
@@ -9339,7 +9339,7 @@
       "label": "Telegram bot",
       "file_type": "document",
       "source_file": "AGENTS.md",
-      "source_location": "L46",
+      "source_location": "L48",
       "_origin": "ast",
       "id": "agents_telegram_bot",
       "community": 11,
@@ -9349,7 +9349,7 @@
       "label": "Interface",
       "file_type": "document",
       "source_file": "AGENTS.md",
-      "source_location": "L54",
+      "source_location": "L56",
       "_origin": "ast",
       "id": "agents_interface",
       "community": 11,
@@ -9359,7 +9359,7 @@
       "label": "Coding rules",
       "file_type": "document",
       "source_file": "AGENTS.md",
-      "source_location": "L60",
+      "source_location": "L62",
       "_origin": "ast",
       "id": "agents_coding_rules",
       "community": 11,
@@ -9369,7 +9369,7 @@
       "label": "Definition of Done",
       "file_type": "document",
       "source_file": "AGENTS.md",
-      "source_location": "L69",
+      "source_location": "L71",
       "_origin": "ast",
       "id": "agents_definition_of_done",
       "community": 11,
@@ -9379,7 +9379,7 @@
       "label": "graphify",
       "file_type": "document",
       "source_file": "AGENTS.md",
-      "source_location": "L75",
+      "source_location": "L77",
       "_origin": "ast",
       "id": "agents_graphify",
       "community": 11,
@@ -12590,9 +12590,9 @@
       "source_file": "scripts/telegram.ts",
       "source_location": "L2",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "scripts_telegram",
-      "target": "telegram_api_withtelegramretry",
-      "confidence_score": 1.0
+      "target": "telegram_api_withtelegramretry"
     },
     {
       "relation": "imports_from",
@@ -12700,9 +12700,9 @@
       "source_file": "scripts/telegram.ts",
       "source_location": "L20",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "scripts_telegram_main",
-      "target": "telegram_api_withtelegramretry",
-      "confidence_score": 1.0
+      "target": "telegram_api_withtelegramretry"
     },
     {
       "relation": "calls",
@@ -14543,9 +14543,9 @@
       "source_file": "tests/e2e/telegram.spec.ts",
       "source_location": "L23",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "e2e_telegram_spec",
-      "target": "ai_matching",
-      "confidence_score": 1.0
+      "target": "ai_matching"
     },
     {
       "relation": "imports_from",
@@ -14829,9 +14829,9 @@
       "source_file": "tests/e2e/telegram.spec.ts",
       "source_location": "L23",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "e2e_telegram_spec",
-      "target": "ai_matching_normalize",
-      "confidence_score": 1.0
+      "target": "ai_matching_normalize"
     },
     {
       "relation": "imports",
@@ -15761,9 +15761,9 @@
       "source_file": "src/server/telegram/preview-image.ts",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_preview_image",
-      "target": "text_contracts_parseddraft",
-      "confidence_score": 1.0
+      "target": "text_contracts_parseddraft"
     },
     {
       "relation": "re_exports",
@@ -15912,9 +15912,9 @@
       "source_file": "src/server/telegram/preview-image.ts",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_preview_image",
-      "target": "text_index",
-      "confidence_score": 1.0
+      "target": "text_index"
     },
     {
       "relation": "imports_from",
@@ -16699,9 +16699,9 @@
       "source_file": "src/app/admin/telegram/actions.ts",
       "source_location": "L31",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_actions",
-      "target": "telegram_actions_removealias",
-      "confidence_score": 1.0
+      "target": "telegram_actions_removealias"
     },
     {
       "relation": "contains",
@@ -16730,9 +16730,9 @@
       "source_file": "src/app/admin/telegram/actions.ts",
       "source_location": "L5",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_actions",
-      "target": "telegram_aliases",
-      "confidence_score": 1.0
+      "target": "telegram_aliases"
     },
     {
       "relation": "imports",
@@ -16741,9 +16741,9 @@
       "source_file": "src/app/admin/telegram/actions.ts",
       "source_location": "L5",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_actions",
-      "target": "telegram_aliases_removelearnedalias",
-      "confidence_score": 1.0
+      "target": "telegram_aliases_removelearnedalias"
     },
     {
       "relation": "imports_from",
@@ -16895,9 +16895,9 @@
       "source_file": "src/app/admin/telegram/page.tsx",
       "source_location": "L7",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_page",
-      "target": "telegram_actions_removealias",
-      "confidence_score": 1.0
+      "target": "telegram_actions_removealias"
     },
     {
       "relation": "imports_from",
@@ -17070,9 +17070,9 @@
       "source_file": "src/app/admin/telegram/page.tsx",
       "source_location": "L4",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_page",
-      "target": "telegram_aliases",
-      "confidence_score": 1.0
+      "target": "telegram_aliases"
     },
     {
       "relation": "imports",
@@ -17081,9 +17081,9 @@
       "source_file": "src/app/admin/telegram/page.tsx",
       "source_location": "L4",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_page",
-      "target": "telegram_aliases_recentlearnedaliases",
-      "confidence_score": 1.0
+      "target": "telegram_aliases_recentlearnedaliases"
     },
     {
       "relation": "contains",
@@ -17135,9 +17135,9 @@
       "source_file": "src/app/admin/telegram/quality/page.tsx",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "quality_page",
-      "target": "lib_i18n",
-      "confidence_score": 1.0
+      "target": "lib_i18n"
     },
     {
       "relation": "imports",
@@ -17146,9 +17146,9 @@
       "source_file": "src/app/admin/telegram/quality/page.tsx",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "quality_page",
-      "target": "lib_i18n_ar",
-      "confidence_score": 1.0
+      "target": "lib_i18n_ar"
     },
     {
       "relation": "contains",
@@ -17156,9 +17156,9 @@
       "source_file": "src/app/admin/telegram/quality/page.tsx",
       "source_location": "L7",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "quality_page",
-      "target": "quality_page_columns",
-      "confidence_score": 1.0
+      "target": "quality_page_columns"
     },
     {
       "relation": "contains",
@@ -17166,9 +17166,9 @@
       "source_file": "src/app/admin/telegram/quality/page.tsx",
       "source_location": "L6",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "quality_page",
-      "target": "quality_page_format",
-      "confidence_score": 1.0
+      "target": "quality_page_format"
     },
     {
       "relation": "contains",
@@ -17176,9 +17176,9 @@
       "source_file": "src/app/admin/telegram/quality/page.tsx",
       "source_location": "L15",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "quality_page",
-      "target": "quality_page_labels",
-      "confidence_score": 1.0
+      "target": "quality_page_labels"
     },
     {
       "relation": "contains",
@@ -17186,9 +17186,9 @@
       "source_file": "src/app/admin/telegram/quality/page.tsx",
       "source_location": "L24",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "quality_page",
-      "target": "quality_page_qualitypage",
-      "confidence_score": 1.0
+      "target": "quality_page_qualitypage"
     },
     {
       "relation": "imports_from",
@@ -17197,9 +17197,9 @@
       "source_file": "src/app/admin/telegram/quality/page.tsx",
       "source_location": "L2",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "quality_page",
-      "target": "server_session",
-      "confidence_score": 1.0
+      "target": "server_session"
     },
     {
       "relation": "imports",
@@ -17208,9 +17208,9 @@
       "source_file": "src/app/admin/telegram/quality/page.tsx",
       "source_location": "L2",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "quality_page",
-      "target": "server_session_guard",
-      "confidence_score": 1.0
+      "target": "server_session_guard"
     },
     {
       "relation": "imports_from",
@@ -17219,9 +17219,9 @@
       "source_file": "src/app/admin/telegram/quality/page.tsx",
       "source_location": "L3",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "quality_page",
-      "target": "telegram_quality",
-      "confidence_score": 1.0
+      "target": "telegram_quality"
     },
     {
       "relation": "imports",
@@ -17230,9 +17230,9 @@
       "source_file": "src/app/admin/telegram/quality/page.tsx",
       "source_location": "L3",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "quality_page",
-      "target": "telegram_quality_telegramquality",
-      "confidence_score": 1.0
+      "target": "telegram_quality_telegramquality"
     },
     {
       "relation": "calls",
@@ -24069,9 +24069,9 @@
       "source_file": "src/app/settings/actions.ts",
       "source_location": "L14",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "settings_actions",
-      "target": "settings_actions_savetelegram",
-      "confidence_score": 1.0
+      "target": "settings_actions_savetelegram"
     },
     {
       "relation": "contains",
@@ -24090,9 +24090,9 @@
       "source_file": "src/app/settings/actions.ts",
       "source_location": "L9",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "settings_actions",
-      "target": "telegram_settings",
-      "confidence_score": 1.0
+      "target": "telegram_settings"
     },
     {
       "relation": "imports",
@@ -24101,9 +24101,9 @@
       "source_file": "src/app/settings/actions.ts",
       "source_location": "L9",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "settings_actions",
-      "target": "telegram_settings_savetelegramsettings",
-      "confidence_score": 1.0
+      "target": "telegram_settings_savetelegramsettings"
     },
     {
       "relation": "imports",
@@ -24112,9 +24112,9 @@
       "source_file": "src/app/settings/actions.ts",
       "source_location": "L9",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "settings_actions",
-      "target": "telegram_settings_telegramsettingsinput",
-      "confidence_score": 1.0
+      "target": "telegram_settings_telegramsettingsinput"
     },
     {
       "relation": "imports_from",
@@ -24134,9 +24134,9 @@
       "source_file": "src/app/settings/telegram-settings-form.tsx",
       "source_location": "L6",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "settings_telegram_settings_form",
-      "target": "settings_actions",
-      "confidence_score": 1.0
+      "target": "settings_actions"
     },
     {
       "relation": "calls",
@@ -24167,9 +24167,9 @@
       "source_file": "src/app/settings/telegram-settings-form.tsx",
       "source_location": "L6",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "settings_telegram_settings_form",
-      "target": "settings_actions_savetelegram",
-      "confidence_score": 1.0
+      "target": "settings_actions_savetelegram"
     },
     {
       "relation": "calls",
@@ -24397,9 +24397,9 @@
       "source_file": "src/app/settings/page.tsx",
       "source_location": "L26",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "settings_page",
-      "target": "settings_page_ownersettings",
-      "confidence_score": 1.0
+      "target": "settings_page_ownersettings"
     },
     {
       "relation": "contains",
@@ -24440,9 +24440,9 @@
       "source_file": "src/app/settings/page.tsx",
       "source_location": "L11",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "settings_page",
-      "target": "settings_telegram_settings_form",
-      "confidence_score": 1.0
+      "target": "settings_telegram_settings_form"
     },
     {
       "relation": "imports",
@@ -24451,9 +24451,9 @@
       "source_file": "src/app/settings/page.tsx",
       "source_location": "L11",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "settings_page",
-      "target": "settings_telegram_settings_form_telegramsettingsform",
-      "confidence_score": 1.0
+      "target": "settings_telegram_settings_form_telegramsettingsform"
     },
     {
       "relation": "imports_from",
@@ -24462,9 +24462,9 @@
       "source_file": "src/app/settings/page.tsx",
       "source_location": "L6",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "settings_page",
-      "target": "telegram_settings",
-      "confidence_score": 1.0
+      "target": "telegram_settings"
     },
     {
       "relation": "imports",
@@ -24473,9 +24473,9 @@
       "source_file": "src/app/settings/page.tsx",
       "source_location": "L6",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "settings_page",
-      "target": "telegram_settings_loadtelegramsettings",
-      "confidence_score": 1.0
+      "target": "telegram_settings_loadtelegramsettings"
     },
     {
       "relation": "calls",
@@ -24626,9 +24626,9 @@
       "source_file": "src/app/settings/telegram-settings-form.tsx",
       "source_location": "L4",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "settings_telegram_settings_form",
-      "target": "lib_i18n",
-      "confidence_score": 1.0
+      "target": "lib_i18n"
     },
     {
       "relation": "imports",
@@ -24637,9 +24637,9 @@
       "source_file": "src/app/settings/telegram-settings-form.tsx",
       "source_location": "L4",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "settings_telegram_settings_form",
-      "target": "lib_i18n_ar",
-      "confidence_score": 1.0
+      "target": "lib_i18n_ar"
     },
     {
       "relation": "contains",
@@ -24647,9 +24647,9 @@
       "source_file": "src/app/settings/telegram-settings-form.tsx",
       "source_location": "L9",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "settings_telegram_settings_form",
-      "target": "settings_telegram_settings_form_numbers",
-      "confidence_score": 1.0
+      "target": "settings_telegram_settings_form_numbers"
     },
     {
       "relation": "contains",
@@ -24657,9 +24657,9 @@
       "source_file": "src/app/settings/telegram-settings-form.tsx",
       "source_location": "L15",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "settings_telegram_settings_form",
-      "target": "settings_telegram_settings_form_telegramsettingsform",
-      "confidence_score": 1.0
+      "target": "settings_telegram_settings_form_telegramsettingsform"
     },
     {
       "relation": "imports_from",
@@ -24668,9 +24668,9 @@
       "source_file": "src/app/settings/telegram-settings-form.tsx",
       "source_location": "L5",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "settings_telegram_settings_form",
-      "target": "telegram_settings",
-      "confidence_score": 1.0
+      "target": "telegram_settings"
     },
     {
       "relation": "imports",
@@ -24679,9 +24679,9 @@
       "source_file": "src/app/settings/telegram-settings-form.tsx",
       "source_location": "L5",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "settings_telegram_settings_form",
-      "target": "telegram_settings_telegramsettings",
-      "confidence_score": 1.0
+      "target": "telegram_settings_telegramsettings"
     },
     {
       "relation": "contains",
@@ -25980,9 +25980,9 @@
       "source_file": "src/server/telegram/preview-image.ts",
       "source_location": "L2",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_preview_image",
-      "target": "lib_i18n",
-      "confidence_score": 1.0
+      "target": "lib_i18n"
     },
     {
       "relation": "imports_from",
@@ -26321,9 +26321,9 @@
       "source_file": "src/server/telegram/preview-image.ts",
       "source_location": "L2",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_preview_image",
-      "target": "lib_i18n_ar",
-      "confidence_score": 1.0
+      "target": "lib_i18n_ar"
     },
     {
       "relation": "imports",
@@ -27061,9 +27061,9 @@
       "source_file": "src/server/telegram/quality.ts",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_quality",
-      "target": "lib_report_config",
-      "confidence_score": 1.0
+      "target": "lib_report_config"
     },
     {
       "relation": "imports_from",
@@ -27308,9 +27308,9 @@
       "source_file": "src/pdf/chromium.ts",
       "source_location": "L112",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "pdf_chromium",
-      "target": "pdf_chromium_renderimagewithchromium",
-      "confidence_score": 1.0
+      "target": "pdf_chromium_renderimagewithchromium"
     },
     {
       "relation": "contains",
@@ -27360,9 +27360,9 @@
       "source_file": "src/server/telegram/preview-image.ts",
       "source_location": "L3",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_preview_image",
-      "target": "pdf_chromium",
-      "confidence_score": 1.0
+      "target": "pdf_chromium"
     },
     {
       "relation": "imports_from",
@@ -27448,9 +27448,9 @@
       "source_file": "src/pdf/chromium.ts",
       "source_location": "L113",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "pdf_chromium_renderimagewithchromium",
-      "target": "pdf_chromium_withrenderslot",
-      "confidence_score": 1.0
+      "target": "pdf_chromium_withrenderslot"
     },
     {
       "relation": "calls",
@@ -27514,9 +27514,9 @@
       "source_file": "src/server/telegram/preview-image.ts",
       "source_location": "L3",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_preview_image",
-      "target": "pdf_chromium_renderimagewithchromium",
-      "confidence_score": 1.0
+      "target": "pdf_chromium_renderimagewithchromium"
     },
     {
       "relation": "calls",
@@ -28696,9 +28696,9 @@
       "source_file": "src/server/telegram/aliases.ts",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_aliases",
-      "target": "server_audit",
-      "confidence_score": 1.0
+      "target": "server_audit"
     },
     {
       "relation": "imports_from",
@@ -28707,9 +28707,9 @@
       "source_file": "src/server/telegram/settings.ts",
       "source_location": "L3",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_settings",
-      "target": "server_audit",
-      "confidence_score": 1.0
+      "target": "server_audit"
     },
     {
       "relation": "calls",
@@ -28795,9 +28795,9 @@
       "source_file": "src/server/telegram/aliases.ts",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_aliases",
-      "target": "server_audit_audit",
-      "confidence_score": 1.0
+      "target": "server_audit_audit"
     },
     {
       "relation": "imports",
@@ -28806,9 +28806,9 @@
       "source_file": "src/server/telegram/settings.ts",
       "source_location": "L3",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_settings",
-      "target": "server_audit_audit",
-      "confidence_score": 1.0
+      "target": "server_audit_audit"
     },
     {
       "relation": "imports_from",
@@ -29771,9 +29771,9 @@
       "source_file": "src/server/telegram/aliases.ts",
       "source_location": "L2",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_aliases",
-      "target": "server_db",
-      "confidence_score": 1.0
+      "target": "server_db"
     },
     {
       "relation": "imports_from",
@@ -29793,9 +29793,9 @@
       "source_file": "src/server/telegram/quality.ts",
       "source_location": "L2",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_quality",
-      "target": "server_db",
-      "confidence_score": 1.0
+      "target": "server_db"
     },
     {
       "relation": "imports_from",
@@ -29815,9 +29815,9 @@
       "source_file": "src/server/telegram/settings.ts",
       "source_location": "L2",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_settings",
-      "target": "server_db",
-      "confidence_score": 1.0
+      "target": "server_db"
     },
     {
       "relation": "imports_from",
@@ -30044,9 +30044,9 @@
       "source_file": "src/server/telegram/engine/worker.ts",
       "source_location": "L13",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "engine_worker",
-      "target": "server_log",
-      "confidence_score": 1.0
+      "target": "server_log"
     },
     {
       "relation": "imports_from",
@@ -30096,9 +30096,9 @@
       "source_file": "src/server/telegram/handler.ts",
       "source_location": "L2",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_handler",
-      "target": "server_log",
-      "confidence_score": 1.0
+      "target": "server_log"
     },
     {
       "relation": "imports_from",
@@ -30107,9 +30107,9 @@
       "source_file": "src/server/telegram/queue.ts",
       "source_location": "L3",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_queue",
-      "target": "server_log",
-      "confidence_score": 1.0
+      "target": "server_log"
     },
     {
       "relation": "imports",
@@ -30118,9 +30118,9 @@
       "source_file": "src/server/telegram/engine/worker.ts",
       "source_location": "L13",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "engine_worker",
-      "target": "server_log_log",
-      "confidence_score": 1.0
+      "target": "server_log_log"
     },
     {
       "relation": "imports",
@@ -30140,9 +30140,9 @@
       "source_file": "src/server/telegram/handler.ts",
       "source_location": "L2",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_handler",
-      "target": "server_log_log",
-      "confidence_score": 1.0
+      "target": "server_log_log"
     },
     {
       "relation": "imports",
@@ -30151,9 +30151,9 @@
       "source_file": "src/server/telegram/queue.ts",
       "source_location": "L3",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_queue",
-      "target": "server_log_log",
-      "confidence_score": 1.0
+      "target": "server_log_log"
     },
     {
       "relation": "imports_from",
@@ -30162,9 +30162,9 @@
       "source_file": "tests/e2e/telegram.spec.ts",
       "source_location": "L21",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "e2e_telegram_spec",
-      "target": "notes_index",
-      "confidence_score": 1.0
+      "target": "notes_index"
     },
     {
       "relation": "imports_from",
@@ -30673,9 +30673,9 @@
       "source_file": "tests/e2e/telegram.spec.ts",
       "source_location": "L21",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "e2e_telegram_spec",
-      "target": "notes_index_createdraft",
-      "confidence_score": 1.0
+      "target": "notes_index_createdraft"
     },
     {
       "relation": "calls",
@@ -30816,9 +30816,9 @@
       "source_file": "tests/e2e/telegram.spec.ts",
       "source_location": "L21",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "e2e_telegram_spec",
-      "target": "notes_index_confirmnote",
-      "confidence_score": 1.0
+      "target": "notes_index_confirmnote"
     },
     {
       "relation": "imports",
@@ -31409,9 +31409,9 @@
       "source_file": "src/server/telegram/aliases.ts",
       "source_location": "L3",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_aliases",
-      "target": "server_permissions",
-      "confidence_score": 1.0
+      "target": "server_permissions"
     },
     {
       "relation": "imports_from",
@@ -31442,9 +31442,9 @@
       "source_file": "src/server/telegram/quality.ts",
       "source_location": "L3",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_quality",
-      "target": "server_permissions",
-      "confidence_score": 1.0
+      "target": "server_permissions"
     },
     {
       "relation": "imports_from",
@@ -31453,9 +31453,9 @@
       "source_file": "src/server/telegram/settings.ts",
       "source_location": "L4",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_settings",
-      "target": "server_permissions",
-      "confidence_score": 1.0
+      "target": "server_permissions"
     },
     {
       "relation": "imports_from",
@@ -31541,9 +31541,9 @@
       "source_file": "src/server/telegram/aliases.ts",
       "source_location": "L3",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_aliases",
-      "target": "server_permissions_actor",
-      "confidence_score": 1.0
+      "target": "server_permissions_actor"
     },
     {
       "relation": "imports",
@@ -31563,9 +31563,9 @@
       "source_file": "src/server/telegram/quality.ts",
       "source_location": "L3",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_quality",
-      "target": "server_permissions_actor",
-      "confidence_score": 1.0
+      "target": "server_permissions_actor"
     },
     {
       "relation": "imports",
@@ -31574,9 +31574,9 @@
       "source_file": "src/server/telegram/settings.ts",
       "source_location": "L4",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_settings",
-      "target": "server_permissions_actor",
-      "confidence_score": 1.0
+      "target": "server_permissions_actor"
     },
     {
       "relation": "imports",
@@ -31827,9 +31827,9 @@
       "source_file": "src/server/telegram/aliases.ts",
       "source_location": "L3",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_aliases",
-      "target": "server_permissions_authorize",
-      "confidence_score": 1.0
+      "target": "server_permissions_authorize"
     },
     {
       "relation": "calls",
@@ -31860,9 +31860,9 @@
       "source_file": "src/server/telegram/quality.ts",
       "source_location": "L3",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_quality",
-      "target": "server_permissions_authorize",
-      "confidence_score": 1.0
+      "target": "server_permissions_authorize"
     },
     {
       "relation": "calls",
@@ -31882,9 +31882,9 @@
       "source_file": "src/server/telegram/settings.ts",
       "source_location": "L4",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_settings",
-      "target": "server_permissions_authorize",
-      "confidence_score": 1.0
+      "target": "server_permissions_authorize"
     },
     {
       "relation": "calls",
@@ -32205,9 +32205,9 @@
       "source_file": "src/server/reports/confirmation.ts",
       "source_location": "L2",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "reports_confirmation",
-      "target": "telegram_settings",
-      "confidence_score": 1.0
+      "target": "telegram_settings"
     },
     {
       "relation": "imports",
@@ -32216,9 +32216,9 @@
       "source_file": "src/server/reports/confirmation.ts",
       "source_location": "L2",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "reports_confirmation",
-      "target": "telegram_settings_telegramnotifyowner",
-      "confidence_score": 1.0
+      "target": "telegram_settings_telegramnotifyowner"
     },
     {
       "relation": "imports_from",
@@ -33234,9 +33234,9 @@
       "source_file": "tests/e2e/telegram.spec.ts",
       "source_location": "L24",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "e2e_telegram_spec",
-      "target": "reports_period",
-      "confidence_score": 1.0
+      "target": "reports_period"
     },
     {
       "relation": "contains",
@@ -33356,9 +33356,9 @@
       "source_file": "src/server/telegram/quality.ts",
       "source_location": "L4",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_quality",
-      "target": "reports_period",
-      "confidence_score": 1.0
+      "target": "reports_period"
     },
     {
       "relation": "imports_from",
@@ -33378,9 +33378,9 @@
       "source_file": "tests/e2e/telegram.spec.ts",
       "source_location": "L24",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "e2e_telegram_spec",
-      "target": "reports_period_cairoday",
-      "confidence_score": 1.0
+      "target": "reports_period_cairoday"
     },
     {
       "relation": "calls",
@@ -33422,9 +33422,9 @@
       "source_file": "src/server/telegram/quality.ts",
       "source_location": "L4",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_quality",
-      "target": "reports_period_cairoday",
-      "confidence_score": 1.0
+      "target": "reports_period_cairoday"
     },
     {
       "relation": "calls",
@@ -33488,9 +33488,9 @@
       "source_file": "src/server/telegram/quality.ts",
       "source_location": "L4",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_quality",
-      "target": "reports_period_shift",
-      "confidence_score": 1.0
+      "target": "reports_period_shift"
     },
     {
       "relation": "calls",
@@ -34012,9 +34012,9 @@
       "source_file": "tests/unit/telegram-conversation.test.ts",
       "source_location": "L13",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "unit_telegram_conversation_test",
-      "target": "telegram_accounts",
-      "confidence_score": 1.0
+      "target": "telegram_accounts"
     },
     {
       "relation": "imports_from",
@@ -34122,9 +34122,9 @@
       "source_file": "tests/unit/telegram-conversation.test.ts",
       "source_location": "L13",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "unit_telegram_conversation_test",
-      "target": "telegram_accounts_revokelink",
-      "confidence_score": 1.0
+      "target": "telegram_accounts_revokelink"
     },
     {
       "relation": "imports",
@@ -34176,9 +34176,9 @@
       "source_file": "src/server/telegram/aliases.ts",
       "source_location": "L5",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_aliases",
-      "target": "telegram_aliases_learnedalias",
-      "confidence_score": 1.0
+      "target": "telegram_aliases_learnedalias"
     },
     {
       "relation": "contains",
@@ -34186,9 +34186,9 @@
       "source_file": "src/server/telegram/aliases.ts",
       "source_location": "L13",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_aliases",
-      "target": "telegram_aliases_recentlearnedaliases",
-      "confidence_score": 1.0
+      "target": "telegram_aliases_recentlearnedaliases"
     },
     {
       "relation": "contains",
@@ -34196,9 +34196,9 @@
       "source_file": "src/server/telegram/aliases.ts",
       "source_location": "L34",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_aliases",
-      "target": "telegram_aliases_removelearnedalias",
-      "confidence_score": 1.0
+      "target": "telegram_aliases_removelearnedalias"
     },
     {
       "relation": "imports_from",
@@ -34271,9 +34271,9 @@
       "source_file": "src/server/telegram/api.ts",
       "source_location": "L45",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_api",
-      "target": "telegram_api_retryable",
-      "confidence_score": 1.0
+      "target": "telegram_api_retryable"
     },
     {
       "relation": "contains",
@@ -34281,9 +34281,9 @@
       "source_file": "src/server/telegram/api.ts",
       "source_location": "L36",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_api",
-      "target": "telegram_api_retryafter",
-      "confidence_score": 1.0
+      "target": "telegram_api_retryafter"
     },
     {
       "relation": "contains",
@@ -34291,9 +34291,9 @@
       "source_file": "src/server/telegram/api.ts",
       "source_location": "L33",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_api",
-      "target": "telegram_api_sleep",
-      "confidence_score": 1.0
+      "target": "telegram_api_sleep"
     },
     {
       "relation": "contains",
@@ -34321,9 +34321,9 @@
       "source_file": "src/server/telegram/api.ts",
       "source_location": "L53",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_api",
-      "target": "telegram_api_withtelegramretry",
-      "confidence_score": 1.0
+      "target": "telegram_api_withtelegramretry"
     },
     {
       "relation": "imports_from",
@@ -34376,9 +34376,9 @@
       "source_file": "tests/unit/telegram-retry.test.ts",
       "source_location": "L3",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "unit_telegram_retry_test",
-      "target": "telegram_api",
-      "confidence_score": 1.0
+      "target": "telegram_api"
     },
     {
       "relation": "imports",
@@ -34464,9 +34464,9 @@
       "source_file": "tests/fakes/telegram.ts",
       "source_location": "L36",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "fakes_telegram_faketelegramapi_sendphoto",
-      "target": "telegram_api_keyboard",
-      "confidence_score": 1.0
+      "target": "telegram_api_keyboard"
     },
     {
       "relation": "imports",
@@ -34552,9 +34552,9 @@
       "source_file": "src/server/telegram/api.ts",
       "source_location": "L61",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_api_withtelegramretry",
-      "target": "telegram_api_sleep",
-      "confidence_score": 1.0
+      "target": "telegram_api_sleep"
     },
     {
       "relation": "calls",
@@ -34563,9 +34563,9 @@
       "source_file": "src/server/telegram/api.ts",
       "source_location": "L59",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_api_withtelegramretry",
-      "target": "telegram_api_retryafter",
-      "confidence_score": 1.0
+      "target": "telegram_api_retryafter"
     },
     {
       "relation": "calls",
@@ -34574,9 +34574,9 @@
       "source_file": "src/server/telegram/api.ts",
       "source_location": "L58",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_api_withtelegramretry",
-      "target": "telegram_api_retryable",
-      "confidence_score": 1.0
+      "target": "telegram_api_retryable"
     },
     {
       "relation": "imports",
@@ -34585,9 +34585,9 @@
       "source_file": "tests/unit/telegram-retry.test.ts",
       "source_location": "L3",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "unit_telegram_retry_test",
-      "target": "telegram_api_withtelegramretry",
-      "confidence_score": 1.0
+      "target": "telegram_api_withtelegramretry"
     },
     {
       "relation": "imports_from",
@@ -35788,9 +35788,9 @@
       "source_file": "src/server/telegram/engine/model.ts",
       "source_location": "L40",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "engine_model",
-      "target": "engine_model_askedquestion",
-      "confidence_score": 1.0
+      "target": "engine_model_askedquestion"
     },
     {
       "relation": "contains",
@@ -35962,9 +35962,9 @@
       "source_file": "src/server/telegram/quality.ts",
       "source_location": "L5",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_quality",
-      "target": "engine_model",
-      "confidence_score": 1.0
+      "target": "engine_model"
     },
     {
       "relation": "imports_from",
@@ -36006,9 +36006,9 @@
       "source_file": "src/server/telegram/quality.ts",
       "source_location": "L5",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_quality",
-      "target": "engine_model_question",
-      "confidence_score": 1.0
+      "target": "engine_model_question"
     },
     {
       "relation": "imports",
@@ -36372,9 +36372,9 @@
       "source_file": "src/server/telegram/engine/worker.ts",
       "source_location": "L208",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "engine_worker",
-      "target": "engine_worker_closemetric",
-      "confidence_score": 1.0
+      "target": "engine_worker_closemetric"
     },
     {
       "relation": "contains",
@@ -36402,9 +36402,9 @@
       "source_file": "src/server/telegram/engine/worker.ts",
       "source_location": "L134",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "engine_worker",
-      "target": "engine_worker_findduplicate",
-      "confidence_score": 1.0
+      "target": "engine_worker_findduplicate"
     },
     {
       "relation": "contains",
@@ -36472,9 +36472,9 @@
       "source_file": "src/server/telegram/engine/worker.ts",
       "source_location": "L673",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "engine_worker",
-      "target": "engine_worker_recoverpendingupdate",
-      "confidence_score": 1.0
+      "target": "engine_worker_recoverpendingupdate"
     },
     {
       "relation": "contains",
@@ -36492,9 +36492,9 @@
       "source_file": "src/server/telegram/engine/worker.ts",
       "source_location": "L533",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "engine_worker",
-      "target": "engine_worker_sendpreviewtext",
-      "confidence_score": 1.0
+      "target": "engine_worker_sendpreviewtext"
     },
     {
       "relation": "contains",
@@ -36532,9 +36532,9 @@
       "source_file": "src/server/telegram/engine/worker.ts",
       "source_location": "L182",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "engine_worker",
-      "target": "engine_worker_writemetric",
-      "confidence_score": 1.0
+      "target": "engine_worker_writemetric"
     },
     {
       "relation": "imports_from",
@@ -36576,9 +36576,9 @@
       "source_file": "src/server/telegram/engine/worker.ts",
       "source_location": "L19",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "engine_worker",
-      "target": "telegram_preview_image",
-      "confidence_score": 1.0
+      "target": "telegram_preview_image"
     },
     {
       "relation": "imports",
@@ -36587,9 +36587,9 @@
       "source_file": "src/server/telegram/engine/worker.ts",
       "source_location": "L19",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "engine_worker",
-      "target": "telegram_preview_image_renderpreviewpng",
-      "confidence_score": 1.0
+      "target": "telegram_preview_image_renderpreviewpng"
     },
     {
       "relation": "imports",
@@ -36609,9 +36609,9 @@
       "source_file": "src/server/telegram/engine/worker.ts",
       "source_location": "L21",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "engine_worker",
-      "target": "telegram_settings",
-      "confidence_score": 1.0
+      "target": "telegram_settings"
     },
     {
       "relation": "imports",
@@ -36620,9 +36620,9 @@
       "source_file": "src/server/telegram/engine/worker.ts",
       "source_location": "L21",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "engine_worker",
-      "target": "telegram_settings_loadtelegramsettings",
-      "confidence_score": 1.0
+      "target": "telegram_settings_loadtelegramsettings"
     },
     {
       "relation": "imports_from",
@@ -36642,9 +36642,9 @@
       "source_file": "src/server/telegram/queue.ts",
       "source_location": "L6",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_queue",
-      "target": "engine_worker",
-      "confidence_score": 1.0
+      "target": "engine_worker"
     },
     {
       "relation": "imports_from",
@@ -36664,9 +36664,9 @@
       "source_file": "src/server/telegram/engine/worker.ts",
       "source_location": "L42",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "engine_worker_settings",
-      "target": "telegram_settings_loadtelegramsettings",
-      "confidence_score": 1.0
+      "target": "telegram_settings_loadtelegramsettings"
     },
     {
       "relation": "calls",
@@ -36697,9 +36697,9 @@
       "source_file": "src/server/telegram/engine/worker.ts",
       "source_location": "L543",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "engine_worker_sendpreviewtext",
-      "target": "engine_worker_edit",
-      "confidence_score": 1.0
+      "target": "engine_worker_edit"
     },
     {
       "relation": "calls",
@@ -36708,9 +36708,9 @@
       "source_file": "src/server/telegram/engine/worker.ts",
       "source_location": "L512",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "engine_worker_apply",
-      "target": "engine_worker_writemetric",
-      "confidence_score": 1.0
+      "target": "engine_worker_writemetric"
     },
     {
       "relation": "calls",
@@ -36719,9 +36719,9 @@
       "source_file": "src/server/telegram/engine/worker.ts",
       "source_location": "L510",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "engine_worker_apply",
-      "target": "engine_worker_closemetric",
-      "confidence_score": 1.0
+      "target": "engine_worker_closemetric"
     },
     {
       "relation": "calls",
@@ -36730,9 +36730,9 @@
       "source_file": "src/server/telegram/engine/worker.ts",
       "source_location": "L487",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "engine_worker_apply",
-      "target": "engine_worker_sendpreviewtext",
-      "confidence_score": 1.0
+      "target": "engine_worker_sendpreviewtext"
     },
     {
       "relation": "calls",
@@ -36752,9 +36752,9 @@
       "source_file": "src/server/telegram/engine/worker.ts",
       "source_location": "L482",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "engine_worker_apply",
-      "target": "telegram_preview_image_renderpreviewpng",
-      "confidence_score": 1.0
+      "target": "telegram_preview_image_renderpreviewpng"
     },
     {
       "relation": "calls",
@@ -36807,9 +36807,9 @@
       "source_file": "src/server/telegram/queue.ts",
       "source_location": "L6",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_queue",
-      "target": "engine_worker_recoverpendingupdate",
-      "confidence_score": 1.0
+      "target": "engine_worker_recoverpendingupdate"
     },
     {
       "relation": "imports",
@@ -36960,9 +36960,9 @@
       "source_file": "src/server/telegram/preview-image.ts",
       "source_location": "L4",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_preview_image",
-      "target": "telegram_preview",
-      "confidence_score": 1.0
+      "target": "telegram_preview"
     },
     {
       "relation": "imports",
@@ -36971,9 +36971,9 @@
       "source_file": "src/server/telegram/preview-image.ts",
       "source_location": "L4",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_preview_image",
-      "target": "telegram_preview_customername",
-      "confidence_score": 1.0
+      "target": "telegram_preview_customername"
     },
     {
       "relation": "contains",
@@ -36981,9 +36981,9 @@
       "source_file": "src/server/telegram/preview-image.ts",
       "source_location": "L7",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_preview_image",
-      "target": "telegram_preview_image_cairo",
-      "confidence_score": 1.0
+      "target": "telegram_preview_image_cairo"
     },
     {
       "relation": "contains",
@@ -36991,9 +36991,9 @@
       "source_file": "src/server/telegram/preview-image.ts",
       "source_location": "L8",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_preview_image",
-      "target": "telegram_preview_image_escape",
-      "confidence_score": 1.0
+      "target": "telegram_preview_image_escape"
     },
     {
       "relation": "contains",
@@ -37001,9 +37001,9 @@
       "source_file": "src/server/telegram/preview-image.ts",
       "source_location": "L15",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_preview_image",
-      "target": "telegram_preview_image_previewimagehtml",
-      "confidence_score": 1.0
+      "target": "telegram_preview_image_previewimagehtml"
     },
     {
       "relation": "contains",
@@ -37011,9 +37011,9 @@
       "source_file": "src/server/telegram/preview-image.ts",
       "source_location": "L54",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_preview_image",
-      "target": "telegram_preview_image_renderpreviewpng",
-      "confidence_score": 1.0
+      "target": "telegram_preview_image_renderpreviewpng"
     },
     {
       "relation": "imports",
@@ -37022,9 +37022,9 @@
       "source_file": "src/server/telegram/preview-image.ts",
       "source_location": "L4",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_preview_image",
-      "target": "telegram_preview_productname",
-      "confidence_score": 1.0
+      "target": "telegram_preview_productname"
     },
     {
       "relation": "calls",
@@ -37033,9 +37033,9 @@
       "source_file": "src/server/telegram/preview-image.ts",
       "source_location": "L45",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_preview_image_previewimagehtml",
-      "target": "telegram_preview_image_escape",
-      "confidence_score": 1.0
+      "target": "telegram_preview_image_escape"
     },
     {
       "relation": "calls",
@@ -37055,9 +37055,9 @@
       "source_file": "src/server/telegram/preview-image.ts",
       "source_location": "L55",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_preview_image_renderpreviewpng",
-      "target": "telegram_preview_image_previewimagehtml",
-      "confidence_score": 1.0
+      "target": "telegram_preview_image_previewimagehtml"
     },
     {
       "relation": "contains",
@@ -37243,9 +37243,9 @@
       "source_file": "tests/e2e/telegram.spec.ts",
       "source_location": "L20",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "e2e_telegram_spec",
-      "target": "telegram_quality",
-      "confidence_score": 1.0
+      "target": "telegram_quality"
     },
     {
       "relation": "contains",
@@ -37253,9 +37253,9 @@
       "source_file": "src/server/telegram/quality.ts",
       "source_location": "L7",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_quality",
-      "target": "telegram_quality_day",
-      "confidence_score": 1.0
+      "target": "telegram_quality_day"
     },
     {
       "relation": "contains",
@@ -37263,9 +37263,9 @@
       "source_file": "src/server/telegram/quality.ts",
       "source_location": "L17",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_quality",
-      "target": "telegram_quality_telegramquality",
-      "confidence_score": 1.0
+      "target": "telegram_quality_telegramquality"
     },
     {
       "relation": "imports",
@@ -37274,9 +37274,9 @@
       "source_file": "tests/e2e/telegram.spec.ts",
       "source_location": "L20",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "e2e_telegram_spec",
-      "target": "telegram_quality_telegramquality",
-      "confidence_score": 1.0
+      "target": "telegram_quality_telegramquality"
     },
     {
       "relation": "imports_from",
@@ -37285,9 +37285,9 @@
       "source_file": "tests/e2e/telegram.spec.ts",
       "source_location": "L15",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "e2e_telegram_spec",
-      "target": "telegram_queue",
-      "confidence_score": 1.0
+      "target": "telegram_queue"
     },
     {
       "relation": "contains",
@@ -37402,9 +37402,9 @@
       "source_file": "tests/e2e/telegram.spec.ts",
       "source_location": "L15",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "e2e_telegram_spec",
-      "target": "telegram_queue_openqueue",
-      "confidence_score": 1.0
+      "target": "telegram_queue_openqueue"
     },
     {
       "relation": "calls",
@@ -37457,9 +37457,9 @@
       "source_file": "tests/e2e/telegram.spec.ts",
       "source_location": "L15",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "e2e_telegram_spec",
-      "target": "telegram_queue_acceptupdate",
-      "confidence_score": 1.0
+      "target": "telegram_queue_acceptupdate"
     },
     {
       "relation": "calls",
@@ -37501,9 +37501,9 @@
       "source_file": "tests/e2e/telegram.spec.ts",
       "source_location": "L15",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "e2e_telegram_spec",
-      "target": "telegram_queue_startconsumer",
-      "confidence_score": 1.0
+      "target": "telegram_queue_startconsumer"
     },
     {
       "relation": "imports",
@@ -37533,9 +37533,9 @@
       "source_file": "src/server/telegram/settings.ts",
       "source_location": "L36",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_settings",
-      "target": "telegram_settings_client",
-      "confidence_score": 1.0
+      "target": "telegram_settings_client"
     },
     {
       "relation": "contains",
@@ -37543,9 +37543,9 @@
       "source_file": "src/server/telegram/settings.ts",
       "source_location": "L27",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_settings",
-      "target": "telegram_settings_keys",
-      "confidence_score": 1.0
+      "target": "telegram_settings_keys"
     },
     {
       "relation": "contains",
@@ -37553,9 +37553,9 @@
       "source_file": "src/server/telegram/settings.ts",
       "source_location": "L48",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_settings",
-      "target": "telegram_settings_loadtelegramsettings",
-      "confidence_score": 1.0
+      "target": "telegram_settings_loadtelegramsettings"
     },
     {
       "relation": "contains",
@@ -37563,9 +37563,9 @@
       "source_file": "src/server/telegram/settings.ts",
       "source_location": "L6",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_settings",
-      "target": "telegram_settings_previewmodes",
-      "confidence_score": 1.0
+      "target": "telegram_settings_previewmodes"
     },
     {
       "relation": "contains",
@@ -37573,9 +37573,9 @@
       "source_file": "src/server/telegram/settings.ts",
       "source_location": "L38",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_settings",
-      "target": "telegram_settings_read",
-      "confidence_score": 1.0
+      "target": "telegram_settings_read"
     },
     {
       "relation": "contains",
@@ -37583,9 +37583,9 @@
       "source_file": "src/server/telegram/settings.ts",
       "source_location": "L94",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_settings",
-      "target": "telegram_settings_savetelegramsettings",
-      "confidence_score": 1.0
+      "target": "telegram_settings_savetelegramsettings"
     },
     {
       "relation": "contains",
@@ -37593,9 +37593,9 @@
       "source_file": "src/server/telegram/settings.ts",
       "source_location": "L18",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_settings",
-      "target": "telegram_settings_telegramdefaults",
-      "confidence_score": 1.0
+      "target": "telegram_settings_telegramdefaults"
     },
     {
       "relation": "contains",
@@ -37603,9 +37603,9 @@
       "source_file": "src/server/telegram/settings.ts",
       "source_location": "L121",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_settings",
-      "target": "telegram_settings_telegramnotifyowner",
-      "confidence_score": 1.0
+      "target": "telegram_settings_telegramnotifyowner"
     },
     {
       "relation": "contains",
@@ -37613,9 +37613,9 @@
       "source_file": "src/server/telegram/settings.ts",
       "source_location": "L16",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_settings",
-      "target": "telegram_settings_telegramsettings",
-      "confidence_score": 1.0
+      "target": "telegram_settings_telegramsettings"
     },
     {
       "relation": "contains",
@@ -37623,9 +37623,9 @@
       "source_file": "src/server/telegram/settings.ts",
       "source_location": "L8",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_settings",
-      "target": "telegram_settings_telegramsettingsinput",
-      "confidence_score": 1.0
+      "target": "telegram_settings_telegramsettingsinput"
     },
     {
       "relation": "calls",
@@ -37634,9 +37634,9 @@
       "source_file": "src/server/telegram/settings.ts",
       "source_location": "L55",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_settings_loadtelegramsettings",
-      "target": "telegram_settings_read",
-      "confidence_score": 1.0
+      "target": "telegram_settings_read"
     },
     {
       "relation": "calls",
@@ -37645,9 +37645,9 @@
       "source_file": "src/server/telegram/settings.ts",
       "source_location": "L122",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telegram_settings_telegramnotifyowner",
-      "target": "telegram_settings_read",
-      "confidence_score": 1.0
+      "target": "telegram_settings_read"
     },
     {
       "relation": "imports_from",
@@ -37760,9 +37760,9 @@
       "source_file": "tests/unit/telegram.test.ts",
       "source_location": "L18",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "unit_telegram_test",
-      "target": "telegram_update_updateinput",
-      "confidence_score": 1.0
+      "target": "telegram_update_updateinput"
     },
     {
       "relation": "imports",
@@ -37815,9 +37815,9 @@
       "source_file": "tests/e2e/telegram.spec.ts",
       "source_location": "L22",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "e2e_telegram_spec",
-      "target": "server_voice_alias",
-      "confidence_score": 1.0
+      "target": "server_voice_alias"
     },
     {
       "relation": "contains",
@@ -37836,9 +37836,9 @@
       "source_file": "tests/e2e/telegram.spec.ts",
       "source_location": "L22",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "e2e_telegram_spec",
-      "target": "server_voice_alias_learnalias",
-      "confidence_score": 1.0
+      "target": "server_voice_alias_learnalias"
     },
     {
       "relation": "contains",
@@ -38266,9 +38266,9 @@
       "source_file": "tests/fakes/telegram.ts",
       "source_location": "L36",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "fakes_telegram_faketelegramapi",
-      "target": "fakes_telegram_faketelegramapi_sendphoto",
-      "confidence_score": 1.0
+      "target": "fakes_telegram_faketelegramapi_sendphoto"
     },
     {
       "relation": "imports",
@@ -38791,9 +38791,9 @@
       "source_file": "tests/unit/telegram-retry.test.ts",
       "source_location": "L9",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "unit_telegram_retry_test",
-      "target": "unit_telegram_retry_test_apierror",
-      "confidence_score": 1.0
+      "target": "unit_telegram_retry_test_apierror"
     },
     {
       "relation": "contains",
@@ -39662,9 +39662,9 @@
       "source_file": "AGENTS.md",
       "source_location": "L46",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "agents_repository_guide",
-      "target": "agents_telegram_bot",
-      "confidence_score": 1.0
+      "target": "agents_telegram_bot"
     },
     {
       "relation": "contains",
@@ -40092,9 +40092,9 @@
       "source_file": "docs/KEEPER-GUIDE.md",
       "source_location": "L30",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "docs_keeper_guide_\u062f\u0644\u064a\u0644_\u0623\u0645\u064a\u0646_\u0627\u0644\u0645\u062e\u0632\u0646",
-      "target": "docs_keeper_guide_\u0627\u0633\u062a\u062e\u062f\u0627\u0645_\u0628\u0648\u062a_\u062a\u064a\u0644\u064a\u062c\u0631\u0627\u0645",
-      "confidence_score": 1.0
+      "target": "docs_keeper_guide_\u0627\u0633\u062a\u062e\u062f\u0627\u0645_\u0628\u0648\u062a_\u062a\u064a\u0644\u064a\u062c\u0631\u0627\u0645"
     },
     {
       "relation": "contains",
@@ -41138,5 +41138,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "061d1b6d921b418cb39997c4c53ef40b3e58fd8c"
+  "built_at_commit": "94eae9d43dee240bc9e6041ff91cab5a0cab1c00"
 }
