@@ -20,7 +20,7 @@ RUN cp -RL node_modules/playwright /tmp/playwright \
 FROM build AS maintenance
 CMD ["pnpm", "exec", "prisma", "migrate", "deploy"]
 
-FROM node:24-bookworm-slim AS app
+FROM node:24-bookworm-slim AS app-base
 WORKDIR /app
 ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000 TZ=Africa/Cairo
 ENV PLAYWRIGHT_BROWSERS_PATH=/opt/playwright
@@ -38,3 +38,13 @@ RUN node node_modules/playwright/cli.js install --with-deps --only-shell chromiu
 USER node
 EXPOSE 3000
 CMD ["node", "server.js"]
+
+FROM app-base AS telegram-worker
+WORKDIR /worker
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/src ./src
+COPY --from=build /app/tsconfig.json /app/package.json ./
+COPY scripts/telegram.ts scripts/telegram-export-failures.ts ./scripts/
+CMD ["node", "--import", "tsx", "scripts/telegram.ts", "worker"]
+
+FROM app-base AS app
