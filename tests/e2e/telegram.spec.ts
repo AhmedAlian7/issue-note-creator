@@ -145,6 +145,9 @@ test("owner sees a simulated day of conversations and confirmations by source", 
   const before = (await telegramQuality(owner)).days.find(
     (row) => row.day === day,
   )!;
+  const priorDrafts = (
+    await db.telegramDraftLog.findMany({ select: { startedAt: true } })
+  ).filter(({ startedAt }) => cairoDay(startedAt) === day).length;
   const chat = conversation(chatId);
   const queue = await openQueue(true);
   const model = process.env.PARSE_MODEL;
@@ -198,7 +201,9 @@ test("owner sees a simulated day of conversations and confirmations by source", 
   const digits = new Intl.NumberFormat("ar-EG", { maximumFractionDigits: 2 });
   const daily = await telegramQuality(owner);
   const current = daily.days.find((record) => record.day === day)!;
-  expect(current.averageQuestions).toBe(0.5);
+  expect(current.averageQuestions).toBeCloseTo(
+    (before.averageQuestions * priorDrafts + 1) / (priorDrafts + 2),
+  );
   await expect(row.getByRole("cell")).toHaveText(
     [
       before.messages + 3,
@@ -232,21 +237,20 @@ test("confirms the Telegram example once and serves the same PDF from the web ar
   const customer = await db.customer.create({
     data: { nameAr: "شركة السرو", aliases: ["السرو"] },
   });
-  await db.product.createMany({
-    data: catalog.products
-      .filter(({ id }) =>
-        ["shell-3", "shell-2", "sydney-3", "sydney-2"].includes(id),
-      )
-      .map(({ nameAr, aliases }) => ({ nameAr, aliases })),
-  });
+  for (const { nameAr, aliases } of catalog.products.filter(({ id }) =>
+    ["shell-3", "shell-2", "sydney-3", "sydney-2"].includes(id),
+  )) {
+    if (!(await db.product.findFirst({ where: { nameAr } })))
+      await db.product.create({ data: { nameAr, aliases } });
+  }
   const chat = conversation(chatId);
   const model = process.env.PARSE_MODEL;
   delete process.env.PARSE_MODEL;
   try {
-    await chat.send(fixtures[0].text.replace("مينون", "السرو"));
+    await chat.send(fixtures[0].text.replace("مينون", "السرو").replace("كرسي طوكيو", "خزانة بنفسج"));
     await chat.press(chat.button(t.addProduct));
     await chat.press(chat.button(t.confirmProduct));
-    await chat.send("خلي كرسي طوكيو 8");
+    await chat.send("خلي خزانة بنفسج 8");
   } finally {
     if (model !== undefined) process.env.PARSE_MODEL = model;
   }

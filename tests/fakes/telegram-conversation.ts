@@ -4,9 +4,8 @@ import { updateInput, projectUpdate } from "@/server/telegram/update";
 import { db } from "@/server/db";
 import { FakeTelegramApi } from "./telegram";
 
-let nextUpdateId = 100_000;
-
 export function conversation(chatId: number) {
+  let nextUpdateId = chatId * 10_000;
   const api = new FakeTelegramApi();
   const message = {
     chat: { id: chatId, type: "private" },
