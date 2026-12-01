@@ -10,17 +10,17 @@ The existing consumer supervises a pg-boss PostgreSQL queue in a long-running pr
 
 ## Configure and deploy
 
-1. In the intended Cloudflare account, run `npx wrangler whoami` and confirm access to the named Worker with `npx wrangler deployments list --name italian-telegram-bot`. Use an authenticated shell for the following commands.
+1. In the intended Cloudflare account, use an OAuth-authenticated Wrangler shell. Run remote commands from a directory without the app's `.env` so the Browser Run API token cannot override Wrangler OAuth. Check access with `npx wrangler whoami` and `npx wrangler deployments list --name italian-telegram-bot`.
 2. Confirm that the Node staging app's protected `/api/telegram/webhook` is deployed, the PostgreSQL migrations are applied, and its Telegram worker is consuming updates. Use a staging bot and staging data.
-3. From the repository root, set the Worker secrets through Wrangler's prompts. `TELEGRAM_ORIGIN` is the Node app's HTTPS origin. `TELEGRAM_WEBHOOK_SECRET` must match the secret configured on that app.
+3. Set the Worker secrets through Wrangler's prompts. `TELEGRAM_ORIGIN` is the Node app's HTTPS origin. `TELEGRAM_WEBHOOK_SECRET` must match the secret configured on that app. In the commands below, set `WORKER_CONFIG` to the absolute path of `deploy/telegram-worker/wrangler.toml`.
 
 ```sh
-npx wrangler secret put TELEGRAM_ORIGIN --config deploy/telegram-worker/wrangler.toml
-npx wrangler secret put TELEGRAM_WEBHOOK_SECRET --config deploy/telegram-worker/wrangler.toml
-npx wrangler deploy --config deploy/telegram-worker/wrangler.toml
+npx wrangler secret put TELEGRAM_ORIGIN --config "$WORKER_CONFIG"
+npx wrangler secret put TELEGRAM_WEBHOOK_SECRET --config "$WORKER_CONFIG"
+npx wrangler deploy --config "$WORKER_CONFIG"
 ```
 
-The Worker needs only these two secrets. The Node app and consumer use their existing secret store for the bot token, database and rendering credentials. Keep the app's `APP_BASE_URL` on its own origin and set `TELEGRAM_WEBHOOK_BASE_URL` to the HTTPS Worker origin printed by Wrangler. This also makes app startup and the admin re-registration action register the Worker URL. [Wrangler configuration](https://developers.cloudflare.com/workers/wrangler/configuration/) · [Worker secrets](https://developers.cloudflare.com/workers/configuration/secrets/)
+The Worker requires those two secrets. The Node app and consumer use their existing secret store for the bot token, database and rendering credentials. Wrangler removes dashboard plaintext variables on deploy and preserves encrypted secrets. Check binding names and types before deployment and suppress unfiltered configuration diffs if the dashboard previously stored sensitive values as variables. Keep the app's `APP_BASE_URL` on its own origin and set `TELEGRAM_WEBHOOK_BASE_URL` to the HTTPS Worker origin printed by Wrangler. This also makes app startup and the admin re-registration action register the Worker URL. [Wrangler configuration](https://developers.cloudflare.com/workers/wrangler/configuration/) · [Worker secrets](https://developers.cloudflare.com/workers/configuration/secrets/)
 
 ## Register and verify
 

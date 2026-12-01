@@ -61,3 +61,15 @@ it("requests Telegram redelivery when the origin rejects the handoff or is unrea
     ).status,
   ).toBe(503);
 });
+
+it("preserves the origin's rejection of an invalid or oversized payload", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn()
+      .mockResolvedValueOnce(new Response(null, { status: 400 }))
+      .mockResolvedValueOnce(new Response(null, { status: 413 })),
+  );
+  expect((await worker.fetch(request("fixture-secret"), env)).status).toBe(400);
+  expect((await worker.fetch(request("fixture-secret"), env)).status).toBe(413);
+});

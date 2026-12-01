@@ -51,8 +51,11 @@ const worker = {
         signal: AbortSignal.timeout(15_000),
       });
       await upstream.body?.cancel();
-      // Acknowledge only after the Node origin has durably accepted the update.
-      return reply(upstream.status === 200 ? 200 : 503);
+      // Preserve rejection of invalid bodies and acknowledge an update only
+      // after the Node origin has durably accepted it.
+      if ([200, 400, 413].includes(upstream.status))
+        return reply(upstream.status);
+      return reply(503);
     } catch {
       return reply(503);
     }
