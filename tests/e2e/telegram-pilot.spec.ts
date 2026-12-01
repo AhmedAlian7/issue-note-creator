@@ -20,9 +20,12 @@ test("runs the keeper pilot through the webhook and fake Telegram API", async ({
   request,
 }) => {
   test.setTimeout(240_000);
+  const pilotCustomers: string[] = [];
   for (const { nameAr, aliases } of catalog.customers.slice(0, 2)) {
-    if (!(await db.customer.findFirst({ where: { nameAr } })))
-      await db.customer.create({ data: { nameAr, aliases } });
+    if (!(await db.customer.findFirst({ where: { nameAr } }))) {
+      const { id } = await db.customer.create({ data: { nameAr, aliases } });
+      pilotCustomers.push(id);
+    }
   }
   for (const { nameAr, aliases } of catalog.products.filter(({ id }) =>
     ["shell-3", "shell-2", "sydney-3", "sydney-2", "tokyo"].includes(id),
@@ -328,9 +331,14 @@ test("runs the keeper pilot through the webhook and fake Telegram API", async ({
       expect(rows.some((row) => row.originalMessage === example)).toBe(false);
     });
   } finally {
+    await boss.stop();
     if (parseModel !== undefined) process.env.PARSE_MODEL = parseModel;
     if (typeof previous?.value === "string") await mode(previous.value);
     else await db.setting.deleteMany({ where: { key: setting } });
-    await boss.stop();
+    // Keep the issued-note history while isolating aliases from later AI tests.
+    await db.customer.updateMany({
+      where: { id: { in: pilotCustomers } },
+      data: { active: false },
+    });
   }
 });
