@@ -88,6 +88,7 @@ export const draftData = z.object({
   recent: candidate.array().max(4).default([]),
   metricId: z.string().nullable().default(null),
   askedQuestions: askedQuestion.array().max(200).default([]),
+  issuedDrafts: parsedDraft.array().default([]),
 });
 export type Session = z.infer<typeof draftData> & {
   state: z.infer<typeof state>;
@@ -122,6 +123,7 @@ export function initialSession(draftVersion = 0): Session {
     recent: [],
     metricId: null,
     askedQuestions: [],
+    issuedDrafts: [],
   };
 }
 

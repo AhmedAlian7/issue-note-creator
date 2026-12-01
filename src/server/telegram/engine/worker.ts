@@ -18,7 +18,7 @@ import type { TelegramApi } from "../api";
 import { botEnabled } from "../accounts";
 import { sendNotePdf } from "../documents";
 import { renderPreviewPng } from "../preview-image";
-import { reviewMessage } from "../preview";
+import { customerName, productName, reviewMessage } from "../preview";
 import { loadTelegramSettings } from "../settings";
 import { directAnswer, interpretAnswer } from "./answers";
 import { questionPages, transition } from "./index";
@@ -192,11 +192,26 @@ async function findDuplicate(
   return rows.find((row) => signature(row.lines) === target)?.number ?? null;
 }
 
+function draftResults(notes: ParsedDraft[]) {
+  return notes.map((note) => ({
+    customerId: note.customer.id,
+    customer: customerName(note),
+    lines: note.lines.map((line) => ({
+      productId: line.productId,
+      product: productName(line),
+      quantity: line.quantity,
+      remarks: line.remarks ?? null,
+    })),
+  }));
+}
+
 async function writeMetric(
   tx: Prisma.TransactionClient,
   chatId: number,
   userId: string,
   session: Session,
+  previous: Session,
+  event: Event,
 ) {
   if (!session.metricId || (session.receipt && session.notes.length === 1))
     return;
@@ -204,18 +219,41 @@ async function writeMetric(
     kind,
     phrase,
   }));
+  const finalResult = draftResults([...session.issuedDrafts, ...session.notes]);
+  const changed =
+    previous.metricId === session.metricId &&
+    previous.notes.length > 0 &&
+    session.notes.length > 0 &&
+    JSON.stringify(
+      draftResults([...previous.issuedDrafts, ...previous.notes]),
+    ) !== JSON.stringify(finalResult);
   const data = {
     chatId,
     userId,
     status: session.state === "CONFIRMED" ? "CONFIRMED" : "OPEN",
     questionCount: questions.length,
     questions,
+    ...(session.notes.length ? { finalResult } : {}),
+    ...(changed ? { changed } : {}),
   };
   await tx.telegramDraftLog.upsert({
     where: { id: session.metricId },
-    create: { id: session.metricId, ...data },
+    create: {
+      id: session.metricId,
+      originalMessage:
+        session.parse?.target === "all" ? session.parse.text : null,
+      ...data,
+    },
     update: data,
   });
+  if (event.type === "parsed") {
+    await tx.$executeRaw`
+      UPDATE "TelegramDraftLog"
+      SET "changed" = "changed" OR COALESCE("firstGuess" <> "finalResult", false),
+          "firstGuess" = COALESCE("firstGuess", ${JSON.stringify(draftResults(event.notes))}::jsonb)
+      WHERE id = ${session.metricId} AND "originalMessage" IS NOT NULL
+    `;
+  }
 }
 
 async function closeMetric(
@@ -235,6 +273,14 @@ async function closeMetric(
       status,
       questionCount: questions.length,
       questions,
+      ...(session.notes.length
+        ? {
+            finalResult: draftResults([
+              ...session.issuedDrafts,
+              ...session.notes,
+            ]),
+          }
+        : {}),
       ...(noteId ? { confirmedNoteId: noteId } : {}),
     },
   });
@@ -338,6 +384,7 @@ async function apply(
       notes: remaining,
       metricId: remaining.length ? metricId : null,
       askedQuestions: remaining.length ? session.askedQuestions : [],
+      issuedDrafts: remaining.length ? [...session.issuedDrafts, draft] : [],
       recent: session.recent,
       expiresAt: event.now + event.settings.ttl,
       originalMessageId: null,
@@ -567,7 +614,8 @@ async function apply(
     if (session.state !== "CONFIRMED")
       await closeMetric(tx, previous.metricId, "CANCELLED", previous);
   }
-  if (session.metricId) await writeMetric(tx, chatId, actor.id, session);
+  if (session.metricId)
+    await writeMetric(tx, chatId, actor.id, session, previous, event);
   if (
     previous.state !== session.state ||
     previous.draftVersion !== session.draftVersion

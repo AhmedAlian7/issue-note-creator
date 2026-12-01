@@ -114,6 +114,10 @@ model TelegramDraftLog {
   questionCount   Int      @default(0)
   questions       Json     @default("[]")
   confirmedNoteId String?
+  originalMessage String?
+  firstGuess      Json?
+  finalResult     Json?
+  changed         Boolean  @default(false)
   @@index([startedAt])
   @@index([status, startedAt])
   @@index([userId, startedAt])

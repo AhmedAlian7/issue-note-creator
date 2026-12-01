@@ -76,6 +76,10 @@ export async function revokeLink(actor: Actor, userId: string) {
       data: { active: false },
     });
     await invalidate(tx, userId);
+    await tx.telegramDraftLog.updateMany({
+      where: { userId, status: "OPEN" },
+      data: { status: "CANCELLED" },
+    });
     await tx.telegramSession.deleteMany({ where: { userId } });
     await audit(tx, actor.id, "telegram.revoke", "User", userId);
   });

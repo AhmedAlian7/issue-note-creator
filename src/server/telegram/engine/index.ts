@@ -45,7 +45,13 @@ function start(
           event.type === "text" && event.edited ? session.messageId : null,
         photoId:
           event.type === "text" && event.edited ? session.photoId : null,
-        metricId: randomUUID(),
+        metricId:
+          event.type === "text" && event.edited && session.metricId
+            ? session.metricId
+            : randomUUID(),
+        askedQuestions: event.type === "text" && event.edited
+          ? session.askedQuestions
+          : [],
       }),
       state: "PARSING",
       parse: { updateId: event.id, text, target },
