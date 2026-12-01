@@ -20,6 +20,18 @@ export interface TelegramApi {
     keyboard?: Keyboard,
     caption?: string,
   ): Promise<{ message_id: number }>;
+  editPhoto(
+    chatId: number,
+    messageId: number,
+    bytes: Uint8Array,
+    keyboard?: Keyboard,
+    caption?: string,
+  ): Promise<unknown>;
+  editPhotoCaption(
+    chatId: number,
+    messageId: number,
+    caption?: string,
+  ): Promise<unknown>;
   answerCallbackQuery(id: string, text?: string): Promise<unknown>;
   sendDocument(
     chatId: number,
@@ -89,6 +101,26 @@ export function telegramApi(client = telegramClient()): TelegramApi {
         client.sendPhoto(id, new InputFile(bytes, "preview.png"), {
           caption,
           ...(keyboard && { reply_markup: { inline_keyboard: keyboard } }),
+        }),
+      ),
+    editPhoto: (id, messageId, bytes, keyboard, caption) =>
+      withTelegramRetry(() =>
+        client.editMessageMedia(
+          id,
+          messageId,
+          {
+            type: "photo",
+            media: new InputFile(bytes, "preview.png"),
+            caption,
+          },
+          { reply_markup: { inline_keyboard: keyboard ?? [] } },
+        ),
+      ),
+    editPhotoCaption: (id, messageId, caption) =>
+      withTelegramRetry(() =>
+        client.editMessageCaption(id, messageId, {
+          caption,
+          reply_markup: { inline_keyboard: [] },
         }),
       ),
     answerCallbackQuery: (id, text) =>

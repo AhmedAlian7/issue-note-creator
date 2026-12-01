@@ -4,7 +4,9 @@ import type { Keyboard } from "./api";
 import type { Session } from "./engine/model";
 
 const t = ar.telegram;
-const cairo = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo" });
+export const previewDate = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Africa/Cairo",
+});
 const rtl = "\u200f";
 const isolate = (text: string) => "\u2068" + text + "\u2069";
 const shorten = (text: string, limit: number) =>
@@ -34,14 +36,17 @@ export function formatPreview(
   } = {},
 ) {
   const separator = "──────────────";
+  const table = mode === "text";
+  const cleanField = (value: string) =>
+    table ? clean(value) : clean(value).replaceAll("|", " ");
   const header = [
     t.previewTitle,
-    t.previewCustomer(isolate(clean(customerName(note)))),
-    t.previewDate(isolate(cairo.format(now))),
-    ...(mode === "text" ? [separator] : []),
+    t.previewCustomer(isolate(cleanField(customerName(note)))),
+    t.previewDate(isolate(previewDate.format(now))),
+    ...(table ? [separator] : []),
   ];
   const footer = [
-    ...(mode === "text" ? [separator] : []),
+    ...(table ? [separator] : []),
     t.previewTotal(
       note.lines.reduce((sum, line) => sum + (line.quantity ?? 0), 0),
     ),
@@ -50,25 +55,22 @@ export function formatPreview(
   const fields = note.lines.map((line, i) => ({
     prefix:
       (changed.includes(i) ? "✦ " : "") +
-      (mode === "text"
-        ? isolate(serial(i)) + " | "
-        : isolate(serial(i)) + ") "),
-    name: clean(productName(line)),
-    suffix:
-      mode === "text"
-        ? " | " + isolate(String(line.quantity ?? "—"))
-        : " — " + isolate(String(line.quantity ?? "—")),
-    remarks: clean(line.remarks ?? ""),
+      (table ? isolate(serial(i)) + " | " : isolate(serial(i) + ".") + " "),
+    name: cleanField(productName(line)),
+    suffix: table
+      ? " | " + isolate(String(line.quantity ?? "—"))
+      : " — " + isolate(String(line.quantity ?? "—")),
+    remarks: cleanField(line.remarks ?? ""),
   }));
   const render = (limit: number) =>
     [
       ...header,
-      ...fields.flatMap(({ prefix, name, suffix, remarks }) => [
-        prefix + isolate(shorten(name, limit)) + suffix,
-        ...(remarks
-          ? [t.previewRemarks(isolate(shorten(remarks, limit)))]
-          : []),
-      ]),
+      ...fields.flatMap(({ prefix, name, suffix, remarks }) => {
+        const row = prefix + isolate(shorten(name, limit)) + suffix;
+        if (!remarks) return [row];
+        const remark = t.previewRemarks(isolate(shorten(remarks, limit)));
+        return table ? [row, remark] : [row + " · " + remark];
+      }),
       ...footer,
     ]
       .map((line) => rtl + line)

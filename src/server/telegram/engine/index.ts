@@ -43,6 +43,8 @@ function start(
         originalMessageId: origin ?? null,
         messageId:
           event.type === "text" && event.edited ? session.messageId : null,
+        photoId:
+          event.type === "text" && event.edited ? session.photoId : null,
         metricId: randomUUID(),
       }),
       state: "PARSING",
@@ -323,7 +325,10 @@ function button(session: Session, data: string, event: Event): Transition {
   const unchanged = { session, actions: [] };
   if (version !== String(session.draftVersion) || extra || !id)
     return unchanged;
-  if (type === "r") return reviewButton(session, id, option, event);
+  if (type === "r")
+    return event.type === "button" && event.messageId === session.messageId
+      ? reviewButton(session, id, option, event)
+      : unchanged;
   if (type === "d" && String(session.prompt?.id) === id && session.prompt) {
     if (option === "k")
       return {

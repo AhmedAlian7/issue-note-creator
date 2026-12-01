@@ -113,14 +113,22 @@ export function renderImageWithChromium(html: string): Promise<Uint8Array> {
   return withRenderSlot(async () => {
     const instance = await getBrowser();
     const context = await instance.newContext({
-      viewport: { width: 900, height: 800 },
+      viewport: { width: 1600, height: 1200 },
     });
     try {
       return await deadline(
         (async () => {
           const page = await context.newPage();
           await page.setContent(html, { waitUntil: "load" });
-          return page.screenshot({ fullPage: true, type: "png" });
+          await page.evaluate("window.printImagesReady");
+          const sheets = page.locator("section");
+          if (await sheets.count() === 1)
+            return sheets.first().screenshot({ type: "png" });
+          // Ten sheets fit Telegram's limit of 10,000 combined pixels.
+          await page.addStyleTag({ content: `
+            body { display: grid; grid-template-columns: repeat(2, 595.32pt);
+              width: max-content; background: white; }` });
+          return page.locator("body").screenshot({ type: "png" });
         })(),
         renderTimeout,
       );

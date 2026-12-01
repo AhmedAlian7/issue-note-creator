@@ -23,14 +23,17 @@ export function conversation(chatId: number) {
   }
   const buttonUpdate = (
     data: string,
-    messageId = Math.max(
-      1,
-      api.messages.findLastIndex(({ keyboard }) =>
-        keyboard?.some((row) =>
-          row.some(({ callback_data }) => callback_data === data),
-        ),
-      ) + 1,
-    ),
+    messageId = api.photos.findLast(({ keyboard }) =>
+      keyboard?.flat().some(({ callback_data }) => callback_data === data),
+    )?.id ??
+      Math.max(
+        1,
+        api.messages.findLastIndex(({ keyboard }) =>
+          keyboard?.some((row) =>
+            row.some(({ callback_data }) => callback_data === data),
+          ),
+        ) + 1,
+      ),
   ) => ({
     update_id: nextUpdateId++,
     callback_query: {
@@ -42,7 +45,12 @@ export function conversation(chatId: number) {
   });
   const press = (data: string) => dispatch(buttonUpdate(data));
   const button = (label: string, keyboard?: Keyboard) => {
-    const options = (keyboard ?? api.messages.at(-1)?.keyboard)?.flat() ?? [];
+    const options =
+      (
+        keyboard ??
+        api.photos.findLast((photo) => photo.keyboard)?.keyboard ??
+        api.messages.at(-1)?.keyboard
+      )?.flat() ?? [];
     const exact = options.find((item) => item.text === label);
     const choice = exact ?? options.find((item) => item.text.includes(label));
     if (!choice) throw new Error(`No button for ${label}`);

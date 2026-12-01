@@ -9,6 +9,7 @@ export class FakeTelegramApi implements TelegramApi {
     caption?: string;
   }[] = [];
   photos: {
+    id: number;
     chatId: number;
     bytes: Uint8Array;
     keyboard?: Keyboard;
@@ -39,8 +40,29 @@ export class FakeTelegramApi implements TelegramApi {
     keyboard?: Keyboard,
     caption?: string,
   ) {
-    this.photos.push({ chatId, bytes, keyboard, caption });
-    return { message_id: this.messages.length + this.photos.length };
+    const id = 1_000_000 + this.photos.length;
+    this.photos.push({ id, chatId, bytes, keyboard, caption });
+    return { message_id: id };
+  }
+  async editPhoto(
+    chatId: number,
+    id: number,
+    bytes: Uint8Array,
+    keyboard?: Keyboard,
+    caption?: string,
+  ) {
+    const photo = this.photos.find(
+      (photo) => photo.id === id && photo.chatId === chatId,
+    );
+    if (!photo) throw new Error("Unknown fake photo");
+    Object.assign(photo, { bytes, keyboard, caption });
+  }
+  async editPhotoCaption(chatId: number, id: number, caption?: string) {
+    const photo = this.photos.find(
+      (photo) => photo.id === id && photo.chatId === chatId,
+    );
+    if (!photo) throw new Error("Unknown fake photo");
+    Object.assign(photo, { caption, keyboard: undefined });
   }
   async sendDocument(
     chatId: number,

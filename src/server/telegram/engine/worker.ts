@@ -6,6 +6,7 @@ import { groqTextExtractor } from "@/ai/text/groq";
 import { firstNote } from "@/ai/text/rules";
 import { productInput } from "@/lib/inputs";
 import { ar } from "@/lib/i18n";
+import { company } from "@/lib/report-config";
 import { confirmNote, issuedNoteById } from "../../notes";
 import { loadAiContext } from "../../ai-catalog";
 import { changeCatalog } from "../../catalog";
@@ -113,22 +114,34 @@ async function edit(
   messageId: number,
   text: string,
   keyboard?: Parameters<TelegramApi["sendMessage"]>[2],
+  photo = false,
 ) {
   try {
-    await api.editMessageText(chatId, messageId, text, keyboard);
+    if (photo) await api.editPhotoCaption(chatId, messageId, text);
+    else await api.editMessageText(chatId, messageId, text, keyboard);
     return messageId;
   } catch (error) {
     if (!(error instanceof GrammyError) || error.error_code !== 400)
       throw error;
     if (error.description.includes("message is not modified")) return messageId;
     if (
-      !/message to edit not found|message can't be edited/i.test(
+      !/message to edit not found|message can't be edited|there is no text in the message to edit/i.test(
         error.description,
       )
     )
       throw error;
     return (await api.sendMessage(chatId, text, keyboard)).message_id;
   }
+}
+
+async function closePreview(
+  api: TelegramApi,
+  chatId: number,
+  session: Session,
+  messageId: number,
+  text: string,
+) {
+  await edit(api, chatId, messageId, text, undefined, messageId === session.photoId);
 }
 
 async function findDuplicate(
@@ -318,6 +331,7 @@ async function apply(
       return;
     }
     const confirmed = session.messageId;
+    const confirmedSession = session;
     session = {
       ...initialSession(session.draftVersion + 1),
       state: remaining.length ? "REVIEW" : "CONFIRMED",
@@ -340,12 +354,14 @@ async function apply(
     );
     const text = t.confirmed + "\n" + caption;
     if (confirmed !== null)
-      await edit(api, chatId, confirmed, text).catch(() => {
-        log.warn(
-          { updateId: event.id, userId: actor.id, noteId: receipt },
-          "telegram confirmation preview update failed",
-        );
-      });
+      await closePreview(api, chatId, confirmedSession, confirmed, text).catch(
+        () => {
+          log.warn(
+            { updateId: event.id, userId: actor.id, noteId: receipt },
+            "telegram confirmation preview update failed",
+          );
+        },
+      );
     redraw = remaining.length > 0;
   }
   async function step(event: Event) {
@@ -362,7 +378,13 @@ async function apply(
           await api.sendMessage(chatId, action.text, action.keyboard);
           break;
         case "close":
-          await edit(api, chatId, action.messageId, action.text);
+          await closePreview(
+            api,
+            chatId,
+            previous,
+            action.messageId,
+            action.text,
+          );
           break;
         case "answer": {
           const values =
@@ -454,15 +476,26 @@ async function apply(
     }
   }
   await step(event);
+  async function textPreview(
+    text: string,
+    keyboard: Parameters<TelegramApi["sendMessage"]>[2],
+  ) {
+    if (session.messageId === null)
+      return (await api.sendMessage(chatId, text, keyboard)).message_id;
+    if (session.messageId !== session.photoId)
+      return edit(api, chatId, session.messageId, text, keyboard);
+    const message = await api.sendMessage(chatId, text, keyboard);
+    await api
+      .editPhotoCaption(chatId, session.messageId, t.previewTitle)
+      .catch(() => {});
+    return message.message_id;
+  }
   if (redraw && session.state === "NEEDS_INFO") {
     const pages = questionPages(session);
     const page = Math.min(session.page, pages.length - 1);
     const { text, keyboard } = pages[page];
     const body = notice ? notice + "\n\n" + text : text;
-    const messageId =
-      session.messageId === null
-        ? (await api.sendMessage(chatId, body, keyboard)).message_id
-        : await edit(api, chatId, session.messageId, body, keyboard);
+    const messageId = await textPreview(body, keyboard);
     session = { ...session, page, messageId };
   } else if (redraw && session.state === "REVIEW") {
     const preview = reviewMessage(
@@ -475,34 +508,59 @@ async function apply(
       event.settings.previewMode === "image" &&
       !session.edit &&
       !session.duplicateWarning &&
+      !session.receipt &&
       !notice;
-    let messageId: number;
+    let messageId: number | undefined;
     if (image) {
       try {
-        const png = await renderPreviewPng(session.notes[0], event.now);
-        messageId = (
-          await api.sendPhoto(chatId, png, preview.keyboard, t.previewTitle)
-        ).message_id;
+        const caption =
+          session.notes.length > 1
+            ? t.previewTitle + "\n" + t.previewMore(session.notes.length - 1)
+            : t.previewTitle;
+        const config = await tx.setting.findUnique({
+          where: { key: "company" },
+        });
+        const png = await renderPreviewPng(
+          session.notes[0],
+          event.now,
+          company.safeParse(config?.value).data,
+        );
+        if (session.photoId !== null) {
+          try {
+            await api.editPhoto(
+              chatId,
+              session.photoId,
+              png,
+              preview.keyboard,
+              caption,
+            );
+          } catch (error) {
+            if (!(error instanceof GrammyError) || error.error_code !== 400)
+              throw error;
+            if (!error.description.includes("message is not modified"))
+              session = { ...session, photoId: null };
+          }
+        }
+        if (session.photoId === null) {
+          const photo = await api.sendPhoto(
+            chatId,
+            png,
+            preview.keyboard,
+            caption,
+          );
+          session = { ...session, photoId: photo.message_id };
+        }
+        messageId = session.photoId ?? undefined;
+        if (session.messageId !== null && session.messageId !== messageId)
+          await edit(api, chatId, session.messageId, t.ready).catch(() => {});
       } catch {
-        messageId = await sendPreviewText(
-          api,
-          chatId,
-          session,
-          text,
-          preview,
-          true,
+        log.warn(
+          { updateId: event.id, userId: actor.id },
+          "telegram image preview failed",
         );
       }
-    } else {
-      messageId = await sendPreviewText(
-        api,
-        chatId,
-        session,
-        text,
-        preview,
-        event.settings.previewMode === "image",
-      );
     }
+    messageId ??= await textPreview(text, preview.keyboard);
     session = { ...session, messageId };
   }
   if (previous.metricId && previous.metricId !== session.metricId) {
@@ -528,19 +586,6 @@ async function apply(
     );
   if (session !== previous) await save(tx, chatId, actor.id, session);
   return session.parse;
-}
-
-async function sendPreviewText(
-  api: TelegramApi,
-  chatId: number,
-  session: Session,
-  text: string,
-  preview: { keyboard: Parameters<TelegramApi["sendMessage"]>[2] },
-  forceNew = false,
-) {
-  return session.messageId === null || forceNew
-    ? (await api.sendMessage(chatId, text, preview.keyboard)).message_id
-    : await edit(api, chatId, session.messageId, text, preview.keyboard);
 }
 
 async function parseNotes(input: NonNullable<Session["parse"]>) {
