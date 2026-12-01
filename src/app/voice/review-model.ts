@@ -41,8 +41,8 @@ export function blockers(d: Draft) {
     d.lines.some((l) => l.level === "YELLOW") && f.needYellow,
     d.lines.some(
       (l) =>
-        !Number.isInteger(l.quantity) ||
-        l.quantity < 1 ||
+        !Number.isFinite(l.quantity) ||
+        l.quantity <= 0 ||
         l.quantity > 2147483647,
     ) && f.qty,
   ]

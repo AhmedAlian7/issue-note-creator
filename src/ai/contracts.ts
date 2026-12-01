@@ -12,7 +12,7 @@ export const extraction = z.strictObject({
       z.strictObject({
         spokenText: phrase.min(1),
         productId: z.string().nullable(),
-        quantity: z.int().positive().max(2147483647).nullable(),
+        quantity: z.number().positive().max(2147483647).nullable(),
         quantityText: phrase.nullable(),
         remarks: phrase.nullable(),
         confidence: score,

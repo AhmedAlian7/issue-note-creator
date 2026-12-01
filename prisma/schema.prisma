@@ -161,7 +161,7 @@ model NoteLine {
   note      IssueNote @relation(fields: [noteId], references: [id], onDelete: Restrict)
   productId String
   product   Product   @relation(fields: [productId], references: [id])
-  quantity  Int
+  quantity  Float
   remarks   String?   @db.Text
   redRemark Boolean   @default(false)
   position  Int

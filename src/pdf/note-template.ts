@@ -24,7 +24,7 @@ const fields = {
   lines: z.array(
     z.object({
       productName: z.string().trim().min(1),
-      quantity: z.number().int().positive(),
+      quantity: z.number().positive(),
       remarks: z.string().nullish(),
       redRemark: z.boolean().default(false),
     }),

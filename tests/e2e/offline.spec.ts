@@ -100,12 +100,14 @@ test("queues voice and text through an offline reload and processes them on reco
   await expect(
     page.getByRole("button", { name: ar.notes.summary }),
   ).toBeDisabled();
-  await page.getByRole("spinbutton").first().fill("7");
+  await page.getByLabel(ar.notes.quantity, { exact: true }).first().fill("7");
   await page.getByRole("button", { name: ar.notes.saveDraft }).click();
   await expect(page.getByText(ar.notes.savedOnDevice)).toBeVisible();
   await page.reload();
   await page.getByRole("button", { name: ar.pwa.review }).last().click();
-  await expect(page.getByRole("spinbutton").first()).toHaveValue("7");
+  await expect(
+    page.getByLabel(ar.notes.quantity, { exact: true }).first(),
+  ).toHaveValue("7");
   expect(await db.recording.count({ where: { createdById: keeper.id } })).toBe(
     2,
   );

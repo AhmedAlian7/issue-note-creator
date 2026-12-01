@@ -71,6 +71,15 @@ it("parses Egyptian words from one through fifty", () => {
   ];
   all.forEach((name, i) => expect(parseQuantity(name), name).toBe(i + 1));
   expect(parseQuantity("٤٩")).toBe(49);
+  expect(parseQuantity("١٫٥م")).toBe(1.5);
+  expect(parseQuantity("٫٥م")).toBe(0.5);
+  expect(parseQuantity("٣ / ٤")).toBe(0.75);
+  expect(parseQuantity("١/٠")).toBeNull();
+  expect(parseQuantity("−1.5")).toBeNull();
+  expect(parseQuantity("A7")).toBeNull();
+  expect(
+    recoverQuantity("قماش A7 ابيض الكمية 1.5م", "قماش A7 ابيض", null),
+  ).toBe(1.5);
   expect(parseQuantity("كرسي")).toBeNull();
   expect(
     recoverQuantity(

@@ -1,12 +1,56 @@
 import { describe, expect, it, vi } from "vitest";
 import { FakeExtractor } from "@/ai/fakes";
 import { parseIssueText, type TextExtraction } from "@/ai/text";
-import { firstNote, normalizeIssueText } from "@/ai/text/rules";
+import {
+  firstNote,
+  looksLikeIssueNote,
+  normalizeIssueText,
+} from "@/ai/text/rules";
 import { groqTextExtractor } from "@/ai/text/groq";
+import { directAnswer } from "@/server/telegram/engine/answers";
+import { initialSession } from "@/server/telegram/engine/model";
 import { catalog } from "../fixtures/telegram/catalog";
 import { fixtures } from "../fixtures/telegram/cases";
 
 describe("issue text", () => {
+  it.each([
+    ["1.5م", 1.5],
+    ["١٫٥ متر", 1.5],
+    ["٣ / ٤م", 0.75],
+    [".5م", 0.5],
+    ["1/0م", null],
+  ])(
+    "reads %s after the quantity label without consuming the model number",
+    async (amount, quantity) => {
+      const text = `قماش A7 ابيض الكمية ${amount}`;
+      const draft = await parseIssueText(text, {
+        catalog: {
+          ...catalog,
+          products: [{ id: "fabric", nameAr: "قماش A7 ابيض", aliases: [] }],
+        },
+      });
+      expect(draft.lines).toEqual([
+        expect.objectContaining({ quantity, productId: "fabric" }),
+      ]);
+      if (quantity !== null) expect(looksLikeIssueNote(text)).toBe(true);
+    },
+  );
+
+  it("reads a decimal reply separately from a numbered fraction reply", () => {
+    const session = initialSession();
+    session.questions.push({
+      id: "quantity",
+      kind: "quantity",
+      note: 0,
+      line: 0,
+      phrase: "قماش A7 ابيض",
+      choices: [],
+      search: false,
+    });
+    expect(directAnswer(session, "1.5")).toMatchObject([{ quantity: 1.5 }]);
+    expect(directAnswer(session, "١. ٣/٤")).toMatchObject([{ quantity: 0.75 }]);
+  });
+
   it.each(fixtures)(
     "verifies the fake extraction for $name",
     async (fixture) => {

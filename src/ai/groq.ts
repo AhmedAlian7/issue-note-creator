@@ -14,6 +14,7 @@ const instructions = [
   "Choose only from provided active IDs. Never invent a product. Return null productId or customerId when unsure.",
   "Preserve the actual spoken product name in spokenText and customer phrase in customerText (empty if absent). Exclude filler, quantity and destinations from names.",
   "Understand Egyptian Arabic number words and digits. A number may be part of a product name: تلاتة سيدني واحد means one three-seater Sydney. Preserve the spoken quantity separately in quantityText.",
+  "Convert decimal measurements and fractions to numeric quantities, e.g. 1.5م is 1.5 and ٣/٤ is 0.75.",
   "When no quantity is spoken for an item, set quantity to 1 and quantityText to null. Do not infer quantity from the product name.",
   `When no remark is spoken for an item, set remarks to "${ar.notes.defaultRemarks}" regardless of quantity. Put hotels, branches and other place names in the applicable line's remarks, never in a separate product line.`,
   `For ثلاثية سيدني وثنائية سيدني, return separate lines for ثلاثية سيدني and ثنائية سيدني, each with quantity 1, quantityText null and remarks "${ar.notes.defaultRemarks}".`,

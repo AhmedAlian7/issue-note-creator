@@ -14,6 +14,7 @@ import { PendingIndicator } from "@/app/brand/pending-indicator";
 import { ar } from "@/lib/i18n";
 import { noteInput } from "@/lib/inputs";
 import { normalizeArabic } from "@/lib/note-filters";
+import { maxQuantity, parseNumericQuantity } from "@/lib/quantity";
 import { useOnline } from "../pwa/connectivity";
 import { deleteDraft, putDraft } from "../pwa/drafts";
 import { SpeechTools } from "../voice/speech-tools";
@@ -80,6 +81,10 @@ export function Editor({
     [working, setBusy] = useState(false),
     [message, setMessage] = useState("");
   const [number, setNumber] = useState<number>();
+  const [quantityEntry, setQuantityEntry] = useState<{
+    key: string;
+    text: string;
+  }>();
   const [hasDraftUrl, setHasDraftUrl] = useState(false);
   const busy = working || navigating;
   const [query, setQuery] = useState(""),
@@ -336,24 +341,28 @@ export function Editor({
                       aria-label={t.quantity + " +"}
                       onClick={() =>
                         changeLine(line.key, {
-                          quantity: Math.min(2147483647, line.quantity + 1),
+                          quantity: Math.min(maxQuantity, line.quantity + 1),
                         })
                       }
                     >
                       +
                     </button>
                     <input
-                      type="number"
-                      min={1}
-                      max={2147483647}
-                      inputMode="numeric"
+                      dir="ltr"
                       aria-label={t.quantity}
-                      value={line.quantity || ""}
-                      onChange={(e) =>
-                        changeLine(line.key, {
-                          quantity: Number(e.target.value),
-                        })
+                      value={
+                        quantityEntry?.key === line.key
+                          ? quantityEntry.text
+                          : line.quantity || ""
                       }
+                      onBlur={() => setQuantityEntry(undefined)}
+                      onChange={(e) => {
+                        const text = e.target.value;
+                        setQuantityEntry({ key: line.key, text });
+                        changeLine(line.key, {
+                          quantity: parseNumericQuantity(text) ?? 0,
+                        });
+                      }}
                     />
                     <button
                       aria-label={t.quantity + " −"}

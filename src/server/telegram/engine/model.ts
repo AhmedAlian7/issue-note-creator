@@ -150,7 +150,7 @@ export const resolutions = z.strictObject({
           "items",
         ]),
         choice: z.int().positive().nullable(),
-        quantity: z.int().positive().max(2147483647).nullable(),
+        quantity: z.number().positive().max(2147483647).nullable(),
         text: z.string().trim().max(4096).nullable(),
       }),
     )

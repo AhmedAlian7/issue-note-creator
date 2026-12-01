@@ -103,9 +103,13 @@ test("mobile keeper reviews speech, resolves matches, corrects and issues a PDF"
   await button(ar.voice.parse).click();
   await page.getByRole("button", { name: f.editVoice }).click();
   await record(page, f.editVoice);
-  await expect(page.getByRole("spinbutton")).toHaveValue("20");
+  await expect(page.getByLabel(ar.notes.quantity, { exact: true })).toHaveValue(
+    "20",
+  );
   await button(f.undo).click();
-  await expect(page.getByRole("spinbutton")).toHaveValue("2");
+  await expect(page.getByLabel(ar.notes.quantity, { exact: true })).toHaveValue(
+    "2",
+  );
   for (const [speech, state] of [
     [fixtureSpeech.yellow, "yellow"],
     [fixtureSpeech.red, "red"],
@@ -135,7 +139,10 @@ test("mobile keeper reviews speech, resolves matches, corrects and issues a PDF"
         )
         .toBe(1);
     } else {
-      await page.locator(".review-line.RED").getByRole("spinbutton").fill("3");
+      await page
+        .locator(".review-line.RED")
+        .getByLabel(ar.notes.quantity, { exact: true })
+        .fill("3");
       await button(t.saveDraft).click();
       await expect(page.getByText(t.savedOnDevice)).toBeVisible();
       await page.goto("/workspace");
@@ -144,7 +151,9 @@ test("mobile keeper reviews speech, resolves matches, corrects and issues a PDF"
         .getByRole("button", { name: ar.pwa.review })
         .click();
       await expect(
-        page.locator(".review-line.RED").getByRole("spinbutton"),
+        page
+          .locator(".review-line.RED")
+          .getByLabel(ar.notes.quantity, { exact: true }),
       ).toHaveValue("3");
       await page
         .locator(".review-line.RED")

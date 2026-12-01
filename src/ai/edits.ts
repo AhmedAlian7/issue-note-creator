@@ -10,7 +10,7 @@ export const editContext = z.strictObject({
         key: id,
         productId: id.nullable(),
         spokenText: z.string().max(300),
-        quantity: z.int().nonnegative().max(2147483647),
+        quantity: z.number().nonnegative().max(2147483647),
         remarks: z.string().max(300),
       }),
     )
@@ -24,7 +24,7 @@ export const edits = z.strictObject({
         z.strictObject({
           op: z.literal("setQuantity"),
           key: z.string(),
-          quantity: z.int().positive().max(2147483647),
+          quantity: z.number().positive().max(2147483647),
         }),
         z.strictObject({ op: z.literal("removeLine"), key: z.string() }),
         z.strictObject({
