@@ -14,7 +14,10 @@ export async function registerTelegramWebhook() {
       !/^[A-Za-z0-9_-]{1,256}$/.test(secret)
     )
       throw new Error("Invalid webhook configuration");
-    const url = new URL("/api/telegram/webhook", process.env.APP_BASE_URL);
+    const url = new URL(
+      "/api/telegram/webhook",
+      process.env.TELEGRAM_WEBHOOK_BASE_URL || process.env.APP_BASE_URL,
+    );
     if (url.protocol !== "https:" || url.username || url.password)
       throw new Error("Invalid webhook URL");
     // Reapplying the same URL and options also reapplies a rotated secret.

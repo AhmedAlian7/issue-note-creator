@@ -18,6 +18,7 @@ beforeEach(() => {
   vi.stubEnv("TELEGRAM_MODE", "webhook");
   vi.stubEnv("TELEGRAM_BOT_TOKEN", "mock-token");
   vi.stubEnv("TELEGRAM_WEBHOOK_SECRET", "mock-secret");
+  vi.stubEnv("TELEGRAM_WEBHOOK_BASE_URL", "");
   vi.stubEnv("APP_BASE_URL", "https://warehouse.example.test/");
 });
 afterEach(() => vi.unstubAllEnvs());
@@ -53,6 +54,16 @@ it("runs registration at production Node startup, outside the build", async () =
   calls.setWebhook.mockResolvedValue(true);
   await register();
   expect(calls.setWebhook).toHaveBeenCalledOnce();
+});
+
+it("registers an edge webhook without changing the web app origin", async () => {
+  vi.stubEnv("TELEGRAM_WEBHOOK_BASE_URL", "https://bot.example.workers.dev");
+  calls.setWebhook.mockResolvedValue(true);
+  expect(await registerTelegramWebhook()).toBe(true);
+  expect(calls.setWebhook).toHaveBeenCalledWith(
+    "https://bot.example.workers.dev/api/telegram/webhook",
+    expect.any(Object),
+  );
 });
 
 it("exposes pending work and the last delivery error with secrets redacted", async () => {

@@ -1,0 +1,6 @@
+name = "italian-telegram-bot"
+main = "index.ts"
+compatibility_date = "2026-11-30"
+workers_dev = true
+preview_urls = false
+keep_vars = true

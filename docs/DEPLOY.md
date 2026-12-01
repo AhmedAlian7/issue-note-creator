@@ -155,9 +155,12 @@ Add these values to the server's private `.env.prod`.
 | `TELEGRAM_BOT_USERNAME` | Bot username without the leading `@`. |
 | `TELEGRAM_WEBHOOK_SECRET` | Independent random secret generated with `openssl rand -hex 32`. Telegram accepts 1–256 letters, digits, underscores or hyphens. |
 | `APP_BASE_URL` | Compose derives it from `APP_DOMAIN`. On other hosts, set it explicitly to the public HTTPS app origin. |
+| `TELEGRAM_WEBHOOK_BASE_URL` | Optional public HTTPS origin for the webhook when it differs from the web app origin. See [Cloudflare Workers staging](TELEGRAM-CLOUDFLARE.md). |
 | `GROQ_API_KEY`, `PARSE_MODEL` | Set both to enable the bot's AI extraction and edits. Use a supported structured-output model. |
 
 Start the stack with `dc up -d --build --wait`. The app registers `/api/telegram/webhook` with Telegram on production startup for message, edited-message and callback updates. Applying the same registration again retains pending updates. The worker handles queued updates and uses the same PostgreSQL database, Chromium and PDF volume as the app. The database role needs permission to create the pg-boss schema on first run.
+
+On a serverless web deployment, supervise `pnpm telegram:worker` on a separate host with the same database and bot credentials. Install Chromium on the worker for image previews and use shared PDF storage. In Telegram settings, the default draft expiry is 30 minutes, the quantity warning threshold is 100 pieces and the preview mode is text. The worker sends one reminder per period of inactivity before a draft expires.
 
 Open **تيليجرام** as an owner or admin. Use **إعادة تسجيل استقبال الرسائل** to register again and check the pending-update count and last delivery error. The equivalent headless commands run inside the worker without entering the token on the command line.
 
