@@ -2,14 +2,17 @@ import { ar } from "@/lib/i18n";
 import { guard } from "@/server/session";
 import { telegramAdmin } from "@/server/telegram/accounts";
 import { recentLearnedAliases } from "@/server/telegram/aliases";
+import { telegramWebhookInfo } from "@/server/telegram/webhook";
 import { SubmitButton } from "@/app/brand/submit-button";
 import { GenerateForm } from "./generate-form";
+import { WebhookForm } from "./webhook-form";
 import { removeAlias, revoke, toggle } from "./actions";
 export default async function TelegramPage() {
   const actor = await guard("telegram.manage");
-  const [{ enabled, users }, aliases] = await Promise.all([
+  const [{ enabled, users }, aliases, webhook] = await Promise.all([
     telegramAdmin(actor),
     recentLearnedAliases(actor),
+    telegramWebhookInfo(),
   ]);
   const manageable = (u: (typeof users)[number]) =>
     actor.role === "OWNER" || u.role !== "OWNER";
@@ -34,6 +37,33 @@ export default async function TelegramPage() {
           .filter((u) => u.active && manageable(u))
           .map(({ id, name }) => ({ id, name }))}
       />
+      <section className="report-panel">
+        <h2>{t.webhook}</h2>
+        {webhook ? (
+          <dl>
+            <dt>{t.webhookUrl}</dt>
+            <dd><bdi>{webhook.url || t.webhookNotRegistered}</bdi></dd>
+            <dt>{t.webhookPending}</dt>
+            <dd>{webhook.pendingUpdates.toLocaleString("ar-EG")}</dd>
+            <dt>{t.webhookLastError}</dt>
+            <dd>
+              <bdi>{webhook.lastError ?? t.webhookNoError}</bdi>
+              {webhook.lastErrorAt && (
+                <p>
+                  <time dateTime={webhook.lastErrorAt}>
+                    {new Date(webhook.lastErrorAt).toLocaleString("ar-EG", {
+                      timeZone: "Africa/Cairo",
+                    })}
+                  </time>
+                </p>
+              )}
+            </dd>
+          </dl>
+        ) : (
+          <p>{t.webhookUnavailable}</p>
+        )}
+        {process.env.TELEGRAM_MODE === "webhook" && <WebhookForm />}
+      </section>
       <h2>{t.accounts}</h2>
       {!linked.length && <p>{t.empty}</p>}
       <ul>

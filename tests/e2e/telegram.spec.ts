@@ -47,6 +47,9 @@ test("admin generates a one-time link and revokes keeper access", async ({
   await page.waitForURL("**/workspace");
   if (isMobile) await page.locator(".brand-mobile-nav summary").click();
   await page.getByRole("link", { name: ar.telegram.title }).click();
+  await expect(page.getByRole("heading", { name: ar.telegram.webhook })).toBeVisible();
+  await page.getByRole("button", { name: ar.telegram.registerWebhook }).click();
+  await expect(page.getByRole("status").filter({ hasText: ar.telegram.webhookRegistrationFailed })).toBeVisible();
   await page.getByLabel(ar.telegram.choose).selectOption(keeper.id);
   await page.getByRole("button", { name: ar.telegram.generate }).click();
   const issued = page.getByRole("link", { name: /https:\/\/t\.me\// });

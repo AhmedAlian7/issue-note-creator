@@ -4,6 +4,7 @@ import { rendererName } from "@/pdf/render-note-pdf";
 import { db } from "@/server/db";
 import { apiRoute } from "@/server/http";
 import { authorizedCron } from "@/server/reports/cron-auth";
+import { telegramHealth } from "@/server/telegram/webhook";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,7 @@ export const GET = apiRoute("health", async (request) => {
   if (!authorizedCron(request.headers, process.env.HEALTH_SECRET || ""))
     return Response.json({ error: ar.login }, { status: 401 });
   const remote = rendererName() !== "playwright";
-  const [database, chromium] = await Promise.allSettled([
+  const [database, chromium, telegram] = await Promise.allSettled([
     databaseHealthy(),
     remote
       ? Promise.resolve(
@@ -35,6 +36,7 @@ export const GET = apiRoute("health", async (request) => {
           ),
         )
       : chromiumHealthy(),
+    telegramHealth(),
   ]);
   const databaseOk = database.status === "fulfilled" && database.value;
   const chromiumOk = chromium.status === "fulfilled" && chromium.value;
@@ -44,6 +46,7 @@ export const GET = apiRoute("health", async (request) => {
       ok,
       database: databaseOk,
       chromium: chromiumOk,
+      telegram: telegram.status === "fulfilled" ? telegram.value : "down",
       renderer: remote ? "cloudflare" : "playwright",
     },
     { status: ok ? 200 : 503 },

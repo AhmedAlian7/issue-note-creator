@@ -63,10 +63,10 @@ export async function withTelegramRetry<T>(work: () => Promise<T>): Promise<T> {
   }
 }
 
-export function telegramClient() {
+export function telegramClient(timeoutSeconds = 25) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   if (!token) throw new Error("Missing TELEGRAM_BOT_TOKEN");
-  return new Api(token, { timeoutSeconds: 25 });
+  return new Api(token, { timeoutSeconds });
 }
 export function telegramApi(client = telegramClient()): TelegramApi {
   return {

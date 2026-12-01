@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { guard } from "@/server/session";
 import { removeLearnedAlias } from "@/server/telegram/aliases";
+import { registerTelegramWebhook } from "@/server/telegram/webhook";
 import {
   generateLink,
   revokeLink,
@@ -38,4 +39,11 @@ export async function removeAlias(form: FormData) {
     });
   await removeLearnedAlias(actor, fields.productId, fields.alias);
   revalidatePath("/admin/telegram");
+}
+
+export async function registerWebhook() {
+  await guard("telegram.manage");
+  const registered = await registerTelegramWebhook();
+  revalidatePath("/admin/telegram");
+  return registered;
 }
