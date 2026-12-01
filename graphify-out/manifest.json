@@ -1125,8 +1125,8 @@
     "semantic_hash": ""
   },
   "docs/DEPLOY.md": {
-    "mtime": 1796119414.1992316,
-    "ast_hash": "9e06b1553b80f61b75837b7697d64213",
+    "mtime": 1796120913.640782,
+    "ast_hash": "9dc7f3dad6ebf785dbad319000ca6768",
     "semantic_hash": ""
   },
   "public/icons/warehouse-192.png": {
@@ -1420,8 +1420,8 @@
     "semantic_hash": ""
   },
   "src/server/telegram/webhook.ts": {
-    "mtime": 1796118049.5109057,
-    "ast_hash": "d539ffe5bf4b0ba30a641a9db9b0484d",
+    "mtime": 1796120805.257624,
+    "ast_hash": "1f2e7b4d342042393e88cfcafa315ab2",
     "semantic_hash": ""
   },
   "tests/e2e/telegram-pilot.spec.ts": {
@@ -1435,8 +1435,8 @@
     "semantic_hash": ""
   },
   "tests/unit/telegram-webhook.test.ts": {
-    "mtime": 1796118141.9216197,
-    "ast_hash": "f63b58c395f0398aae0d60b3d283e5a9",
+    "mtime": 1796120807.1221166,
+    "ast_hash": "fe4f410528918e92fa5fd8addc9f1d88",
     "semantic_hash": ""
   },
   "docs/TELEGRAM-QA.md": {
@@ -1452,6 +1452,21 @@
   "docs/TELEGRAM-QA-REPORT.md": {
     "mtime": 1796119414.865329,
     "ast_hash": "cd65f912ea64b2dabb5fb4f83274df63",
+    "semantic_hash": ""
+  },
+  "deploy/telegram-worker/index.ts": {
+    "mtime": 1796121011.5194583,
+    "ast_hash": "0a71ad45485baf230d54c879f958fc20",
+    "semantic_hash": ""
+  },
+  "tests/unit/telegram-edge.test.ts": {
+    "mtime": 1796120825.6515832,
+    "ast_hash": "f131e7663f08bc41799364d836602edc",
+    "semantic_hash": ""
+  },
+  "docs/TELEGRAM-CLOUDFLARE.md": {
+    "mtime": 1796120869.3594646,
+    "ast_hash": "ebef215047f3e440cdc6df98a6bc96c4",
     "semantic_hash": ""
   }
 }
