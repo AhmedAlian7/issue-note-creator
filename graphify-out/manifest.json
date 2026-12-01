@@ -1450,23 +1450,23 @@
     "semantic_hash": ""
   },
   "docs/TELEGRAM-QA-REPORT.md": {
-    "mtime": 1796119414.865329,
-    "ast_hash": "cd65f912ea64b2dabb5fb4f83274df63",
+    "mtime": 1796121059.4244666,
+    "ast_hash": "c85317392c672389f3bba6b63f01dd5b",
     "semantic_hash": ""
   },
   "deploy/telegram-worker/index.ts": {
-    "mtime": 1796121011.5194583,
-    "ast_hash": "0a71ad45485baf230d54c879f958fc20",
+    "mtime": 1796121335.225041,
+    "ast_hash": "d4ef8dfd21e72d5024f2729a16574aea",
     "semantic_hash": ""
   },
   "tests/unit/telegram-edge.test.ts": {
-    "mtime": 1796120825.6515832,
-    "ast_hash": "f131e7663f08bc41799364d836602edc",
+    "mtime": 1796121335.2598207,
+    "ast_hash": "876a9a02f4a3db283c797ed2633dda5b",
     "semantic_hash": ""
   },
   "docs/TELEGRAM-CLOUDFLARE.md": {
-    "mtime": 1796120869.3594646,
-    "ast_hash": "ebef215047f3e440cdc6df98a6bc96c4",
+    "mtime": 1796121464.5620348,
+    "ast_hash": "657fbc0e8078b2ed21192b54463608af",
     "semantic_hash": ""
   }
 }
