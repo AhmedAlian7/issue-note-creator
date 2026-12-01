@@ -1125,8 +1125,8 @@
     "semantic_hash": ""
   },
   "docs/DEPLOY.md": {
-    "mtime": 1796118245.4529657,
-    "ast_hash": "fc3ab4d39fc5e8bc844baf18dfa9c891",
+    "mtime": 1796119414.1992316,
+    "ast_hash": "9e06b1553b80f61b75837b7697d64213",
     "semantic_hash": ""
   },
   "public/icons/warehouse-192.png": {
@@ -1425,8 +1425,8 @@
     "semantic_hash": ""
   },
   "tests/e2e/telegram-pilot.spec.ts": {
-    "mtime": 1796119057.7146857,
-    "ast_hash": "e5eb2c2d33a08d5765b7fd66a3e8bf5a",
+    "mtime": 1796119618.460462,
+    "ast_hash": "43d067fdd5d35edec8b9b0d90c218639",
     "semantic_hash": ""
   },
   "tests/unit/telegram-preview.test.ts": {
@@ -1447,6 +1447,11 @@
   "tests/fixtures/telegram/preview.png": {
     "mtime": 1796117820.392275,
     "ast_hash": "d8807ef5848079f90e33e39f413290ea",
+    "semantic_hash": ""
+  },
+  "docs/TELEGRAM-QA-REPORT.md": {
+    "mtime": 1796119414.865329,
+    "ast_hash": "cd65f912ea64b2dabb5fb4f83274df63",
     "semantic_hash": ""
   }
 }
