@@ -845,6 +845,38 @@ body {
   min-inline-size: 0;
 }
 
+.desk.note-desk,
+.intake-desk.desk:has(.note-desk) {
+  max-inline-size: 70rem;
+}
+
+.editor-workbench,
+.editor-content {
+  display: grid;
+  gap: 1rem;
+  min-inline-size: 0;
+}
+
+.editor-context {
+  min-inline-size: 0;
+  align-self: start;
+}
+
+@media (min-width: 68rem) {
+  .editor-workbench {
+    grid-template-columns: minmax(10rem, 13rem) minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .editor-context {
+    position: sticky;
+    inset-block-start: 1.5rem;
+    padding: 0.85rem;
+    background: var(--surface);
+    border-block-start: 2px solid var(--graphite);
+  }
+}
+
 .note-desk .line-card {
   background: var(--surface);
   border-inline-end: 0;

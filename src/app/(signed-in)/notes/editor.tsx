@@ -76,7 +76,7 @@ export function Editor({
     [working, setBusy] = useState(false),
     [message, setMessage] = useState("");
   const [number, setNumber] = useState<number>();
-  const [verifyIssue, setVerifyIssue] = useState(false);
+  const [verifyIssue, setVerifyIssue] = useState<string>();
   const [hasDraftUrl, setHasDraftUrl] = useState(false);
   const busy = working || navigating;
   const [query, setQuery] = useState(""),
@@ -264,7 +264,7 @@ export function Editor({
       });
     } catch (error) {
       if (error instanceof CommandError && error.status < 500) throw error;
-      setVerifyIssue(true);
+      setVerifyIssue(id);
       setMessage(ar.issueUi.interrupted);
     }
   }
@@ -302,270 +302,278 @@ export function Editor({
       </header>
       <fieldset disabled={busy} className="fields">
         {!summary && (
-          <>
-            <label>
-              {t.customer}
-              <select
-                ref={customer}
-                value={data.customerId ?? ""}
-                onChange={(e) =>
-                  setData({ ...data, customerId: e.target.value || null })
-                }
-              >
-                <option value="">{t.choose}</option>
-                {customers
-                  .filter((c) => c.active || c.id === data.customerId)
-                  .map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.nameAr}
-                    </option>
-                  ))}
-              </select>
-            </label>
-            {[...flagged, ...verified].map(({ line, index: i }, position) => (
-              <div className="review-entry" key={line.key}>
-                {(position === 0 || position === flagged.length) && (
-                  <h2 className="ledger-heading">
-                    {position < flagged.length
-                      ? ar.issueUi.attention
-                      : ar.issueUi.items}
-                    <bdi className="ledger-count">
+          <div className="editor-workbench">
+            <div className="editor-context">
+              <label>
+                {t.customer}
+                <select
+                  ref={customer}
+                  value={data.customerId ?? ""}
+                  onChange={(e) =>
+                    setData({ ...data, customerId: e.target.value || null })
+                  }
+                >
+                  <option value="">{t.choose}</option>
+                  {customers
+                    .filter((c) => c.active || c.id === data.customerId)
+                    .map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.nameAr}
+                      </option>
+                    ))}
+                </select>
+              </label>
+            </div>
+            <div className="editor-content">
+              {[...flagged, ...verified].map(({ line, index: i }, position) => (
+                <div className="review-entry" key={line.key}>
+                  {(position === 0 || position === flagged.length) && (
+                    <h2 className="ledger-heading">
                       {position < flagged.length
-                        ? flagged.length
-                        : verified.length}
-                    </bdi>
-                  </h2>
-                )}
-                <NoteLine
-                  line={line}
-                  name={name(line.productId)}
-                  index={i}
-                  length={data.lines.length}
-                  onChange={(patch) => changeLine(line.key, patch)}
-                  onEdit={() => {
-                    setReplacing(line.key);
-                    setQuery("");
-                    setAdding(false);
-                    setActiveOption(-1);
-                    setPickerOpen(true);
-                    picker.current?.focus();
-                  }}
-                  onMatch={(id) => select(id, line.key)}
-                  onCreate={() => {
-                    setReplacing(line.key);
-                    setQuery(line.spokenText ?? "");
-                    setNewName(line.spokenText ?? "");
-                    setAdding(true);
-                    requestAnimationFrame(() =>
-                      productNameInput.current?.focus(),
-                    );
-                  }}
-                  onMove={(direction) => move(i, direction)}
-                  onRemove={() => {
-                    setData({
-                      ...data,
-                      lines: data.lines.filter((l) => l.key !== line.key),
-                    });
-                    if (replacing === line.key) setReplacing(null);
-                    setRemoved({ line, index: i });
-                  }}
-                />
-              </div>
-            ))}
-            <section className="picker">
-              <h2>{replacing ? t.chooseProduct : t.addLine}</h2>
-              <div
-                className="product-picker"
-                onBlur={(e) => {
-                  if (!e.currentTarget.contains(e.relatedTarget)) closePicker();
-                }}
-              >
-                <label>
-                  {t.product}
-                  <input
-                    ref={picker}
-                    role="combobox"
-                    autoComplete="off"
-                    aria-autocomplete="list"
-                    aria-expanded={showPicker}
-                    aria-controls={showPicker ? optionsId : undefined}
-                    aria-activedescendant={
-                      showPicker && matches[activeOption]
-                        ? optionsId + "-" + activeOption
-                        : undefined
-                    }
-                    value={query}
-                    onFocus={() => setPickerOpen(true)}
-                    onClick={() => setPickerOpen(true)}
-                    onChange={(e) => {
-                      setQuery(e.target.value);
+                        ? ar.issueUi.attention
+                        : ar.issueUi.items}
+                      <bdi className="ledger-count">
+                        {position < flagged.length
+                          ? flagged.length
+                          : verified.length}
+                      </bdi>
+                    </h2>
+                  )}
+                  <NoteLine
+                    line={line}
+                    name={name(line.productId)}
+                    index={i}
+                    length={data.lines.length}
+                    onChange={(patch) => changeLine(line.key, patch)}
+                    onEdit={() => {
+                      setReplacing(line.key);
+                      setQuery("");
                       setAdding(false);
                       setActiveOption(-1);
                       setPickerOpen(true);
+                      picker.current?.focus();
                     }}
-                    onKeyDown={(e) => {
-                      if (e.nativeEvent.isComposing) return;
-                      if (e.key === "Escape" && showPicker) {
-                        e.preventDefault();
-                        closePicker();
-                      } else if (
-                        e.key === "Enter" &&
-                        showPicker &&
-                        matches[activeOption]
-                      ) {
-                        e.preventDefault();
-                        select(matches[activeOption].id);
-                      } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-                        e.preventDefault();
-                        setPickerOpen(true);
-                        setAdding(false);
-                        if (!matches.length) return;
-                        const next =
-                          e.key === "ArrowDown"
-                            ? Math.min(activeOption + 1, matches.length - 1)
-                            : activeOption < 0
-                              ? matches.length - 1
-                              : Math.max(0, activeOption - 1);
-                        setActiveOption(next);
-                        requestAnimationFrame(() =>
-                          options.current?.children[next]?.scrollIntoView({
-                            block: "nearest",
-                          }),
-                        );
-                      }
+                    onMatch={(id) => select(id, line.key)}
+                    onCreate={() => {
+                      setReplacing(line.key);
+                      setQuery(line.spokenText ?? "");
+                      setNewName(line.spokenText ?? "");
+                      setAdding(true);
+                      requestAnimationFrame(() =>
+                        productNameInput.current?.focus(),
+                      );
+                    }}
+                    onMove={(direction) => move(i, direction)}
+                    onRemove={() => {
+                      setData({
+                        ...data,
+                        lines: data.lines.filter((l) => l.key !== line.key),
+                      });
+                      if (replacing === line.key) setReplacing(null);
+                      setRemoved({ line, index: i });
                     }}
                   />
-                </label>
-                {showPicker && (
-                  <div className="product-picker-dropdown">
-                    <div
-                      ref={options}
-                      id={optionsId}
-                      role="listbox"
-                      aria-label={t.product}
-                    >
-                      {matches.length ? (
-                        matches.map((p, index) => (
-                          <button
-                            type="button"
-                            role="option"
-                            tabIndex={-1}
-                            aria-selected={index === activeOption}
-                            id={optionsId + "-" + index}
-                            key={p.id}
-                            onMouseDown={(e) => e.preventDefault()}
-                            onClick={() => select(p.id)}
-                          >
-                            {p.nameAr}
-                          </button>
-                        ))
-                      ) : (
-                        <div
-                          role="option"
-                          aria-disabled="true"
-                          aria-selected="false"
-                        >
-                          {t.noProducts}
-                        </div>
-                      )}
-                    </div>
-                    {search && !exactMatch && (
-                      <button
-                        onClick={() => {
-                          setNewName(query.trim());
-                          setAdding(true);
-                          closePicker();
-                          requestAnimationFrame(() =>
-                            productNameInput.current?.focus(),
-                          );
-                        }}
-                      >
-                        {t.addNew}
-                      </button>
-                    )}
-                  </div>
-                )}
-              </div>
-              {adding && (
-                <div className="fields">
+                </div>
+              ))}
+              <section className="picker">
+                <h2>{replacing ? t.chooseProduct : t.addLine}</h2>
+                <div
+                  className="product-picker"
+                  onBlur={(e) => {
+                    if (!e.currentTarget.contains(e.relatedTarget))
+                      closePicker();
+                  }}
+                >
                   <label>
-                    {ar.name}
+                    {t.product}
                     <input
-                      ref={productNameInput}
-                      maxLength={180}
-                      value={newName}
-                      onChange={(e) => setNewName(e.target.value)}
+                      ref={picker}
+                      role="combobox"
+                      autoComplete="off"
+                      aria-autocomplete="list"
+                      aria-expanded={showPicker}
+                      aria-controls={showPicker ? optionsId : undefined}
+                      aria-activedescendant={
+                        showPicker && matches[activeOption]
+                          ? optionsId + "-" + activeOption
+                          : undefined
+                      }
+                      value={query}
+                      onFocus={() => setPickerOpen(true)}
+                      onClick={() => setPickerOpen(true)}
+                      onChange={(e) => {
+                        setQuery(e.target.value);
+                        setAdding(false);
+                        setActiveOption(-1);
+                        setPickerOpen(true);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.nativeEvent.isComposing) return;
+                        if (e.key === "Escape" && showPicker) {
+                          e.preventDefault();
+                          closePicker();
+                        } else if (
+                          e.key === "Enter" &&
+                          showPicker &&
+                          matches[activeOption]
+                        ) {
+                          e.preventDefault();
+                          select(matches[activeOption].id);
+                        } else if (
+                          e.key === "ArrowDown" ||
+                          e.key === "ArrowUp"
+                        ) {
+                          e.preventDefault();
+                          setPickerOpen(true);
+                          setAdding(false);
+                          if (!matches.length) return;
+                          const next =
+                            e.key === "ArrowDown"
+                              ? Math.min(activeOption + 1, matches.length - 1)
+                              : activeOption < 0
+                                ? matches.length - 1
+                                : Math.max(0, activeOption - 1);
+                          setActiveOption(next);
+                          requestAnimationFrame(() =>
+                            options.current?.children[next]?.scrollIntoView({
+                              block: "nearest",
+                            }),
+                          );
+                        }
+                      }}
                     />
                   </label>
-                  <button
-                    disabled={!online || !newName.trim()}
-                    onClick={() =>
-                      run(async () => {
-                        const nameAr = newName.trim();
-                        const { id } = await command({
-                          action: "catalog",
-                          command: {
-                            kind: "product",
-                            fields: { nameAr, aliases: [] },
-                          },
-                        });
-                        setProducts((p) => [
-                          ...p,
-                          { id, nameAr, active: true, aliases: [] },
-                        ]);
-                        select(id, replacing, false);
-                      })
-                    }
-                  >
-                    {ar.save}
-                  </button>
+                  {showPicker && (
+                    <div className="product-picker-dropdown">
+                      <div
+                        ref={options}
+                        id={optionsId}
+                        role="listbox"
+                        aria-label={t.product}
+                      >
+                        {matches.length ? (
+                          matches.map((p, index) => (
+                            <button
+                              type="button"
+                              role="option"
+                              tabIndex={-1}
+                              aria-selected={index === activeOption}
+                              id={optionsId + "-" + index}
+                              key={p.id}
+                              onMouseDown={(e) => e.preventDefault()}
+                              onClick={() => select(p.id)}
+                            >
+                              {p.nameAr}
+                            </button>
+                          ))
+                        ) : (
+                          <div
+                            role="option"
+                            aria-disabled="true"
+                            aria-selected="false"
+                          >
+                            {t.noProducts}
+                          </div>
+                        )}
+                      </div>
+                      {search && !exactMatch && (
+                        <button
+                          onClick={() => {
+                            setNewName(query.trim());
+                            setAdding(true);
+                            closePicker();
+                            requestAnimationFrame(() =>
+                              productNameInput.current?.focus(),
+                            );
+                          }}
+                        >
+                          {t.addNew}
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
-              )}
-              {replacing && (
-                <button
-                  className="secondary"
-                  onClick={() => {
+                {adding && (
+                  <div className="fields">
+                    <label>
+                      {ar.name}
+                      <input
+                        ref={productNameInput}
+                        maxLength={180}
+                        value={newName}
+                        onChange={(e) => setNewName(e.target.value)}
+                      />
+                    </label>
+                    <button
+                      disabled={!online || !newName.trim()}
+                      onClick={() =>
+                        run(async () => {
+                          const nameAr = newName.trim();
+                          const { id } = await command({
+                            action: "catalog",
+                            command: {
+                              kind: "product",
+                              fields: { nameAr, aliases: [] },
+                            },
+                          });
+                          setProducts((p) => [
+                            ...p,
+                            { id, nameAr, active: true, aliases: [] },
+                          ]);
+                          select(id, replacing, false);
+                        })
+                      }
+                    >
+                      {ar.save}
+                    </button>
+                  </div>
+                )}
+                {replacing && (
+                  <button
+                    className="secondary"
+                    onClick={() => {
+                      setReplacing(null);
+                      setQuery("");
+                      setAdding(false);
+                      closePicker();
+                    }}
+                  >
+                    {f.cancel}
+                  </button>
+                )}
+              </section>
+              {voice && (
+                <SpeechTools
+                  draft={data}
+                  update={(next) => {
+                    setData(next);
+                    setRemoved(undefined);
                     setReplacing(null);
                     setQuery("");
                     setAdding(false);
                     closePicker();
                   }}
+                  products={products}
+                  customers={customers}
+                  online={online}
+                />
+              )}
+              {removed && (
+                <button
+                  className="secondary"
+                  onClick={() => {
+                    const lines = [...data.lines];
+                    lines.splice(removed.index, 0, removed.line);
+                    setData({ ...data, lines });
+                    setRemoved(undefined);
+                  }}
                 >
-                  {f.cancel}
+                  {f.undo} ·{" "}
+                  {name(removed.line.productId) ?? removed.line.spokenText}
                 </button>
               )}
-            </section>
-            {voice && (
-              <SpeechTools
-                draft={data}
-                update={(next) => {
-                  setData(next);
-                  setRemoved(undefined);
-                  setReplacing(null);
-                  setQuery("");
-                  setAdding(false);
-                  closePicker();
-                }}
-                products={products}
-                customers={customers}
-                online={online}
-              />
-            )}
-            {removed && (
-              <button
-                className="secondary"
-                onClick={() => {
-                  const lines = [...data.lines];
-                  lines.splice(removed.index, 0, removed.line);
-                  setData({ ...data, lines });
-                  setRemoved(undefined);
-                }}
-              >
-                {f.undo} ·{" "}
-                {name(removed.line.productId) ?? removed.line.spokenText}
-              </button>
-            )}
-          </>
+            </div>
+          </div>
         )}
         {summary && (
           <IssueReview
@@ -594,16 +602,13 @@ export function Editor({
           {summary ? (
             <>
               <button
-                disabled={!online || verifyIssue || (amend && !reason.trim())}
+                disabled={!online || !!verifyIssue || (amend && !reason.trim())}
                 onClick={() => run(issue)}
               >
                 {amend ? t.supersede : t.confirm}
               </button>
               {verifyIssue ? (
-                <a
-                  className="shortcut-link"
-                  href={"/notes/" + currentId.current}
-                >
+                <a className="shortcut-link" href={"/notes/" + verifyIssue}>
                   {ar.issueUi.checkStatus}
                 </a>
               ) : (
