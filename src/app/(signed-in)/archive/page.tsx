@@ -1,8 +1,7 @@
-import Link from "@/app/brand/pending-link";
 import { guard } from "@/server/session";
 import { listNotes, noteCatalog } from "@/server/notes";
 import { filters } from "@/lib/note-filters";
-import { SearchForm } from "@/app/brand/search-form";
+import { ArchiveSearch } from "./archive-search";
 import { ar } from "@/lib/i18n";
 import { NoteList } from "../notes/note-list";
 const t = ar.notes;
@@ -14,12 +13,14 @@ export default async function Archive({ searchParams }: PageProps<"/archive">) {
     ),
   );
   const f = parsed.data ?? {};
-  const hasFilters = !!(f.from || f.to || f.productId || f.status);
+  const hasFilters = !!(f.from || f.to || f.productId);
   const query = parsed.success
     ? new URLSearchParams(Object.entries(f)).toString()
     : "";
   const [rows, { products }] = await Promise.all([
-    parsed.success ? listNotes(user, f) : [],
+    parsed.success
+      ? listNotes(user, { ...f, status: f.status ?? "CONFIRMED" })
+      : [],
     noteCatalog(user),
   ]);
   return (
@@ -27,10 +28,22 @@ export default async function Archive({ searchParams }: PageProps<"/archive">) {
       <header>
         <h1>{t.archive}</h1>
       </header>
-      <SearchForm className="fields archive-search">
+      <ArchiveSearch>
         <label>
           {t.search}
           <input name="q" defaultValue={f.q} maxLength={180} dir="auto" />
+        </label>
+        <label>
+          {t.status}
+          <select name="status" defaultValue={f.status ?? "CONFIRMED"}>
+            <option value="CONFIRMED">{t.CONFIRMED}</option>
+            <option value="ALL">{t.all}</option>
+            {(["DRAFT", "VOIDED", "SUPERSEDED"] as const).map((status) => (
+              <option key={status} value={status}>
+                {t[status]}
+              </option>
+            ))}
+          </select>
         </label>
         <details open={hasFilters}>
           <summary>{ar.issueUi.archiveFilters}</summary>
@@ -54,26 +67,13 @@ export default async function Archive({ searchParams }: PageProps<"/archive">) {
                 ))}
               </select>
             </label>
-            <label>
-              {t.status}
-              <select name="status" defaultValue={f.status}>
-                <option value="">{t.all}</option>
-                {(["DRAFT", "CONFIRMED", "VOIDED", "SUPERSEDED"] as const).map(
-                  (s) => (
-                    <option key={s} value={s}>
-                      {t[s]}
-                    </option>
-                  ),
-                )}
-              </select>
-            </label>
           </div>
         </details>
-      </SearchForm>
+      </ArchiveSearch>
       {(query || !parsed.success) && (
-        <Link className="shortcut-link" href="/archive">
+        <a className="shortcut-link" href="/archive">
           {ar.issueUi.clearFilters}
-        </Link>
+        </a>
       )}
       {parsed.success ? (
         <section className="ledger-section archive-results">

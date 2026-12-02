@@ -345,7 +345,12 @@ export async function listNotes(actor: Actor, input: unknown = {}) {
     const rows = await tx.issueNote.findMany({
       where: {
         ...scope(actor),
-        status: f.status === "SUPERSEDED" ? "CONFIRMED" : f.status,
+        status:
+          f.status === "SUPERSEDED"
+            ? "CONFIRMED"
+            : f.status === "ALL"
+              ? undefined
+              : f.status,
         ...(f.status === "SUPERSEDED"
           ? { successor: issuedSuccessor }
           : f.status === "CONFIRMED"
@@ -359,6 +364,11 @@ export async function listNotes(actor: Actor, input: unknown = {}) {
         OR: f.q
           ? [
               { customer: { nameAr: { contains: f.q, mode: "insensitive" } } },
+              {
+                lines: {
+                  some: { remarks: { contains: f.q, mode: "insensitive" } },
+                },
+              },
               ...(Number.isInteger(number) && number > 0 && number <= 2147483647
                 ? [{ number }]
                 : []),

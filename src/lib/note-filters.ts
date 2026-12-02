@@ -6,7 +6,9 @@ export const filters = z
     from: z.iso.date().optional(),
     to: z.iso.date().optional(),
     productId: id.optional(),
-    status: z.enum(["DRAFT", "CONFIRMED", "SUPERSEDED", "VOIDED"]).optional(),
+    status: z
+      .enum(["ALL", "DRAFT", "CONFIRMED", "SUPERSEDED", "VOIDED"])
+      .optional(),
   })
   .refine((v) => !v.from || !v.to || v.from <= v.to);
 export function normalizeArabic(value: string) {

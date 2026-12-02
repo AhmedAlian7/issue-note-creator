@@ -409,7 +409,7 @@ export const ar = {
     editConfirmed: "تعديل الإذن",
     reason: "سبب التغيير",
     cancel: "رجوع",
-    search: "رقم الإذن أو اسم العميل",
+    search: "ابحث برقم الإذن أو اسم العميل أو الملاحظات",
     DRAFT: "مسودة",
     CONFIRMED: "مؤكد",
     VOIDED: "ملغى",
