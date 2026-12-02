@@ -78,17 +78,16 @@ test("keeper records, pauses, resumes and can recover by typing", async ({
     await expect(
       page.getByRole("heading", { name: ar.notes.editor }),
     ).toBeVisible();
-    const preview = page.getByRole("region", { name: ar.notes.preview });
-    await expect(preview.getByText(ar.notes.numberPending)).toBeVisible();
-    await expect(preview.getByRole("cell", { name: "مكتب" })).toBeVisible();
+    const line = page.locator(".review-line.RED");
+    await expect(line.getByRole("heading", { name: /مكتب/ })).toBeVisible();
     await page.getByLabel(ar.notes.remarks, { exact: true }).fill("المعرض");
     await page.getByRole("checkbox", { name: ar.notes.redRemark }).check();
-    await expect(preview.getByRole("cell", { name: "المعرض" })).toHaveClass(
-      "red-remark",
-    );
     await expect(
-      preview.getByRole("cell", { name: "2", exact: true }),
-    ).toBeVisible();
+      line.getByRole("checkbox", { name: ar.notes.redRemark }),
+    ).toBeChecked();
+    await expect(
+      line.getByLabel(ar.notes.quantity, { exact: true }),
+    ).toHaveValue("2");
     await page.getByRole("button", { name: ar.voice.add }).click();
     await expect(page.getByLabel(ar.name, { exact: true })).toHaveValue("مكتب");
   } finally {

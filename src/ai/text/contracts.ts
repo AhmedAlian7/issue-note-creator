@@ -2,7 +2,7 @@ import { z } from "zod";
 
 const phrase = z.string().max(300);
 const id = z.string().nullable();
-const quantity = z.int().min(-2147483648).max(2147483647).nullable();
+const quantity = z.number().min(-2147483648).max(2147483647).nullable();
 export const textExtraction = z.strictObject({
   customerId: id,
   customerText: phrase,

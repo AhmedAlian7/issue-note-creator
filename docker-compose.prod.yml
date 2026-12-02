@@ -85,6 +85,21 @@ services:
       app:
         condition: service_healthy
 
+  telegram-worker:
+    <<: *runtime
+    profiles: ["telegram"]
+    build:
+      context: .
+      target: telegram-worker
+    restart: unless-stopped
+    init: true
+    shm_size: 256m
+    volumes:
+      - pdfs:/data/pdfs
+    depends_on:
+      app:
+        condition: service_healthy
+
   backup:
     image: postgres:17-bookworm
     restart: unless-stopped

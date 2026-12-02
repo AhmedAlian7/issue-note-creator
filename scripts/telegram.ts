@@ -1,5 +1,9 @@
 import "dotenv/config";
-import { telegramApi, telegramClient } from "../src/server/telegram/api";
+import {
+  telegramApi,
+  telegramClient,
+  withTelegramRetry,
+} from "../src/server/telegram/api";
 import {
   acceptUpdate,
   openQueue,
@@ -8,33 +12,35 @@ import {
 import { allowedUpdates } from "../src/server/telegram/update";
 import { db } from "../src/server/db";
 import { sweepSessions } from "../src/server/telegram/engine/worker";
+import {
+  registerTelegramWebhook,
+  telegramWebhookInfo,
+} from "../src/server/telegram/webhook";
 
 async function main() {
   const command = process.argv[2];
+  if (command === "set-webhook") {
+    if (!(await registerTelegramWebhook())) throw new Error();
+    return;
+  }
+  if (command === "webhook-info") {
+    const info = await telegramWebhookInfo();
+    if (!info) throw new Error();
+    console.log(JSON.stringify(info, null, 2));
+    return;
+  }
   const client = telegramClient();
   if (command === "delete-webhook") {
-    await client.deleteWebhook();
+    await withTelegramRetry(() => client.deleteWebhook());
     return;
   }
-  if (command === "set-webhook") {
-    if (process.env.TELEGRAM_MODE === "polling") throw new Error();
-    const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
-    if (!secret || !/^[A-Za-z0-9_-]{1,256}$/.test(secret)) throw new Error();
-    const url = new URL("/api/telegram/webhook", process.env.APP_BASE_URL);
-    if (url.protocol !== "https:") throw new Error();
-    await client.setWebhook(url.href, {
-      secret_token: secret,
-      allowed_updates: [...allowedUpdates],
-      max_connections: 1,
-    });
-    return;
-  }
+  if (command !== "poll" && command !== "worker") throw new Error();
   const polling = command === "poll";
   if (polling !== (process.env.TELEGRAM_MODE === "polling")) throw new Error();
-  if (polling && (await client.getWebhookInfo()).url)
+  if (polling && (await withTelegramRetry(() => client.getWebhookInfo())).url)
     throw new Error("Polling requires a bot without a webhook");
   const api = telegramApi(client);
-  await api.getMe();
+  if (polling) await api.getMe();
   const boss = await openQueue(true);
   const controller = new AbortController();
   const stop = () => controller.abort();
@@ -62,11 +68,13 @@ async function main() {
     }
     let offset = 0;
     while (!controller.signal.aborted) {
-      const updates = await client.getUpdates({
-        offset,
-        timeout: 15,
-        allowed_updates: [...allowedUpdates],
-      });
+      const updates = await withTelegramRetry(() =>
+        client.getUpdates({
+          offset,
+          timeout: 15,
+          allowed_updates: [...allowedUpdates],
+        }),
+      );
       for (const update of updates) {
         await acceptUpdate(update, boss);
         offset = update.update_id + 1;

@@ -3,7 +3,8 @@ import { cookies } from "next/headers";
 import { redirectToApp } from "@/server/app-redirect";
 import { loginInput, username } from "@/lib/inputs";
 import { login, digest, sessionLifetime } from "@/server/auth";
-import { cookieName, guard } from "@/server/session";
+import { cookieName, currentUser, guard } from "@/server/session";
+import { workspaceHome } from "@/lib/workspace-home";
 import { db } from "@/server/db";
 
 const sessionCookie = {
@@ -36,7 +37,8 @@ export async function signIn(enroll: boolean, form: FormData) {
     ...sessionCookie,
     maxAge: sessionLifetime,
   });
-  return redirectToApp("/workspace");
+  const user = await currentUser();
+  return redirectToApp(user ? workspaceHome(user.role) : "/workspace");
 }
 export async function signOut() {
   await guard("workspace");

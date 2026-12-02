@@ -1,7 +1,11 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
-import { MatchOptions } from "@/app/voice/match-options";
-import { blockers, type Line, type Draft } from "@/app/voice/review-model";
+import { MatchOptions } from "@/app/(signed-in)/voice/match-options";
+import {
+  blockers,
+  type Line,
+  type Draft,
+} from "@/app/(signed-in)/voice/review-model";
 import { ar } from "@/lib/i18n";
 const base: Line = {
   key: "a",

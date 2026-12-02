@@ -8,13 +8,15 @@ import { redirectToApp } from "@/server/app-redirect";
 import { username } from "@/lib/inputs";
 import { db } from "@/server/db";
 import { currentUser } from "@/server/session";
+import { workspaceHome } from "@/lib/workspace-home";
 import { identify, signIn } from "./actions";
 export default async function Login({
   searchParams,
 }: {
   searchParams: Promise<{ failed?: string; username?: string }>;
 }) {
-  if (await currentUser()) return redirectToApp("/workspace");
+  const signedIn = await currentUser();
+  if (signedIn) return redirectToApp(workspaceHome(signedIn.role));
   const query = await searchParams;
   const handle = username.safeParse(query.username);
   const user = handle.success

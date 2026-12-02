@@ -30,7 +30,7 @@ test("keeper types, issues, previews and downloads the numbered PDF on a phone",
   await page.getByLabel(ar.pin).fill("12345");
   await page.getByRole("button", { name: ar.login }).click();
   await page.getByRole("button", { name: ar.flow.skip }).click();
-  await page.getByRole("link", { name: t.newNote }).click();
+  await page.getByRole("link", { name: ar.navigation.manual }).click();
   await page
     .getByRole("combobox", { name: t.customer, exact: true })
     .selectOption(customer.id);
@@ -60,7 +60,7 @@ test("keeper types, issues, previews and downloads the numbered PDF on a phone",
     .click();
   await options.getByRole("option", { name: product.nameAr }).click();
   await expect(options).toHaveCount(0);
-  await page.getByRole("spinbutton").fill("4");
+  await page.getByLabel(ar.notes.quantity, { exact: true }).fill("٣/٤");
   const remarks = page.getByLabel(t.remarks, { exact: true });
   const redRemark = page.getByRole("checkbox", { name: t.redRemark });
   await expect(remarks).toHaveValue("استندر");
@@ -76,7 +76,9 @@ test("keeper types, issues, previews and downloads the numbered PDF on a phone",
   await page.reload();
   await expect(remarks).toHaveValue("المدخل");
   await expect(redRemark).toBeChecked();
-  await expect(page.getByRole("spinbutton")).toHaveValue("4");
+  await expect(page.getByLabel(ar.notes.quantity, { exact: true })).toHaveValue(
+    "0.75",
+  );
   // A partial match must still allow the keeper to register a distinct product.
   await page.getByLabel(t.product).fill("أري");
   await page.getByRole("button", { name: t.addNew }).click();
@@ -169,11 +171,15 @@ test("keeper types, issues, previews and downloads the numbered PDF on a phone",
     page.getByRole("link", { name: new RegExp(customer.nameAr) }),
   ).toBeVisible();
   await page.getByRole("link", { name: new RegExp(customer.nameAr) }).click();
-  await expect(page).toHaveURL(/\/notes\/[a-f0-9-]+$/);
+  await expect(page).toHaveURL(/\/notes\/[a-f0-9-]+\?archiveQuery=/);
   const originalUrl = page.url();
+  const originalId = new URL(originalUrl).pathname.split("/").pop();
+  await page.getByRole("main").getByRole("link", { name: t.archive }).click();
+  await expect(page.getByLabel(t.search)).toHaveValue(String(expected));
+  await page.goto(originalUrl);
   await expect(page.getByRole("button", { name: t.void })).toHaveCount(0);
   await page.getByRole("link", { name: t.editConfirmed }).click();
-  await page.getByRole("spinbutton").first().fill("6");
+  await page.getByLabel(ar.notes.quantity, { exact: true }).first().fill("1.5");
   await page.getByRole("button", { name: t.summary }).click();
   await expect(page.getByRole("button", { name: t.supersede })).toBeDisabled();
   await page.getByLabel(t.reason).fill("تصحيح الكمية");
@@ -189,11 +195,14 @@ test("keeper types, issues, previews and downloads the numbered PDF on a phone",
   expect(revision).toMatchObject({
     number: expected,
     version: 2,
-    supersedesId: originalUrl.split("/").pop(),
-    lines: [expect.objectContaining({ quantity: 6 }), expect.anything()],
+    supersedesId: originalId,
+    lines: [expect.objectContaining({ quantity: 1.5 }), expect.anything()],
   });
   await page.goto(originalUrl);
   await expect(page.getByText(new RegExp(t.SUPERSEDED))).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: ar.issueUi.replacement }),
+  ).toBeVisible();
   await expect(page.getByRole("link", { name: t.editConfirmed })).toHaveCount(
     0,
   );

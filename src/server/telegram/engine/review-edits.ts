@@ -6,11 +6,18 @@ import { parseIssueText } from "@/ai/text";
 import { loadAiContext } from "@/server/ai-catalog";
 import type { Prisma } from "@/server/db";
 import { ar } from "@/lib/i18n";
+import { parseNumericQuantity, quantityToken } from "@/lib/quantity";
 import type { z } from "zod";
 import { productName } from "../preview";
 import type { Session } from "./model";
 
 type Operation = z.infer<typeof edits>["operations"][number];
+const quantityEdit = new RegExp(
+  String.raw`^(?:خلي|غير)\s+(.+?)\s+(` +
+    quantityToken +
+    String.raw`)(?:\s*(?:م|متر))?$`,
+  "u",
+);
 const key = (i: number) =>
   `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`;
 const bounded = (text: string) => text.trim().slice(0, 300);
@@ -34,13 +41,13 @@ function direct(
   customer: (name: string) => string | null,
 ): Operation[] {
   const phrase = normalizeArabic(text);
-  const quantity = /^(?:خلي|غير)\s+(.+?)\s+(\d+)$/u.exec(phrase);
+  const quantity = quantityEdit.exec(phrase);
   if (quantity) {
     const line = current.lines.filter(
       (item) => normalize(item.spokenText) === normalize(quantity[1]),
     );
-    const value = parseQuantity(quantity[2]);
-    if (line.length === 1 && value)
+    const value = parseNumericQuantity(quantity[2]);
+    if (line.length === 1 && value !== null && value > 0)
       return [{ op: "setQuantity", key: line[0].key, quantity: value }];
   }
   const remove = /^(?:شيل|احذف|امسح)\s+(?:السطر\s+)?(.+)$/u.exec(phrase);
@@ -79,6 +86,7 @@ export async function reviewEdits(
   tx: Prisma.TransactionClient,
   session: Session,
   text: string,
+  onFallback: () => void,
 ) {
   const before = session.notes[0];
   const note = structuredClone(before);
@@ -165,7 +173,7 @@ export async function reviewEdits(
   else if (edit?.field === "customer") note.customer = customer(bounded(text));
   else if (edit?.field === "quantity") {
     const quantity = parseQuantity(text);
-    if (quantity && !/[-−.]|\d+\s+\d+/u.test(normalizeArabic(text)))
+    if (quantity && !/\d+\s+\d+/u.test(normalizeArabic(text)))
       apply([{ op: "setQuantity", key: key(edit.line), quantity }]);
   } else if (edit?.field === "product") {
     const line = rows.get(key(edit.line));
@@ -200,7 +208,10 @@ export async function reviewEdits(
               current,
               catalog,
               AbortSignal.timeout(6000),
-            ).catch(() => null)
+            ).catch(() => {
+              onFallback();
+              return null;
+            })
           )?.draft.operations
         : undefined;
     if (operations?.length) apply(operations);

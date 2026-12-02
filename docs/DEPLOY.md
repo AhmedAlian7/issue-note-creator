@@ -108,7 +108,7 @@ Restore a matching database dump and PDF archive together. The commands below re
 set -euo pipefail
 test -s "./$backup_name/database.dump"
 tar -tzf "./$backup_name/pdfs.tar.gz" >/dev/null
-dc stop caddy reports backup app
+dc stop caddy reports backup app telegram-worker
 dc up -d --wait db
 dc exec -T db pg_restore --list < "./$backup_name/database.dump" >/dev/null
 dc run --rm --no-deps backup --once
@@ -143,8 +143,66 @@ If an update fails after applying a schema migration, restore the pre-update bac
 
 ## Telegram
 
-For local chat, set `TELEGRAM_MODE=polling`, `TELEGRAM_BOT_TOKEN` and `TELEGRAM_BOT_USERNAME` (without @) in .env. Use a test bot with no webhook registered. Run `pnpm exec prisma migrate deploy`, start the website and run `pnpm telegram:poll` in a second terminal. From the signed-in Telegram admin page, generate a link for the keeper and open it in a private chat within 15 minutes.
+Create a bot in **@BotFather** and set its command list to `/new`, `/last`, `/resend`, `/cancel` and `/help`. Use separate bots for staging and production so each environment owns its webhook.
 
-For webhook delivery, use `TELEGRAM_MODE=webhook`, a public HTTPS `APP_BASE_URL` and a random `TELEGRAM_WEBHOOK_SECRET` (letters, digits, underscores and hyphens). Run `pnpm telegram:worker` as a supervised, continuously running process from the installed checkout with the same database and bot credentials. The database role needs permission to create the pg-boss schema. A serverless web deployment needs a separate worker host. Register the endpoint with `pnpm telegram:set-webhook`. Use `pnpm telegram:delete-webhook` to unregister it.
+Add these values to the server's private `.env.prod`.
 
-The worker reads the numeric Settings `telegram.draftExpiryMinutes` and `telegram.quantityWarningThreshold`. Their defaults are 30 minutes and 100 pieces. The worker checks active drafts for upcoming expiry and sends one reminder per period of inactivity.
+| Variable | Value |
+| --- | --- |
+| `COMPOSE_PROFILES` | `telegram` enables the supervised Compose worker. Include it in the comma-separated list if other profiles are in use. |
+| `TELEGRAM_MODE` | `webhook` on the public HTTPS deployment. |
+| `TELEGRAM_BOT_TOKEN` | Token issued by BotFather. Store it only in the private environment file or secret manager. |
+| `TELEGRAM_BOT_USERNAME` | Bot username without the leading `@`. |
+| `TELEGRAM_WEBHOOK_SECRET` | Independent random secret generated with `openssl rand -hex 32`. Telegram accepts 1–256 letters, digits, underscores or hyphens. |
+| `APP_BASE_URL` | Compose derives it from `APP_DOMAIN`. On other hosts, set it explicitly to the public HTTPS app origin. |
+| `TELEGRAM_WEBHOOK_BASE_URL` | Optional public HTTPS origin for the webhook when it differs from the web app origin. See [Cloudflare Workers staging](TELEGRAM-CLOUDFLARE.md). |
+| `GROQ_API_KEY`, `PARSE_MODEL` | Set both to enable the bot's AI extraction and edits. Use a supported structured-output model. |
+
+Start the stack with `dc up -d --build --wait`. The app registers `/api/telegram/webhook` with Telegram on production startup for message, edited-message and callback updates. Applying the same registration again retains pending updates. The worker handles queued updates and uses the same PostgreSQL database, Chromium and PDF volume as the app. The database role needs permission to create the pg-boss schema on first run.
+
+On a serverless web deployment, supervise `pnpm telegram:worker` on a separate host with the same database and bot credentials. Install Chromium on the worker for image previews and use shared PDF storage. In Telegram settings, the default draft expiry is 30 minutes, the quantity warning threshold is 100 pieces and the preview mode is text. The worker sends one reminder per period of inactivity before a draft expires.
+
+Open **تيليجرام** as an owner or admin. Use **إعادة تسجيل استقبال الرسائل** to register again and check the pending-update count and last delivery error. The equivalent headless commands run inside the worker without entering the token on the command line.
+
+```bash
+dc exec -T telegram-worker node --import tsx scripts/telegram.ts set-webhook
+dc exec -T telegram-worker node --import tsx scripts/telegram.ts webhook-info
+dc logs --tail=100 app telegram-worker caddy
+```
+
+From an installed checkout with the same environment, use `pnpm telegram:set-webhook` and `pnpm telegram:webhook-info`. Check that the URL matches the public endpoint, pending updates drain after a chat message, and there are no new delivery errors. Telegram can retain the time and text of an earlier error. The protected health response reports Telegram `getMe` as `ok`, `down` or `disabled`. The app remains ready when PostgreSQL and Chromium are healthy and only Telegram is down. [Telegram Bot API](https://core.telegram.org/bots/api#getwebhookinfo)
+
+### Link or revoke a keeper
+
+On **تيليجرام**, select an active keeper under **إنشاء رابط ربط**. Send the one-time link privately and have the keeper open it within 15 minutes. To revoke Telegram access, select **إلغاء الربط** next to that keeper. The next bot request or old button press must be denied. Revoke the app account separately if the keeper also needs to lose web access.
+
+For local development, use a separate test bot with `TELEGRAM_MODE=polling`, `TELEGRAM_BOT_TOKEN` and `TELEGRAM_BOT_USERNAME` in `.env`. If that test bot currently has a webhook, remove it with `pnpm telegram:delete-webhook`. Apply migrations, start the app and run `pnpm telegram:poll` in a second terminal. [Telegram delivery modes](https://core.telegram.org/bots/faq#getting-updates)
+
+### Rotate the bot token
+
+In **@BotFather**, use `/revoke` for the existing bot, then obtain its replacement token using `/token` if needed. Replace `TELEGRAM_BOT_TOKEN` in `.env.prod`. Recreate both services so they pick up the new environment.
+
+```bash
+dc up -d --force-recreate --wait app telegram-worker
+dc exec -T telegram-worker node --import tsx scripts/telegram.ts webhook-info
+```
+
+Verify the app log shows successful registration and send a private `/help` from a linked keeper. The bot identity and existing links remain valid when rotating the token for the same bot. To rotate the webhook secret, replace `TELEGRAM_WEBHOOK_SECRET` and recreate the app so startup reapplies it.
+
+### Troubleshoot
+
+| Symptom | Check |
+| --- | --- |
+| Bot not answering | Use a private chat and verify that the keeper link and bot are enabled. Check the health probe's Telegram status and verify the worker is running under the `telegram` profile. |
+| Webhook error or rising pending count | Inspect `webhook-info` and Caddy logs. Verify public DNS, TLS and the configured app URL. Re-register with the secret currently loaded by the app. A delivery HTTP 401 points to a secret mismatch. A 503 can indicate that the app cannot enqueue updates in PostgreSQL. |
+| Duplicate messages | Verify that only the intended environment uses the bot token. Compare update IDs in the worker log. Repeated delivery of the same update ID is deduplicated. Separate messages about an identical recent note can trigger a duplicate warning. |
+| PDF not arriving | Check the worker log and the protected health probe. Verify that the worker has access to Chromium and the app's PDF volume. Use the retry button for a delivery failure or `/resend <number>` for a stored PDF. Check the archive before asking the keeper to submit the note again. |
+
+Run the [Telegram QA script](TELEGRAM-QA.md) on staging before the pilot. During the pilot, export cases where the keeper changed an initial guess or the bot asked for clarification.
+
+```bash
+umask 077
+dc exec -T telegram-worker node --import tsx scripts/telegram-export-failures.ts > telegram-failures.jsonl
+```
+
+On an installed checkout, use `pnpm --silent telegram:export-failures` for the same JSON Lines output. It includes the original message, initial guess, latest result, status and questions. Older records can have missing snapshots. Review corrected phrases for aliases and remove business data before turning examples into fixtures. Keep the raw file outside Git.

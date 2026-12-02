@@ -24,7 +24,7 @@ const fields = {
   lines: z.array(
     z.object({
       productName: z.string().trim().min(1),
-      quantity: z.number().int().positive(),
+      quantity: z.number().positive(),
       remarks: z.string().nullish(),
       redRemark: z.boolean().default(false),
     }),
@@ -32,7 +32,9 @@ const fields = {
 };
 export const noteSchema = z.object(fields);
 export type NoteData = z.input<typeof noteSchema>;
-type Note = z.output<typeof noteSchema>;
+const draftNoteSchema = noteSchema.extend({ number: z.null() });
+type DraftNoteData = z.input<typeof draftNoteSchema>;
+type Note = z.output<typeof noteSchema> | z.output<typeof draftNoteSchema>;
 const labels = ar.notePdf;
 export const paper = { width: 595.32, height: 841.92 };
 const ink = "#1a2a3a";
@@ -184,7 +186,7 @@ function sheet(note: Note | null, index: number, total: number) {
     meta(
       363.67,
       labels.number,
-      note ? `<tspan fill="red">${note.number}</tspan>` : "",
+      note?.number ? `<tspan fill="red">${note.number}</tspan>` : "",
     ) +
     meta(549.7, labels.customer, customer);
   const contact=note?.company;
@@ -222,8 +224,10 @@ function sheet(note: Note | null, index: number, total: number) {
   <image class="qr" x="514.4" y="781.717" width="48.05" height="48" preserveAspectRatio="none" href="${qr}"/>
   </svg></section>`;
 }
-export function noteTemplate(data: NoteData | null) {
-  const note = data === null ? null : noteSchema.parse(data);
+export function noteTemplate(data: NoteData | DraftNoteData | null) {
+  const note = data === null
+    ? null
+    : data.number === null ? draftNoteSchema.parse(data) : noteSchema.parse(data);
   const pages = Math.max(1, Math.ceil((note?.lines.length ?? 0) / 10));
   return `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><style>
     ${font("Hacen", "Hacen Tunisia.ttf")}${font("CambriaNote", "cambria.ttc")}${font("TimesBold", "timesbd.ttf", 700)}${font("Aptos", "Aptos-Regular.ttf")}${font("Aptos", "Aptos-Bold.ttf", 700)}

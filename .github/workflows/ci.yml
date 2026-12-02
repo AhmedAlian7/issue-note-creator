@@ -39,11 +39,38 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: pnpm test:e2e
+        env:
+          E2E_SKIP_BUILD: "1"
       - run: pnpm test:e2e
         env:
           E2E_DESKTOP: "1"
+          E2E_SKIP_BUILD: "1"
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: pdf-comparisons
           path: tests/output/
+
+  telegram-pilot:
+    name: Telegram pilot scenarios
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://postgres:test@localhost:5432/warehouse
+    services:
+      db:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: warehouse
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v6
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e tests/e2e/telegram-pilot.spec.ts

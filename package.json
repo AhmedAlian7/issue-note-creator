@@ -11,6 +11,8 @@
     "telegram:poll": "tsx scripts/telegram.ts poll",
     "telegram:worker": "tsx scripts/telegram.ts worker",
     "telegram:set-webhook": "tsx scripts/telegram.ts set-webhook",
+    "telegram:webhook-info": "tsx scripts/telegram.ts webhook-info",
+    "telegram:export-failures": "tsx scripts/telegram-export-failures.ts",
     "telegram:delete-webhook": "tsx scripts/telegram.ts delete-webhook",
     "ai:eval": "tsx scripts/ai-eval.ts",
     "ai:eval:text": "tsx scripts/ai-eval-text.ts",

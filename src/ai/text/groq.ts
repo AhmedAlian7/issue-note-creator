@@ -10,6 +10,7 @@ const instructions = [
   "اذن is an issue-note trigger. Look for the customer around the trigger or in the header. Exclude the trigger and filler from the name. Use an empty customerText when absent.",
   "Choose IDs only from the supplied lists. Return null if unsure. In spokenText and customerText preserve the input spelling and use only the name. Shared product-family words can be repeated across items.",
   "Read Egyptian Arabic numbers or digits before or after an item. Keep model numbers in the name. Return null when the quantity is missing, and preserve explicit zero or negative quantities for review.",
+  "Exclude quantity labels and measurement suffixes from the item name. Convert 1.5م to 1.5 and ٣/٤ to 0.75.",
   "Put hotels and branches in remarks on the applicable item and set isDestination true. Do not return them as products. Keep other remarks such as named recipients on the applicable lines. Use null for missing remarks.",
 ].join(" ");
 

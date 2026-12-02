@@ -39,6 +39,27 @@ it("defaults off and delivers one short email with a signed PDF link when enable
         value: { enabled: true, recipients: ["owner@example.test"] },
       },
     });
+    const telegramKey = "telegram.notifyOwnerEmail";
+    await db.setting.create({ data: { key: telegramKey, value: false } });
+    try {
+      await db.$transaction((tx) =>
+        saveConfirmationJob(tx, note.id, "TELEGRAM"),
+      );
+      expect(await db.reportLog.findUnique({ where })).toBeNull();
+      await db.setting.update({
+        where: { key: telegramKey },
+        data: { value: true },
+      });
+      await db.$transaction((tx) =>
+        saveConfirmationJob(tx, note.id, "TELEGRAM"),
+      );
+      expect(await db.reportLog.findUnique({ where })).toMatchObject({
+        status: "ready",
+      });
+      await db.reportLog.delete({ where });
+    } finally {
+      await db.setting.delete({ where: { key: telegramKey } });
+    }
     await db.$transaction((tx) => saveConfirmationJob(tx, note.id));
     await Promise.all([sendConfirmation(note.id), sendConfirmation(note.id)]);
     expect(sendMail).toHaveBeenCalledTimes(1);

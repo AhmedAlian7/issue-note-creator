@@ -1,5 +1,5 @@
-import type { Catalog } from "../contracts";
-import { defaults } from "../contracts";
+import { parseNumericQuantity, quantityToken } from "@/lib/quantity";
+import { defaults, type Catalog } from "../contracts";
 import { match, normalizeArabic, words } from "../matching";
 import { parseQuantity } from "../quantity";
 import type { TextExtraction } from "./contracts";
@@ -12,12 +12,16 @@ export function normalizeIssueText(text: string) {
 
 // Keep original spellings alongside normalized tokens for the fallback.
 function tokenize(text: string) {
-  return (
-    text.match(
-      /[+-]?[0-9٠-٩۰-۹]+(?:[.٫][0-9٠-٩۰-۹]+)?|[^\s0-9٠-٩۰-۹]+?(?=[+-]?[0-9٠-٩۰-۹]|\s|$)/gu,
-    ) ?? []
-  );
+  return text.match(itemTokens) ?? [];
 }
+const itemTokens = new RegExp(
+  quantityToken + String.raw`|[^\s\p{Nd}]+?(?=[+−-]?(?:[.٫]?\p{Nd})|\s|$)`,
+  "gu",
+);
+const quantityLabel = /^(?:ال)?كميه$/u;
+const isQuantityLabel = (token?: string) =>
+  Boolean(token && quantityLabel.test(normalizeArabic(token)));
+const meters = /^(?:م|متر)$/u;
 
 const filler = new Set([
   "ابعت",
@@ -59,10 +63,23 @@ export function firstNote(text: string) {
 export function looksLikeIssueNote(text: string) {
   if (new RegExp(trigger.source, "u").test(text)) return true;
   const lines = text.split(/\r?\n/u).filter((line) => line.trim());
-  if (lines.length < 2) return false;
-  const item = (line: string) =>
-    /^\s*[+\-]?[0-9٠-٩۰-۹]+\s*\p{L}/u.test(line) ||
-    /\p{L}\s*[+\-]?[0-9٠-٩۰-۹]+\s*$/u.test(line);
+  if (lines.length === 1) {
+    const tokens = tokenize(lines[0]);
+    const amount = quantityAtEdge(tokens, "end");
+    return Boolean(
+      amount &&
+      amount.count < tokens.length &&
+      isQuantityLabel(tokens.at(-amount.count)),
+    );
+  }
+  if (lines.length === 0) return false;
+  const item = (line: string) => {
+    const tokens = tokenize(line);
+    return (
+      tokens.some((token) => /\p{L}/u.test(token)) &&
+      (quantityAtEdge(tokens, "start") || quantityAtEdge(tokens, "end"))
+    );
+  };
   return (
     lines.slice(1).every(item) &&
     (item(lines[0]) || /^\s*\p{L}/u.test(lines[0]))
@@ -70,24 +87,35 @@ export function looksLikeIssueNote(text: string) {
 }
 
 function quantityAtEdge(tokens: string[], side: "start" | "end") {
-  for (let count = Math.min(tokens.length, 3); count > 0; count--) {
+  const prefix = side === "start" && isQuantityLabel(tokens[0]) ? 1 : 0;
+  const unit = tokens[side === "start" ? prefix + 1 : tokens.length - 1];
+  const hasUnit = Boolean(unit && meters.test(normalizeArabic(unit)));
+  const number = tokens[side === "start" ? prefix : tokens.length - 2];
+  const size = (count: number) =>
+    count +
+    prefix +
+    Number(side === "end" && isQuantityLabel(tokens.at(-count - 1)));
+  if (hasUnit && number) {
+    const value = parseNumericQuantity(number);
+    if (value !== null) return { value, count: size(2) };
+  }
+  for (let count = Math.min(tokens.length - prefix, 3); count > 0; count--) {
     const phrase = normalizeIssueText(
-      (side === "start" ? tokens.slice(0, count) : tokens.slice(-count)).join(
-        " ",
-      ),
+      (side === "start"
+        ? tokens.slice(prefix, prefix + count)
+        : tokens.slice(-count)
+      ).join(" "),
     );
-    if (phrase.includes(" ") && !/^[^ ]+ و ?[^ ]+$/u.test(phrase)) continue;
-    const value = /^[+-]?\d+$/u.test(phrase)
-      ? Number(phrase)
-      : /^\p{L}+(?: و ?\p{L}+)?$/u.test(phrase)
-        ? parseQuantity(phrase)
-        : null;
-    if (value === null || value < -2147483648 || value > 2147483647) continue;
+    const numeric = parseNumericQuantity(phrase);
+    if (numeric !== null) return { value: numeric, count: size(count) };
+    if (!/^\p{L}+(?: و ?\p{L}+)?$/u.test(phrase)) continue;
+    const value = parseQuantity(phrase);
+    if (value === null) continue;
     if (phrase.includes(" ")) {
       const leading = parseQuantity(phrase.split(" ")[0]);
       if (leading === null || value <= leading) continue;
     }
-    return { value, count };
+    return { value, count: size(count) };
   }
   return null;
 }
@@ -179,9 +207,15 @@ export function preparse(
       const exact =
         match(name.join(" "), undefined, catalog.products, limits)
           .confidence === 1;
-      const leading = exact ? null : quantityAtEdge(name, "start");
+      const label = exact ? -1 : name.findIndex(isQuantityLabel);
+      const leading = exact || label > 0 ? null : quantityAtEdge(name, "start");
       const amount = exact ? null : (leading ?? quantityAtEdge(name, "end"));
-      if (amount) {
+      const quantity =
+        amount && (label <= 0 || amount.count === name.length - label)
+          ? amount.value
+          : null;
+      if (label > 0) name = name.slice(0, label);
+      else if (amount) {
         name = leading
           ? name.slice(amount.count)
           : name.slice(0, -amount.count);
@@ -196,7 +230,7 @@ export function preparse(
       lines.push({
         spokenText,
         productId: match(spokenText, undefined, catalog.products, limits).id,
-        quantity: amount?.value ?? null,
+        quantity,
         remarks,
         isDestination: Boolean(remarks),
       });

@@ -1,4 +1,10 @@
-import { words } from "./matching";
+import { parseNumericQuantity, quantityToken } from "@/lib/quantity";
+import { normalizeArabic, words } from "./matching";
+
+const quantityTokens = new RegExp(
+  quantityToken + "|\\p{L}[\\p{L}\\p{N}]*",
+  "gu",
+);
 const names = [
   "واحد واحدة واحده احد حادي",
   "اتنين اثنين اتنان اثنان تنين",
@@ -31,7 +37,7 @@ const tens = new Map([
   ["خمسين", 50],
 ]);
 export function parseQuantity(text: string) {
-  const tokens = words(text);
+  const tokens = normalizeArabic(text).match(quantityTokens) ?? [];
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i];
     const value = values.get(token);
@@ -47,8 +53,10 @@ export function parseQuantity(text: string) {
     }
     if (value) return value;
     if (tens.has(token)) return tens.get(token)!;
-    if (/^\d+$/.test(token) && +token > 0 && +token <= 2147483647)
-      return +token;
+    if (!/^\p{L}/u.test(token)) {
+      const number = parseNumericQuantity(token);
+      return number !== null && number > 0 ? number : null;
+    }
   }
   return null;
 }
@@ -62,13 +70,24 @@ export function recoverQuantity(
 ) {
   const explicit = parseQuantity(quantityText ?? "");
   if (explicit !== null) return explicit;
-  const item = words(spokenText).join(" ");
-  const speech = " " + words(transcript).join(" ") + " ";
-  const needle = item + " ";
-  const start = speech.indexOf(needle);
-  if (!item || start < 0 || speech.indexOf(needle, start + needle.length) >= 0)
-    return null;
-  const tail = speech.slice(start + needle.length).split(" ", 3);
+  const item = words(spokenText);
+  if (!item.length) return null;
+  const speech = normalizeArabic(transcript);
+  const tokens = [...speech.matchAll(/[\p{L}\p{N}]+/gu)];
+  const ends = tokens.flatMap((_, i) =>
+    item.every((word, j) => tokens[i + j]?.[0] === word)
+      ? [tokens[i + item.length - 1]]
+      : [],
+  );
+  if (ends.length !== 1) return null;
+  const [end] = ends;
+  const tail = speech
+    .slice(end.index + end[0].length)
+    .match(quantityTokens)
+    ?.slice(0, 4);
+  if (!tail) return null;
+  if (tail[0] === "الكميه" || tail[0] === "كميه") tail.shift();
+  if (!tail.length) return null;
   if (parseQuantity(tail[0]) === null) return null;
   return parseQuantity(tail.join(" "));
 }

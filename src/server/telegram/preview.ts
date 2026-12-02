@@ -4,7 +4,9 @@ import type { Keyboard } from "./api";
 import type { Session } from "./engine/model";
 
 const t = ar.telegram;
-const cairo = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo" });
+export const previewDate = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Africa/Cairo",
+});
 const rtl = "\u200f";
 const isolate = (text: string) => "\u2068" + text + "\u2069";
 const shorten = (text: string, limit: number) =>
@@ -33,37 +35,42 @@ export function formatPreview(
     removed?: boolean;
   } = {},
 ) {
-  if (mode !== "text")
-    throw new RangeError("Unsupported Telegram preview mode");
   const separator = "──────────────";
+  const table = mode === "text";
+  const cleanField = (value: string) =>
+    table ? clean(value) : clean(value).replaceAll("|", " ");
   const header = [
     t.previewTitle,
-    t.previewCustomer(isolate(clean(customerName(note)))),
-    t.previewDate(isolate(cairo.format(now))),
-    separator,
+    t.previewCustomer(isolate(cleanField(customerName(note)))),
+    t.previewDate(isolate(previewDate.format(now))),
+    ...(table ? [separator] : []),
   ];
   const footer = [
-    separator,
+    ...(table ? [separator] : []),
     t.previewTotal(
       note.lines.reduce((sum, line) => sum + (line.quantity ?? 0), 0),
     ),
   ];
   if (removed) footer.unshift(t.previewRemoved);
   const fields = note.lines.map((line, i) => ({
-    prefix: (changed.includes(i) ? "✦ " : "") + isolate(serial(i)) + " | ",
-    name: clean(productName(line)),
-    suffix: " | " + isolate(String(line.quantity ?? "—")),
-    remarks: clean(line.remarks ?? ""),
+    prefix:
+      (changed.includes(i) ? "✦ " : "") +
+      (table ? isolate(serial(i)) + " | " : isolate(serial(i) + ".") + " "),
+    name: cleanField(productName(line)),
+    suffix: table
+      ? " | " + isolate(String(line.quantity ?? "—"))
+      : " — " + isolate(String(line.quantity ?? "—")),
+    remarks: cleanField(line.remarks ?? ""),
   }));
   const render = (limit: number) =>
     [
       ...header,
-      ...fields.flatMap(({ prefix, name, suffix, remarks }) => [
-        prefix + isolate(shorten(name, limit)) + suffix,
-        ...(remarks
-          ? [t.previewRemarks(isolate(shorten(remarks, limit)))]
-          : []),
-      ]),
+      ...fields.flatMap(({ prefix, name, suffix, remarks }) => {
+        const row = prefix + isolate(shorten(name, limit)) + suffix;
+        if (!remarks) return [row];
+        const remark = t.previewRemarks(isolate(shorten(remarks, limit)));
+        return table ? [row, remark] : [row + " · " + remark];
+      }),
       ...footer,
     ]
       .map((line) => rtl + line)
@@ -87,9 +94,14 @@ export function formatPreview(
 }
 
 const pageSize = 20;
-export function reviewMessage(session: Session, now: number) {
+export function reviewMessage(
+  session: Session,
+  now: number,
+  mode: PreviewMode = "text",
+) {
   const note = session.notes[0];
   const text = formatPreview(note, {
+    mode,
     now,
     changed: session.changed,
     removed: session.removed,
@@ -105,6 +117,15 @@ export function reviewMessage(session: Session, now: number) {
   const back = [button(t.back, "back")];
   const undo = session.history.length ? [button(t.undo, "undo")] : [];
   if (!edit) {
+    if (session.duplicateWarning) {
+      return {
+        text: t.duplicateWarning(session.duplicateNote) + "\n\n" + text,
+        keyboard: [
+          [button(t.confirmDuplicate, "confirmDuplicate")],
+          [button(t.edit, "menu"), button(t.cancelButton, "cancel")],
+        ],
+      };
+    }
     keyboard.push([
       button(t.confirm, "confirm"),
       button(t.edit, "menu"),
@@ -151,6 +172,9 @@ export function reviewMessage(session: Session, now: number) {
         button(t.deleteLine, `delete:${line}`),
       ],
     );
+  } else if (field === "customer") {
+    for (const [i, recent] of session.recent.entries())
+      keyboard.push([button(shorten(recent.nameAr, 56), `recent:${i}`)]);
   }
   const prompts = {
     menu: t.editMenu,

@@ -14,7 +14,7 @@ import { removePdfFile, savePdf } from "../pdf-storage";
 type Tx = Prisma.TransactionClient;
 const detail = {
   customer: true,
-  successor: { select: { status: true } },
+  successor: { select: { id: true, status: true } },
   lines: { orderBy: { position: "asc" }, include: { product: true } },
   pdf: { select: { byteSize: true } },
 } as const;
@@ -35,7 +35,10 @@ const cairo = new Intl.DateTimeFormat("en-CA", {
 const today = () => new Date(cairo.format(new Date()) + "T00:00:00Z");
 const scope = (actor: Actor) =>
   actor.role === "KEEPER" ? { createdById: actor.id } : {};
-export function archiveStatus(note: Pick<Note, "status" | "successor">) {
+export function archiveStatus(note: {
+  status: Note["status"];
+  successor: Pick<NonNullable<Note["successor"]>, "status"> | null;
+}) {
   return note.status === "CONFIRMED" &&
     note.successor &&
     note.successor.status !== "DRAFT"
@@ -174,7 +177,7 @@ async function issue(tx: Tx, note: Note, number: number, pdfPath: string) {
     data: { status: "CONFIRMED", date, number, pdfPath: stored.pdfPath },
     include: detail,
   });
-  await saveConfirmationJob(tx, note.id);
+  await saveConfirmationJob(tx, note.id, note.source);
   return { ...confirmed, pdf: { byteSize: stored.byteSize } };
 }
 export async function confirmNote(

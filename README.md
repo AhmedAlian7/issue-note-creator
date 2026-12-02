@@ -92,7 +92,7 @@ pnpm test
 pnpm build
 ```
 
-Stop the development server before running Playwright. Playwright starts its own server on port 3100.
+Playwright builds the app and serves the production bundles on port 3100 so the offline test can use the cached shell. Set `E2E_SKIP_BUILD=1` to reuse a build from the current checkout.
 
 ```sh
 pnpm exec playwright install chromium

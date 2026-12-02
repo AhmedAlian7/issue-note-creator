@@ -1,4 +1,5 @@
 import { confirmationEmailInput } from "../settings";
+import { telegramNotifyOwner } from "../telegram/settings";
 import { ar } from "@/lib/i18n";
 import { db, type Prisma } from "../db";
 import { log } from "../log";
@@ -11,11 +12,13 @@ export const confirmationType = "confirmation";
 export async function saveConfirmationJob(
   tx: Prisma.TransactionClient,
   noteId: string,
+  source: "WEB" | "TELEGRAM" = "WEB",
 ) {
   const setting = await tx.setting.findUnique({
     where: { key: "confirmationEmail" },
   });
   if (!confirmationEmailInput.safeParse(setting?.value).data?.enabled) return;
+  if (source === "TELEGRAM" && !(await telegramNotifyOwner(tx))) return;
   await tx.reportLog.create({
     data: { type: confirmationType, period: noteId, status: "ready" },
   });

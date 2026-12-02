@@ -48,7 +48,7 @@ export const noteInput = z.strictObject({
       z
         .strictObject({
           productId: id,
-          quantity: z.int().positive().max(2147483647),
+          quantity: z.number().positive().max(2147483647),
           remarks: optionalText,
           redRemark: z.boolean().default(false),
         })

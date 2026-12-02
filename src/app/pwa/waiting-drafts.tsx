@@ -94,10 +94,16 @@ export function WaitingDrafts({
     };
   }, [userId, canSend, online]);
 
-  if (!items.length && !failed && online) return null;
+  if (!review && !items.length && !failed && online) return null;
   return (
-    <section className="report-panel" aria-label={t.waiting}>
-      <h2>{t.waiting}</h2>
+    <section
+      id="pending-drafts"
+      className="ledger-section draft-queue"
+      aria-label={t.waiting}
+    >
+      <h2>
+        {t.waiting} <bdi className="ledger-count">{items.length}</bdi>
+      </h2>
       {failed && <p role="alert">{t.storageError}</p>}
       {items.length === 0 && <p>{ar.empty}</p>}
       <ul>

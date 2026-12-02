@@ -53,3 +53,13 @@ test("cross-origin writes are rejected before the handler", async ({
   );
   expect(response.headers()["referrer-policy"]).toBe("strict-origin-when-cross-origin");
 });
+
+test("the app remains ready when Telegram is unavailable", async ({ request }) => {
+  const response = await request.get("/api/health", {
+    headers: { Authorization: "Bearer isolated-playwright-health-secret" },
+  });
+  expect(response.status()).toBe(200);
+  expect(await response.json()).toMatchObject({
+    ok: true, database: true, chromium: true, telegram: "down",
+  });
+});

@@ -1,16 +1,16 @@
-# Graph Report - issue-note-creator  (2026-11-29)
+# Graph Report - issue-note-creator  (2026-12-01)
 
 ## Corpus Check
-- 247 files · ~207,791 words
+- 268 files · ~220,994 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1049 nodes · 2651 edges · 66 communities (54 shown, 12 thin omitted)
-- Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 13 edges (avg confidence: 0.8)
+- 1146 nodes · 2937 edges · 70 communities (57 shown, 13 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 15 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4891f927`
+- Built from commit: `2e72d3a5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -73,18 +73,22 @@
 - [[_COMMUNITY_Community 61|Community 61]]
 - [[_COMMUNITY_Community 62|Community 62]]
 - [[_COMMUNITY_Community 63|Community 63]]
-- [[_COMMUNITY_Community 64|Community 64]]
 - [[_COMMUNITY_Community 65|Community 65]]
+- [[_COMMUNITY_Community 66|Community 66]]
+- [[_COMMUNITY_Community 67|Community 67]]
+- [[_COMMUNITY_Community 71|Community 71]]
+- [[_COMMUNITY_Community 73|Community 73]]
+- [[_COMMUNITY_Community 74|Community 74]]
 
 ## God Nodes (most connected - your core abstractions)
-1. `ar` - 83 edges
-2. `authorize()` - 35 edges
-3. `guard()` - 31 edges
+1. `ar` - 88 edges
+2. `authorize()` - 42 edges
+3. `guard()` - 36 edges
 4. `allowed()` - 25 edges
 5. `currentUser()` - 22 edges
-6. `scripts` - 19 edges
-7. `match()` - 18 edges
-8. `apply()` - 18 edges
+6. `scripts` - 21 edges
+7. `apply()` - 21 edges
+8. `match()` - 18 edges
 9. `handle()` - 17 edges
 10. `PendingLink()` - 16 edges
 
@@ -93,21 +97,21 @@
   tests/fixtures/telegram/cases.ts → src/ai/matching.ts
 - `deliverOnce()` --calls--> `send()`  [INFERRED]
   src/server/reports/delivery.ts → tests/unit/telegram.test.ts
-- `evaluate()` --calls--> `parseIssueText()`  [EXTRACTED]
-  scripts/ai-eval-text.ts → src/ai/text/index.ts
 - `code()` --calls--> `generateLink()`  [EXTRACTED]
   tests/unit/telegram.test.ts → src/server/telegram/accounts.ts
+- `evaluate()` --calls--> `parseIssueText()`  [EXTRACTED]
+  scripts/ai-eval-text.ts → src/ai/text/index.ts
 - `direct()` --calls--> `customer`  [INFERRED]
   src/server/telegram/engine/review-edits.ts → tests/unit/reports.test.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (66 total, 12 thin omitted)
+## Communities (70 total, 13 thin omitted)
 
 ### Community 0 - "Community 0"
-Cohesion: 0.14
-Nodes (22): archiveStatus(), cairo, confirmNote(), createDraft(), detail, draft(), duplicateNote(), fields() (+14 more)
+Cohesion: 0.09
+Nodes (38): render, GET, acquire(), chromiumHealthy(), closeChromium(), deadline(), getBrowser(), renderImageWithChromium() (+30 more)
 
 ### Community 1 - "Community 1"
 Cohesion: 0.08
@@ -119,27 +123,27 @@ Nodes (20): dependencies, exceljs, @fontsource-variable/cairo, grammy, next, @no
 
 ### Community 3 - "Community 3"
 Cohesion: 0.10
-Nodes (26): Catalog, Entry, HttpFailure, Fixture, fixtures, Item, menon, missing (+18 more)
+Nodes (19): Entry, Resolution, parseNotes(), evaluate(), Fixture, fixtures, Item, menon (+11 more)
 
 ### Community 4 - "Community 4"
 Cohesion: 0.10
 Nodes (19): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+11 more)
 
 ### Community 5 - "Community 5"
-Cohesion: 0.06
-Nodes (49): CatalogForm(), Entity, RecordFields, StateButton(), useMutation(), ErrorPage(), metadata, RootLayout() (+41 more)
+Cohesion: 0.19
+Nodes (17): SubmitButton(), guard(), botEnabled(), generateLink(), revokeLink(), setEnabled(), telegramAdmin(), generate() (+9 more)
 
 ### Community 6 - "Community 6"
-Cohesion: 0.11
-Nodes (33): acquire(), chromiumHealthy(), closeChromium(), deadline(), getBrowser(), renderWithChromium(), waiting, withRenderSlot() (+25 more)
+Cohesion: 0.08
+Nodes (38): VoiceResult, name, filters, normalizeArabic(), Editor(), noteFields(), previewDate, Product (+30 more)
 
 ### Community 7 - "Community 7"
 Cohesion: 0.20
 Nodes (9): AI voice matching design, Architecture and tech stack, Core features: creating a note, Delivery phases, risks and decisions, features for more automation and ease, Overview, Owner features: reports and dashboard, Roles and permissions (+1 more)
 
 ### Community 8 - "Community 8"
-Cohesion: 0.11
-Nodes (19): scripts, ai:eval, ai:eval:text, build, db:migrate-pdfs, db:seed, dev, format (+11 more)
+Cohesion: 0.10
+Nodes (21): scripts, ai:eval, ai:eval:text, build, db:migrate-pdfs, db:seed, dev, format (+13 more)
 
 ### Community 9 - "Community 9"
 Cohesion: 0.20
@@ -150,8 +154,8 @@ Cohesion: 0.22
 Nodes (8): graphify reference: extra exports and benchmark, Step 6b - Wiki (only if --wiki flag), Step 7 - Neo4j export (only if --neo4j or --neo4j-push flag), Step 7a - FalkorDB export (only if --falkordb or --falkordb-push flag), Step 7b - SVG export (only if --svg flag), Step 7c - GraphML export (only if --graphml flag), Step 7d - MCP server (only if --mcp flag), Step 8 - Token reduction benchmark (only if total_words > 5000)
 
 ### Community 11 - "Community 11"
-Cohesion: 0.22
-Nodes (8): Coding rules, Definition of Done, Folder layout, graphify, Interface, Local development, Production, Repository guide
+Cohesion: 0.20
+Nodes (9): Coding rules, Definition of Done, Folder layout, graphify, Interface, Local development, Production, Repository guide (+1 more)
 
 ### Community 12 - "Community 12"
 Cohesion: 0.50
@@ -175,15 +179,15 @@ Nodes (5): Images and footer, Page and table geometry, Rendering and comparison,
 
 ### Community 28 - "Community 28"
 Cohesion: 0.29
-Nodes (6): إنشاء إذن صرف, التأكيد والمشاركة, دليل أمين المخزن, ربط حساب تيليجرام, عند انقطاع الإنترنت, مراجعة البنود
+Nodes (6): إنشاء إذن صرف, استخدام بوت تيليجرام, التأكيد والمشاركة, دليل أمين المخزن, عند انقطاع الإنترنت, مراجعة البنود
 
 ### Community 29 - "Community 29"
-Cohesion: 0.22
-Nodes (8): GET, defaultSchedule, retryConfirmations(), authorizedCron(), handle, apiRoute(), periods, sendMail
+Cohesion: 0.13
+Nodes (20): cairo, confirmNote(), createDraft(), detail, draft(), duplicateNote(), fields(), issue() (+12 more)
 
 ### Community 30 - "Community 30"
-Cohesion: 0.25
-Nodes (3): ManualShareSender, NoteSender, whatsappBusinessSender
+Cohesion: 0.20
+Nodes (5): PdfPreview(), sender, ManualShareSender, NoteSender, whatsappBusinessSender
 
 ### Community 31 - "Community 31"
 Cohesion: 0.09
@@ -198,20 +202,20 @@ Cohesion: 0.25
 Nodes (7): engines, node, name, packageManager, private, type, version
 
 ### Community 34 - "Community 34"
-Cohesion: 0.29
-Nodes (6): Back up and restore, Configure and start, Deploy on Ubuntu with Docker Compose, Install Docker, Telegram, Update
+Cohesion: 0.20
+Nodes (9): Back up and restore, Configure and start, Deploy on Ubuntu with Docker Compose, Install Docker, Link or revoke a keeper, Rotate the bot token, Telegram, Troubleshoot (+1 more)
 
 ### Community 37 - "Community 37"
-Cohesion: 0.07
-Nodes (44): VoiceResult, name, noteNumberText, filters, normalizeArabic(), canColorRemark(), Editor(), noteFields() (+36 more)
+Cohesion: 0.16
+Nodes (20): WorkspaceLayout(), POST, POST, apiRoute(), boundedJson(), Action, allowed(), currentUser() (+12 more)
 
 ### Community 38 - "Community 38"
 Cohesion: 0.40
 Nodes (4): Color palette, Italian Home Furniture — Website Branding Brief, Logo and photography, Typography and layout
 
 ### Community 42 - "Community 42"
-Cohesion: 0.22
-Nodes (16): Chart(), FeedRefresh(), Dashboard(), Bucket, Item, summarize(), cairoDay(), daysIn() (+8 more)
+Cohesion: 0.06
+Nodes (68): Chart(), FeedRefresh(), Dashboard(), GET, base, defaultCompany, defaultSchedule, field (+60 more)
 
 ### Community 43 - "Community 43"
 Cohesion: 0.06
@@ -219,11 +223,11 @@ Nodes (35): API and role coverage, Coding standards for the refactor, Current ar
 
 ### Community 44 - "Community 44"
 Cohesion: 0.08
-Nodes (37): converse(), sweepSessions(), conversation(), FakeTelegramApi, main(), botEnabled(), generateLink(), redeem() (+29 more)
+Nodes (40): converse(), recoverPendingUpdate(), sweepSessions(), FakeTelegramApi, main(), log, requests, withRequestId (+32 more)
 
 ### Community 45 - "Community 45"
-Cohesion: 0.15
-Nodes (19): defaults, Extraction, Extractor, phrase, score, thresholds, Transcriber, EditContext (+11 more)
+Cohesion: 0.22
+Nodes (10): Archive(), PendingLink(), NewProduct(), listNotes(), noteCatalog(), recentNotes(), NoteList(), VoiceFlow() (+2 more)
 
 ### Community 46 - "Community 46"
 Cohesion: 0.07
@@ -234,87 +238,99 @@ Cohesion: 0.08
 Nodes (23): 10. Setup you must do (outside the code), 11. Testing plan, 12. Delivery phases, 13. Risks and decisions, 1. Goal and scope, 2.1 Example input (from your message), 2.2 Flow, 2.3 Sample dialogue (+15 more)
 
 ### Community 48 - "Community 48"
-Cohesion: 0.18
-Nodes (22): base, company, defaultCompany, field, frequencies, Frequency, reportSchedule, Schedule (+14 more)
+Cohesion: 0.26
+Nodes (9): findDuplicate(), signature(), signedPdf(), validPdf(), appUrl(), isLoopbackOrigin(), requestOrigin(), config (+1 more)
 
 ### Community 51 - "Community 51"
-Cohesion: 0.14
-Nodes (13): fixtureSpeech, name, owner, loginInput, accounts, customers, products, dryRun (+5 more)
+Cohesion: 0.13
+Nodes (6): metadata, RootLayout(), Home(), Navigation(), Wordmark(), RegisterWorker()
 
 ### Community 52 - "Community 52"
-Cohesion: 0.23
-Nodes (18): match(), normalize(), normalizeArabic(), words(), parseVoice(), verifyLine(), names, parseQuantity() (+10 more)
+Cohesion: 0.21
+Nodes (14): company, reportSchedule, audit(), snapshot(), changeCatalog(), listCatalog(), listUsers(), Actor (+6 more)
 
 ### Community 53 - "Community 53"
-Cohesion: 0.22
-Nodes (12): ReportNote, date, emailHtml(), emailSubject(), escape(), signature(), signedPdf(), validPdf() (+4 more)
+Cohesion: 0.19
+Nodes (13): transcriptInput, id, matchDetails, phrase, quantity, extract(), TextContext, filler (+5 more)
 
 ### Community 54 - "Community 54"
-Cohesion: 0.24
-Nodes (11): saveConfirmationJob(), sendConfirmation(), deliverOnce(), addressOf(), Mail, MailAttachment, MailResult, resend() (+3 more)
+Cohesion: 0.14
+Nodes (18): settings(), saveConfirmationJob(), sendConfirmation(), addressOf(), Mail, MailAttachment, MailResult, resend() (+10 more)
 
 ### Community 55 - "Community 55"
-Cohesion: 0.36
-Nodes (5): listCatalog(), listUsers(), Action, Actor, Denied
+Cohesion: 0.29
+Nodes (6): Automated checks, Bot token, Cloudflare Workers staging, Live acceptance still pending, Production Compose, Telegram production QA report
 
 ### Community 56 - "Community 56"
 Cohesion: 0.15
-Nodes (18): aliases, customerInput, draftTimestamp, id, noteInput, noteNumber, optionalText, pin (+10 more)
+Nodes (19): defaults, Extraction, Extractor, phrase, score, thresholds, Transcriber, EditContext (+11 more)
 
 ### Community 57 - "Community 57"
-Cohesion: 0.22
-Nodes (11): transcriptInput, POST, boundedJson(), log, requests, withRequestId, allowVoiceRequest(), boundedBlob() (+3 more)
+Cohesion: 0.23
+Nodes (18): match(), normalize(), normalizeArabic(), words(), parseVoice(), verifyLine(), names, parseQuantity() (+10 more)
 
 ### Community 58 - "Community 58"
 Cohesion: 0.07
-Nodes (60): directAnswer(), instructions, interpretAnswer(), applyCandidate(), button(), buttonActions, changeQuestion(), close() (+52 more)
+Nodes (61): directAnswer(), instructions, applyCandidate(), button(), buttonActions, changeQuestion(), close(), handle() (+53 more)
 
 ### Community 59 - "Community 59"
-Cohesion: 0.50
-Nodes (6): GET, csv(), notes(), workbook(), loadReport(), Report
+Cohesion: 0.29
+Nodes (9): username, identify(), sessionCookie, signIn(), signOut(), Login(), redirectToApp(), digest() (+1 more)
 
 ### Community 60 - "Community 60"
-Cohesion: 0.31
-Nodes (5): appUrl(), isLoopbackOrigin(), requestOrigin(), config, proxy()
+Cohesion: 0.15
+Nodes (14): Catalog, groqExtractor, groqTranscriber, HttpFailure, instructions, post(), ProviderQuotaExhausted, responseSchema() (+6 more)
 
 ### Community 61 - "Community 61"
-Cohesion: 0.40
-Nodes (3): env, require, url
+Cohesion: 0.23
+Nodes (13): NotePage(), GET, notePdfDisposition(), notePdfName(), archiveStatus(), getNote(), GET, hasPdf() (+5 more)
 
 ### Community 62 - "Community 62"
-Cohesion: 0.24
-Nodes (11): GET, notePdfDisposition(), notePdfName(), getNote(), GET, hasPdf(), readPdf(), removePdfFile() (+3 more)
+Cohesion: 0.12
+Nodes (16): CatalogForm(), Entity, RecordFields, StateButton(), useMutation(), ErrorPage(), PendingIndicator(), SearchForm() (+8 more)
 
 ### Community 63 - "Community 63"
-Cohesion: 0.21
-Nodes (11): groqExtractor, groqTranscriber, instructions, post(), ProviderQuotaExhausted, responseSchema(), structured(), usage (+3 more)
+Cohesion: 0.33
+Nodes (3): Env, worker, env
 
-### Community 64 - "Community 64"
+### Community 65 - "Community 65"
+Cohesion: 0.14
+Nodes (18): aliases, customerInput, draftTimestamp, id, noteInput, noteNumber, noteNumberText, optionalText (+10 more)
+
+### Community 66 - "Community 66"
+Cohesion: 0.11
+Nodes (14): fixtureSpeech, name, owner, dispatch(), post(), conversation(), loginInput, accounts (+6 more)
+
+### Community 67 - "Community 67"
+Cohesion: 0.40
+Nodes (4): Configure and deploy, Register and verify, Runtime and persistence, Telegram staging on Cloudflare Workers
+
+### Community 73 - "Community 73"
 Cohesion: 0.27
 Nodes (10): find(), issuedNoteById(), issuedNoteByNumber(), recentIssuedNotes(), scope(), PdfTarget, IssuedNote, listRecent() (+2 more)
 
-### Community 65 - "Community 65"
-Cohesion: 0.36
-Nodes (5): learnAlias(), POST, POST, aliasHandler(), body
+### Community 74 - "Community 74"
+Cohesion: 0.40
+Nodes (3): env, require, url
 
 ## Knowledge Gaps
-- **356 isolated node(s):** `owner`, `name`, `nextConfig`, `name`, `version` (+351 more)
+- **386 isolated node(s):** `owner`, `name`, `Env`, `nextConfig`, `name` (+381 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **12 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **13 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `ar` connect `Community 5` to `Community 3`, `Community 6`, `Community 29`, `Community 37`, `Community 42`, `Community 44`, `Community 48`, `Community 51`, `Community 52`, `Community 53`, `Community 54`, `Community 56`, `Community 57`, `Community 58`, `Community 59`, `Community 60`, `Community 62`, `Community 63`, `Community 64`, `Community 65`?**
-  _High betweenness centrality (0.110) - this node is a cross-community bridge._
-- **Why does `guard()` connect `Community 5` to `Community 48`, `Community 42`, `Community 44`?**
-  _High betweenness centrality (0.010) - this node is a cross-community bridge._
-- **Why does `authorize()` connect `Community 0` to `Community 64`, `Community 65`, `Community 5`, `Community 44`, `Community 45`, `Community 48`, `Community 51`, `Community 55`, `Community 56`, `Community 62`?**
+- **Why does `ar` connect `Community 62` to `Community 0`, `Community 3`, `Community 5`, `Community 6`, `Community 30`, `Community 37`, `Community 42`, `Community 44`, `Community 45`, `Community 48`, `Community 51`, `Community 53`, `Community 54`, `Community 57`, `Community 58`, `Community 59`, `Community 60`, `Community 61`, `Community 65`, `Community 66`, `Community 73`?**
+  _High betweenness centrality (0.107) - this node is a cross-community bridge._
+- **Why does `guard()` connect `Community 5` to `Community 37`, `Community 42`, `Community 45`, `Community 59`, `Community 61`, `Community 62`?**
   _High betweenness centrality (0.009) - this node is a cross-community bridge._
-- **What connects `owner`, `name`, `nextConfig` to the rest of the system?**
-  _356 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Why does `FakeTranscriber` connect `Community 56` to `Community 57`, `Community 37`?**
+  _High betweenness centrality (0.008) - this node is a cross-community bridge._
+- **What connects `owner`, `name`, `Env` to the rest of the system?**
+  _386 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
-  _Cohesion score 0.1402116402116402 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.08776595744680851 - nodes in this community are weakly interconnected._
 - **Should `Community 1` be split into smaller, more focused modules?**
   _Cohesion score 0.08333333333333333 - nodes in this community are weakly interconnected._
 - **Should `Community 2` be split into smaller, more focused modules?**

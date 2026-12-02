@@ -63,7 +63,7 @@ test("mobile keeper reviews speech, resolves matches, corrects and issues a PDF"
   await record(page, ar.voice.start);
   await expect(button(t.summary)).toBeEnabled();
   await expect(button(t.confirm)).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: t.preview })).toBeVisible();
+  await expect(page.getByRole("heading", { name: t.preview })).toHaveCount(0);
   await expect(page.getByText(f.green)).toBeVisible();
   await expect(page.getByLabel(t.remarks, { exact: true })).toHaveValue(
     t.defaultRemarks,
@@ -83,8 +83,22 @@ test("mobile keeper reviews speech, resolves matches, corrects and issues a PDF"
   await page.getByLabel(t.remarks, { exact: true }).fill("فندق كارما");
   await page.getByRole("checkbox", { name: t.redRemark }).check();
   await button(t.summary).click();
+  await expect(page.getByRole("heading", { name: t.preview })).toBeVisible();
   await setNumber(page, "1300");
+  const interrupt = async (route: import("@playwright/test").Route) => {
+    if (route.request().postDataJSON().action !== "confirm") {
+      await route.continue();
+      return;
+    }
+    const issued = await route.fetch();
+    expect(issued.ok()).toBe(true);
+    await route.abort();
+  };
+  await page.route("**/api/warehouse", interrupt);
   await button(t.confirm).click();
+  await expect(button(t.confirm)).toBeDisabled();
+  await page.getByRole("link", { name: ar.issueUi.checkStatus }).click();
+  await page.unroute("**/api/warehouse", interrupt);
   await expect(page.locator(".pdf-pages canvas")).toBeVisible({
     timeout: 30000,
   });
@@ -103,9 +117,13 @@ test("mobile keeper reviews speech, resolves matches, corrects and issues a PDF"
   await button(ar.voice.parse).click();
   await page.getByRole("button", { name: f.editVoice }).click();
   await record(page, f.editVoice);
-  await expect(page.getByRole("spinbutton")).toHaveValue("20");
+  await expect(page.getByLabel(ar.notes.quantity, { exact: true })).toHaveValue(
+    "20",
+  );
   await button(f.undo).click();
-  await expect(page.getByRole("spinbutton")).toHaveValue("2");
+  await expect(page.getByLabel(ar.notes.quantity, { exact: true })).toHaveValue(
+    "2",
+  );
   for (const [speech, state] of [
     [fixtureSpeech.yellow, "yellow"],
     [fixtureSpeech.red, "red"],
@@ -135,7 +153,10 @@ test("mobile keeper reviews speech, resolves matches, corrects and issues a PDF"
         )
         .toBe(1);
     } else {
-      await page.locator(".review-line.RED").getByRole("spinbutton").fill("3");
+      await page
+        .locator(".review-line.RED")
+        .getByLabel(ar.notes.quantity, { exact: true })
+        .fill("3");
       await button(t.saveDraft).click();
       await expect(page.getByText(t.savedOnDevice)).toBeVisible();
       await page.goto("/workspace");
@@ -144,7 +165,9 @@ test("mobile keeper reviews speech, resolves matches, corrects and issues a PDF"
         .getByRole("button", { name: ar.pwa.review })
         .click();
       await expect(
-        page.locator(".review-line.RED").getByRole("spinbutton"),
+        page
+          .locator(".review-line.RED")
+          .getByLabel(ar.notes.quantity, { exact: true }),
       ).toHaveValue("3");
       await page
         .locator(".review-line.RED")
