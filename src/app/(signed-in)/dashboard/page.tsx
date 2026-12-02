@@ -6,7 +6,8 @@ import { loadReport } from "@/server/reports";
 import { preset, rangeSchema } from "@/server/reports/period";
 import { db } from "@/server/db";
 import { NoteList } from "../notes/note-list";
-import { Chart, FeedRefresh } from "./charts";
+import { Chart } from "./charts";
+import { FeedRefresh } from "./feed-refresh";
 const t = ar.reports;
 const count = new Intl.NumberFormat("ar-EG", { maximumFractionDigits: 2 });
 

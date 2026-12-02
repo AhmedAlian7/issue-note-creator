@@ -8,12 +8,18 @@ import { recentNotes, duplicateNote, noteCatalog } from "@/server/notes";
 import { redirectToApp } from "@/server/app-redirect";
 import { NoteList } from "../notes/note-list";
 
-export async function NoteIntake({ voiceShortcut = false }: { voiceShortcut?: boolean }) {
+export async function NoteIntake({
+  voiceShortcut = false,
+}: {
+  voiceShortcut?: boolean;
+}) {
   const user = await guard("workspace");
-  const recent = allowed(user.role, "note.create")
-    ? await recentNotes(user)
-    : null;
-  if (!recent && !voiceShortcut) return redirectToApp("/admin/products");
+  const canConfirm = allowed(user.role, "note.create");
+  if (!canConfirm && !voiceShortcut) return redirectToApp("/admin/products");
+  const [recent, catalog] = await Promise.all([
+    canConfirm ? recentNotes(user) : null,
+    noteCatalog(user),
+  ]);
   const header = (
     <header>
       <h1>{recent ? ar.notes.newNote : ar.voice.title}</h1>
@@ -58,10 +64,14 @@ export async function NoteIntake({ voiceShortcut = false }: { voiceShortcut?: bo
       </section>
     </div>
   );
-  const catalog = await noteCatalog(user);
   return (
     <main className="desk intake-desk">
-      <VoiceFlow userId={user.id} header={header} canConfirm={!!recent} {...catalog}>
+      <VoiceFlow
+        userId={user.id}
+        header={header}
+        canConfirm={canConfirm}
+        {...catalog}
+      >
         {shortcuts}
       </VoiceFlow>
     </main>

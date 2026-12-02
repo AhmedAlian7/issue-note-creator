@@ -1,5 +1,5 @@
 import Image from "next/image";
-import wordmark from "./wordmark.png";
+import wordmark from "./wordmark.webp";
 
 export function Wordmark() {
   return (
