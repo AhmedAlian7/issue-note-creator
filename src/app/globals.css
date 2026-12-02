@@ -678,6 +678,7 @@ body {
   min-block-size: 48px;
   text-align: center;
   align-content: center;
+  justify-content: center;
 }
 
 .capture-panel output:empty {
@@ -947,8 +948,7 @@ body {
     padding-block-end: max(0.6rem, env(safe-area-inset-bottom));
   }
 
-  .note-desk:focus-within .note-actions:has(.review-blocker),
-  .note-desk:has(:is(input, select, textarea):focus) .note-actions {
+  .note-desk:has(.editor-workbench) .note-actions {
     position: static;
   }
 }

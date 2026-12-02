@@ -43,7 +43,7 @@ export function NoteLine({
     >
       <div className="line-title">
         <h2>
-          <bdi className="line-index">{index + 1}</bdi>
+          <bdi className="line-index">{index + 1}.</bdi>
           <bdi>{name ?? line.spokenText}</bdi>
         </h2>
         <button className="secondary" onClick={onEdit}>
