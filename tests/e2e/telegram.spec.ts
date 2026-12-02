@@ -194,7 +194,6 @@ test("owner sees a simulated day of conversations and confirmations by source", 
   await page.getByLabel(ar.pin).fill("12345");
   await page.getByRole("button", { name: ar.login }).click();
   await page.waitForURL("**/dashboard");
-  await page.getByRole("button", { name: ar.flow.skip }).click();
   if (isMobile) await page.locator(".brand-mobile-nav summary").click();
   await page.getByRole("link", { name: ar.quality.title }).click();
   const row = page.getByRole("row").filter({ hasText: day });

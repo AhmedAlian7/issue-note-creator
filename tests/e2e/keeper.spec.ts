@@ -4,7 +4,9 @@ import { expect, test } from "@playwright/test";
 import { ar } from "@/lib/i18n";
 import { db } from "@/server/db";
 import { hashPin } from "@/server/auth";
-test("keeper signs in and cannot access any admin page", async ({ page }) => {
+test("keeper reaches the responsive intake and cannot access admin pages", async ({
+  page,
+}, info) => {
   const username = "09" + randomInt(100000000, 999999999);
   const user = await db.user.create({
     data: {
@@ -21,6 +23,24 @@ test("keeper signs in and cannot access any admin page", async ({ page }) => {
     await page.getByLabel(ar.pin).fill("01234");
     await page.getByRole("button", { name: ar.login }).click();
     await page.getByRole("button", { name: ar.flow.skip }).click();
+    const profile = page.viewportSize()!;
+    const mic = page.getByRole("button", { name: ar.voice.start });
+    for (const width of [320, 390, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(mic).toBeVisible();
+      expect((await mic.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+        .toBe(width);
+      if (width === 390 || width === 1440) {
+        await page.screenshot({
+          path: info.outputPath("intake-" + width + ".png"),
+        });
+      }
+    }
+    await page.setViewportSize(profile);
+    await page.goto("/voice");
+    await expect(mic).toBeVisible();
     const menu = page.locator(".brand-mobile-nav summary");
     if (await menu.isVisible()) await menu.click();
     const navigation = page.getByRole("navigation", {
