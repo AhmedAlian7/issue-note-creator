@@ -664,6 +664,123 @@ body {
   margin-inline-start: 0.35rem;
 }
 
+.archive-desk.desk,
+.management-desk.desk {
+  max-inline-size: 66rem;
+}
+
+.archive-search .filter-grid {
+  padding-block-start: 0.75rem;
+}
+
+.archive-results {
+  margin-block-start: 1rem;
+}
+
+.desk .note-ledger-entry {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  border-block-end: 1px solid var(--border);
+  padding-block: 0.4rem;
+  margin: 0;
+}
+
+.note-ledger .note-row {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 48px;
+  grid-template-columns: minmax(5rem, auto) minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  column-gap: 0.85rem;
+  padding-block: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.note-ledger .note-row:hover {
+  background: var(--stone);
+}
+
+.note-row-number {
+  font-size: 1.15rem;
+}
+
+.note-row-date,
+.note-row-meta {
+  color: var(--muted);
+}
+
+.note-row-meta {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.note-state[data-state="CONFIRMED"] {
+  color: var(--success);
+}
+
+.note-state[data-state="VOIDED"] {
+  color: var(--error);
+}
+
+.note-state[data-state="DRAFT"] {
+  color: var(--warning);
+}
+
+.management-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.management-header > details[open] {
+  flex-basis: 100%;
+}
+
+.management-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}
+
+.management-ledger > li {
+  border-block-start: 1px solid var(--border);
+  padding-block: 0.75rem;
+}
+
+.management-row {
+  overflow-wrap: anywhere;
+}
+
+.management-desk .tools a[aria-current="page"] {
+  background: var(--graphite);
+  color: var(--surface);
+}
+
+@media (max-width: 40rem) {
+  .desk .note-ledger-entry {
+    flex-wrap: wrap;
+  }
+
+  .note-ledger .note-row {
+    flex-basis: 100%;
+    grid-template-columns: 1fr auto;
+  }
+
+  .note-row-customer {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .note-row-meta {
+    grid-column: 1 / -1;
+  }
+}
+
 .intake-desk:has(.note-desk) header,
 .note-desk > header {
   margin-block-end: 1rem;

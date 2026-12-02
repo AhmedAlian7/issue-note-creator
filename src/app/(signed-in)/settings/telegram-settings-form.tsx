@@ -14,8 +14,10 @@ const numbers = [
 
 export function TelegramSettingsForm({
   settings,
+  showHeading,
 }: {
   settings: TelegramSettings;
+  showHeading: boolean;
 }) {
   const [feedback, setFeedback] = useState("");
   const [busy, setBusy] = useState(false);
@@ -48,7 +50,7 @@ export function TelegramSettingsForm({
         }
       }}
     >
-      <h2>{t.settings}</h2>
+      {showHeading && <h2>{t.settings}</h2>}
       <label>
         <input
           name="enabled"

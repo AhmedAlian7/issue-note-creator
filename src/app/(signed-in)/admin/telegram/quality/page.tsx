@@ -26,7 +26,7 @@ export default async function QualityPage() {
     await guard("telegram.quality"),
   );
   return (
-    <main className="desk">
+    <main className="desk management-desk">
       <h1>{t.title}</h1>
       <div
         className="report-panel overflow-x-auto"

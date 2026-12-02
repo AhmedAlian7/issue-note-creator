@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { redirectToApp } from "@/server/app-redirect";
 import { z } from "zod";
 import { id } from "@/lib/inputs";
+import { filters } from "@/lib/note-filters";
 import { notePdfName } from "@/lib/note-pdf-name";
 import { ar } from "@/lib/i18n";
 import { Prisma } from "@/generated/prisma/client";
@@ -20,10 +21,21 @@ export default async function NotePage(props: PageProps<"/notes/[id]">) {
     .object({ id: z.union([id, z.literal("new")]) })
     .safeParse(await props.params);
   const query = z
-    .object({ customerId: id.optional(), amend: z.literal("1").optional() })
+    .object({
+      customerId: id.optional(),
+      amend: z.literal("1").optional(),
+      archiveQuery: z.string().max(5000).optional(),
+    })
     .safeParse(await props.searchParams);
   if (!path.success || !query.success) notFound();
   const key = path.data.id;
+  const archiveParams = filters.safeParse(
+    Object.fromEntries(new URLSearchParams(query.data.archiveQuery)),
+  );
+  const archiveHref =
+    query.data.archiveQuery && archiveParams.success
+      ? "/archive?" + new URLSearchParams(Object.entries(archiveParams.data))
+      : "/archive";
   const note =
     key === "new"
       ? null
@@ -102,7 +114,7 @@ export default async function NotePage(props: PageProps<"/notes/[id]">) {
         {allowed(user.role, "note.create") && (
           <Link href="/workspace">{t.newNote}</Link>
         )}
-        <Link href="/archive">{t.archive}</Link>
+        <Link href={archiveHref}>{t.archive}</Link>
         {canAmend && (
           <Link href={"/notes/" + key + "?amend=1"}>{t.editConfirmed}</Link>
         )}

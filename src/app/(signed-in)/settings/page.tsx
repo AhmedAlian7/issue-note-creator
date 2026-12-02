@@ -13,11 +13,14 @@ const t = ar.reports;
 export default async function Settings() {
   const actor = await guard("telegram.manage");
   return (
-    <main className="desk">
+    <main className="desk management-desk">
       <header>
-        <h1>{t.settings}</h1>
+        <h1>{actor.role === "OWNER" ? t.settings : ar.telegram.settings}</h1>
       </header>
-      <TelegramSettingsForm settings={await loadTelegramSettings()} />
+      <TelegramSettingsForm
+        settings={await loadTelegramSettings()}
+        showHeading={actor.role === "OWNER"}
+      />
       {actor.role === "OWNER" && <OwnerSettings />}
     </main>
   );
@@ -44,8 +47,9 @@ async function OwnerSettings() {
   return (
     <>
       <nav className="tools">
-        <Link href="/workspace">{ar.workspace}</Link>
-        <Link href="/dashboard">{t.dashboard}</Link>
+        <Link className="shortcut-link" href="/dashboard">
+          {t.dashboard}
+        </Link>
       </nav>
       <SettingsForm
         schedule={schedule}

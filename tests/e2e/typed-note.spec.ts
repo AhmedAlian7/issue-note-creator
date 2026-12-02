@@ -171,8 +171,12 @@ test("keeper types, issues, previews and downloads the numbered PDF on a phone",
     page.getByRole("link", { name: new RegExp(customer.nameAr) }),
   ).toBeVisible();
   await page.getByRole("link", { name: new RegExp(customer.nameAr) }).click();
-  await expect(page).toHaveURL(/\/notes\/[a-f0-9-]+$/);
+  await expect(page).toHaveURL(/\/notes\/[a-f0-9-]+\?archiveQuery=/);
   const originalUrl = page.url();
+  const originalId = new URL(originalUrl).pathname.split("/").pop();
+  await page.getByRole("main").getByRole("link", { name: t.archive }).click();
+  await expect(page.getByLabel(t.search)).toHaveValue(String(expected));
+  await page.goto(originalUrl);
   await expect(page.getByRole("button", { name: t.void })).toHaveCount(0);
   await page.getByRole("link", { name: t.editConfirmed }).click();
   await page.getByLabel(ar.notes.quantity, { exact: true }).first().fill("1.5");
@@ -191,11 +195,12 @@ test("keeper types, issues, previews and downloads the numbered PDF on a phone",
   expect(revision).toMatchObject({
     number: expected,
     version: 2,
-    supersedesId: originalUrl.split("/").pop(),
+    supersedesId: originalId,
     lines: [expect.objectContaining({ quantity: 1.5 }), expect.anything()],
   });
   await page.goto(originalUrl);
   await expect(page.getByText(new RegExp(t.SUPERSEDED))).toBeVisible();
+  await expect(page.getByRole("link", { name: ar.issueUi.replacement })).toBeVisible();
   await expect(page.getByRole("link", { name: t.editConfirmed })).toHaveCount(
     0,
   );
