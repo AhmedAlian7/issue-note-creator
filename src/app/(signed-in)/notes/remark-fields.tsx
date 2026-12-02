@@ -9,7 +9,7 @@ export function RemarkFields({
   onChange,
 }: Remark & { onChange: (patch: Partial<Remark>) => void }) {
   return (
-    <>
+    <div className="remark-fields">
       <label>
         {ar.notes.remarks}
         <input
@@ -34,6 +34,6 @@ export function RemarkFields({
           {ar.notes.redRemark}
         </label>
       )}
-    </>
+    </div>
   );
 }

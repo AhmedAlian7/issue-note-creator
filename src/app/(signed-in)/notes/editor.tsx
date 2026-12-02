@@ -25,14 +25,11 @@ import {
   type Line,
 } from "../voice/review-model";
 import { MatchOptions } from "../voice/match-options";
-import { command } from "./command";
-import { NumberControl } from "./number-control";
+import { command, CommandError } from "./command";
+import { IssueReview } from "./issue-review";
 import { RemarkFields } from "./remark-fields";
 const t = ar.notes,
   f = ar.flow;
-const previewDate = new Intl.DateTimeFormat("ar-EG", {
-  timeZone: "Africa/Cairo",
-});
 type Product = Item & { aliases: string[] };
 function noteFields(value: Draft) {
   return {
@@ -81,6 +78,7 @@ export function Editor({
     [working, setBusy] = useState(false),
     [message, setMessage] = useState("");
   const [number, setNumber] = useState<number>();
+  const [verifyIssue, setVerifyIssue] = useState(false);
   const [quantityEntry, setQuantityEntry] = useState<{
     key: string;
     text: string;
@@ -100,6 +98,8 @@ export function Editor({
   const optionsId = useId();
   const productNameInput = useRef<HTMLInputElement>(null);
   const mounted = useRef(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const customer = useRef<HTMLSelectElement>(null);
   const currentId = useRef(noteId),
     timestamp = useRef(updatedAt),
     saved = useRef(noteId && !queueId ? initial : null),
@@ -250,6 +250,30 @@ export function Editor({
       .catch((e) => setMessage(e instanceof Error ? e.message : t.error))
       .finally(() => setBusy(false));
   }
+  function switchReview(next: boolean) {
+    setSummary(next);
+    requestAnimationFrame(() => heading.current?.focus());
+  }
+  async function issue() {
+    await save(data);
+    const id = currentId.current;
+    if (!id || !navigator.onLine) throw Error(t.error);
+    try {
+      const result = await command(
+        amend
+          ? { action: "supersede", id, fields: noteFields(data), reason }
+          : { action: "confirm", id, expected: timestamp.current, number },
+      );
+      startNavigation(() => {
+        router.replace("/notes/" + result.id);
+        router.refresh();
+      });
+    } catch (error) {
+      if (error instanceof CommandError && error.status < 500) throw error;
+      setVerifyIssue(true);
+      setMessage(ar.issueUi.interrupted);
+    }
+  }
   const search = normalizeArabic(query);
   const matches = products.filter(
     (p) =>
@@ -263,14 +287,23 @@ export function Editor({
   const name = (productId: string | null) =>
     products.find((p) => p.id === productId)?.nameAr;
   const blocker = blockers(data);
+  const rows = data.lines.map((line, index) => ({ line, index }));
+  const needsAttention = (line: Line) =>
+    !line.productId ||
+    line.level === "YELLOW" ||
+    line.level === "RED" ||
+    line.quantity <= 0;
+  const flagged = rows.filter(({ line }) => needsAttention(line));
+  const verified = rows.filter(({ line }) => !needsAttention(line));
   const canSaveDraft =
     !!userId || (online && noteInput.safeParse(noteFields(data)).success);
   const Container = voice ? "section" : "main";
   return (
     <Container className={voice ? "note-desk" : "desk note-desk"}>
       <header>
-        <p>{ar.appName}</p>
-        <h1>{summary ? t.summary : amend ? t.supersede : t.editor}</h1>
+        <h1 ref={heading} tabIndex={-1}>
+          {summary ? t.summary : amend ? t.supersede : t.editor}
+        </h1>
         {!online && <p role="status">{ar.pwa.offline}</p>}
       </header>
       <fieldset disabled={busy} className="fields">
@@ -279,6 +312,7 @@ export function Editor({
             <label>
               {t.customer}
               <select
+                ref={customer}
                 value={data.customerId ?? ""}
                 onChange={(e) =>
                   setData({ ...data, customerId: e.target.value || null })
@@ -294,122 +328,138 @@ export function Editor({
                   ))}
               </select>
             </label>
-            {data.lines.map((line, i) => (
-              <section
-                className={
-                  line.level
-                    ? "line-card review-line " + line.level
-                    : "line-card"
-                }
-                key={line.key}
-              >
-                <div className="line-title">
-                  <h2>
-                    {i + 1}. {name(line.productId) ?? line.spokenText}
+            {[...flagged, ...verified].map(({ line, index: i }, position) => (
+              <div className="review-entry" key={line.key}>
+                {(position === 0 || position === flagged.length) && (
+                  <h2 className="ledger-heading">
+                    {position < flagged.length
+                      ? ar.issueUi.attention
+                      : ar.issueUi.items}
+                    <bdi className="ledger-count">
+                      {position < flagged.length
+                        ? flagged.length
+                        : verified.length}
+                    </bdi>
                   </h2>
-                  <button
-                    className="secondary"
-                    onClick={() => {
-                      setReplacing(line.key);
-                      setQuery("");
-                      setAdding(false);
-                      setActiveOption(-1);
-                      setPickerOpen(true);
-                      picker.current?.focus();
-                    }}
-                  >
-                    {ar.edit}
-                  </button>
-                </div>
-                <MatchOptions
-                  line={line}
-                  choose={(id) => select(id, line.key)}
-                  create={() => {
-                    setReplacing(line.key);
-                    setQuery(line.spokenText ?? "");
-                    setNewName(line.spokenText ?? "");
-                    setAdding(true);
-                    requestAnimationFrame(() =>
-                      productNameInput.current?.focus(),
-                    );
-                  }}
-                />
-                <label>
-                  {t.quantity}
-                  <span className="stepper">
+                )}
+                <section
+                  id={"line-" + line.key}
+                  tabIndex={-1}
+                  className={
+                    line.level
+                      ? "line-card review-line " + line.level
+                      : "line-card"
+                  }
+                >
+                  <div className="line-title">
+                    <h2>
+                      <bdi className="line-index">{i + 1}</bdi>
+                      <bdi>{name(line.productId) ?? line.spokenText}</bdi>
+                    </h2>
                     <button
-                      aria-label={t.quantity + " +"}
-                      onClick={() =>
-                        changeLine(line.key, {
-                          quantity: Math.min(maxQuantity, line.quantity + 1),
-                        })
-                      }
-                    >
-                      +
-                    </button>
-                    <input
-                      dir="ltr"
-                      aria-label={t.quantity}
-                      value={
-                        quantityEntry?.key === line.key
-                          ? quantityEntry.text
-                          : line.quantity || ""
-                      }
-                      onBlur={() => setQuantityEntry(undefined)}
-                      onChange={(e) => {
-                        const text = e.target.value;
-                        setQuantityEntry({ key: line.key, text });
-                        changeLine(line.key, {
-                          quantity: parseNumericQuantity(text) ?? 0,
-                        });
+                      className="secondary"
+                      onClick={() => {
+                        setReplacing(line.key);
+                        setQuery("");
+                        setAdding(false);
+                        setActiveOption(-1);
+                        setPickerOpen(true);
+                        picker.current?.focus();
                       }}
-                    />
-                    <button
-                      aria-label={t.quantity + " −"}
-                      disabled={line.quantity <= 1}
-                      onClick={() =>
-                        changeLine(line.key, { quantity: line.quantity - 1 })
-                      }
                     >
-                      −
+                      {ar.edit}
                     </button>
-                  </span>
-                </label>
-                <RemarkFields
-                  remarks={line.remarks}
-                  redRemark={line.redRemark}
-                  onChange={(patch) => changeLine(line.key, patch)}
-                />
-                <div className="tools">
-                  <button
-                    className="secondary"
-                    disabled={!i}
-                    onClick={() => move(i, -1)}
-                  >
-                    {t.up}
-                  </button>
-                  <button
-                    className="secondary"
-                    disabled={i === data.lines.length - 1}
-                    onClick={() => move(i, 1)}
-                  >
-                    {t.down}
-                  </button>
-                  <button
-                    className="secondary"
-                    onClick={() => {
-                      setData({
-                        ...data,
-                        lines: data.lines.filter((l) => l.key !== line.key),
-                      });
-                      if (replacing === line.key) setReplacing(null);
-                      if (voice) setRemoved({ line, index: i });
+                  </div>
+                  <MatchOptions
+                    line={line}
+                    choose={(id) => select(id, line.key)}
+                    create={() => {
+                      setReplacing(line.key);
+                      setQuery(line.spokenText ?? "");
+                      setNewName(line.spokenText ?? "");
+                      setAdding(true);
+                      requestAnimationFrame(() =>
+                        productNameInput.current?.focus(),
+                      );
                     }}
-                  >
-                    {t.remove}
-                  </button>
-                </div>
-              </section>
+                  />
+                  <label className="line-quantity">
+                    {t.quantity}
+                    <span className="stepper">
+                      <button
+                        aria-label={t.quantity + " +"}
+                        onClick={() =>
+                          changeLine(line.key, {
+                            quantity: Math.min(maxQuantity, line.quantity + 1),
+                          })
+                        }
+                      >
+                        +
+                      </button>
+                      <input
+                        dir="ltr"
+                        aria-label={t.quantity}
+                        value={
+                          quantityEntry?.key === line.key
+                            ? quantityEntry.text
+                            : line.quantity || ""
+                        }
+                        onBlur={() => setQuantityEntry(undefined)}
+                        onChange={(e) => {
+                          const text = e.target.value;
+                          setQuantityEntry({ key: line.key, text });
+                          changeLine(line.key, {
+                            quantity: parseNumericQuantity(text) ?? 0,
+                          });
+                        }}
+                      />
+                      <button
+                        aria-label={t.quantity + " −"}
+                        disabled={line.quantity <= 1}
+                        onClick={() =>
+                          changeLine(line.key, { quantity: line.quantity - 1 })
+                        }
+                      >
+                        −
+                      </button>
+                    </span>
+                  </label>
+                  <RemarkFields
+                    remarks={line.remarks}
+                    redRemark={line.redRemark}
+                    onChange={(patch) => changeLine(line.key, patch)}
+                  />
+                  <div className="tools">
+                    <button
+                      className="secondary"
+                      disabled={!i}
+                      onClick={() => move(i, -1)}
+                    >
+                      {t.up}
+                    </button>
+                    <button
+                      className="secondary"
+                      disabled={i === data.lines.length - 1}
+                      onClick={() => move(i, 1)}
+                    >
+                      {t.down}
+                    </button>
+                    <button
+                      className="secondary"
+                      onClick={() => {
+                        setData({
+                          ...data,
+                          lines: data.lines.filter((l) => l.key !== line.key),
+                        });
+                        if (replacing === line.key) setReplacing(null);
+                        setRemoved({ line, index: i });
+                      }}
+                    >
+                      {t.remove}
+                    </button>
+                  </div>
+                </section>
+              </div>
             ))}
             <section className="picker">
               <h2>{replacing ? t.chooseProduct : t.addLine}</h2>
@@ -606,53 +656,19 @@ export function Editor({
             )}
           </>
         )}
-        <section className="note-table" aria-labelledby="note-preview">
-          <h2 id="note-preview">{t.preview}</h2>
-          <dl>
-            <dt>{ar.notePdf.customer}</dt>
-            <dd>
-              {customers.find((c) => c.id === data.customerId)?.nameAr ??
-                t.choose}
-            </dd>
-            <dt>{ar.notePdf.date}</dt>
-            <dd suppressHydrationWarning>{previewDate.format(new Date())}</dd>
-            {!amend && (
-              <>
-                <dt>{ar.notePdf.number}</dt>
-                <dd>
-                  {summary ? (
-                    <NumberControl value={number} onChange={setNumber} />
-                  ) : (
-                    (number ?? t.numberPending)
-                  )}
-                </dd>
-              </>
-            )}
-          </dl>
-          <table>
-            <thead>
-              <tr>
-                {[...ar.notePdf.headings].reverse().map((h) => (
-                  <th key={h} scope="col">
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {data.lines.map((l, i) => (
-                <tr key={l.key}>
-                  <td>{i + 1}</td>
-                  <td>{name(l.productId) ?? l.spokenText}</td>
-                  <td>{l.quantity}</td>
-                  <td className={l.redRemark ? "red-remark" : undefined}>
-                    {l.remarks}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
+        {summary && (
+          <IssueReview
+            draft={data}
+            customerName={
+              customers.find((customer) => customer.id === data.customerId)
+                ?.nameAr
+            }
+            name={name}
+            amend={amend}
+            number={number}
+            setNumber={setNumber}
+          />
+        )}
         {summary && amend && (
           <label>
             {t.reason}
@@ -663,69 +679,77 @@ export function Editor({
             />
           </label>
         )}
-        {summary ? (
-          <>
-            <button
-              disabled={!online || (amend && !reason.trim())}
-              onClick={() =>
-                run(async () => {
-                  await save(data);
-                  const result = await command(
-                    amend
-                      ? {
-                          action: "supersede",
-                          id: noteId,
-                          fields: noteFields(data),
-                          reason,
-                        }
-                      : {
-                          action: "confirm",
-                          id: currentId.current,
-                          expected: timestamp.current,
-                          number,
-                        },
-                  );
-                  startNavigation(() => {
-                    router.replace("/notes/" + result.id);
-                    router.refresh();
-                  });
-                })
-              }
-            >
-              {amend ? t.supersede : t.confirm}
-            </button>
-            <button className="secondary" onClick={() => setSummary(false)}>
-              {ar.edit}
-            </button>
-          </>
-        ) : (
-          (canConfirm || amend) && (
+        <div className="note-actions">
+          {summary ? (
             <>
-              {!amend && (
+              <button
+                disabled={!online || verifyIssue || (amend && !reason.trim())}
+                onClick={() => run(issue)}
+              >
+                {amend ? t.supersede : t.confirm}
+              </button>
+              {verifyIssue ? (
+                <a
+                  className="shortcut-link"
+                  href={"/notes/" + currentId.current}
+                >
+                  {ar.issueUi.checkStatus}
+                </a>
+              ) : (
                 <button
                   className="secondary"
-                  disabled={!canSaveDraft}
-                  onClick={() => run(() => save(data, true))}
+                  onClick={() => switchReview(false)}
                 >
-                  {t.saveDraft}
+                  {ar.edit}
                 </button>
               )}
-              {blocker && <p id="review-blocker">{blocker}</p>}
-              <button
-                disabled={!online || !!blocker}
-                aria-describedby={blocker ? "review-blocker" : undefined}
-                onClick={() =>
-                  run(async () => {
-                    await save(data);
-                    setSummary(true);
-                  })
-                }
-              >
-                {t.summary}
-              </button>
             </>
-          )
-        )}
+          ) : (
+            (canConfirm || amend) && (
+              <>
+                {!amend && (
+                  <button
+                    className="secondary"
+                    disabled={!canSaveDraft}
+                    onClick={() => run(() => save(data, true))}
+                  >
+                    {t.saveDraft}
+                  </button>
+                )}
+                {blocker && (
+                  <div className="review-blocker" id="review-blocker">
+                    <p>{blocker}</p>
+                    <button
+                      className="secondary"
+                      onClick={() => {
+                        if (!data.customerId) customer.current?.focus();
+                        else if (flagged[0])
+                          document
+                            .getElementById("line-" + flagged[0].line.key)
+                            ?.focus();
+                        else picker.current?.focus();
+                      }}
+                    >
+                      {ar.issueUi.jump}
+                    </button>
+                  </div>
+                )}
+                <button
+                  disabled={!online || !!blocker}
+                  aria-describedby={blocker ? "review-blocker" : undefined}
+                  onClick={() =>
+                    run(async () => {
+                      await save(data);
+                      switchReview(true);
+                    })
+                  }
+                >
+                  {t.summary}
+                </button>
+              </>
+            )
+          )}
+        </div>
       </fieldset>
       <p role="status" className={busy ? "navigation-progress" : undefined}>
         {busy || message === t.waiting ? (

@@ -11,6 +11,7 @@ export function PdfPreview({ id, filename }: { id: string; filename: string }) {
   const [file, setFile] = useState<File | null>(null),
     [ready, setReady] = useState(false),
     [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const url = "/api/notes/" + id + "/pdf";
   useEffect(() => {
     const container = pages.current!;
@@ -56,10 +57,10 @@ export function PdfPreview({ id, filename }: { id: string; filename: string }) {
       void task?.destroy();
       container.replaceChildren();
     };
-  }, [url, filename]);
+  }, [url, filename, attempt]);
   return (
     <section>
-      <div className="tools">
+      <div className="tools issued-actions">
         <button
           disabled={!file}
           onClick={() =>
@@ -68,24 +69,43 @@ export function PdfPreview({ id, filename }: { id: string; filename: string }) {
         >
           {t.share}
         </button>
-        <button disabled={!ready} onClick={() => sender.print()}>
-          {t.print}
-        </button>
         <a
           ref={downloadLink}
-          className="action"
+          className="shortcut-link"
           {...sender.download(url, filename)}
         >
           {t.download}
         </a>
+        <button
+          className="secondary"
+          disabled={!ready}
+          onClick={() => sender.print()}
+        >
+          {t.print}
+        </button>
         <a href={url} target="_blank" rel="noreferrer">
           {t.open}
         </a>
       </div>
       {!ready && (
         <p role="status">
-          {error ? t.error : <PendingIndicator>{t.loading}</PendingIndicator>}
+          {error ? (
+            ar.issueUi.previewFailed
+          ) : (
+            <PendingIndicator>{t.loading}</PendingIndicator>
+          )}
         </p>
+      )}
+      {error && (
+        <button
+          className="secondary"
+          onClick={() => {
+            setError(false);
+            setAttempt(attempt + 1);
+          }}
+        >
+          {ar.errors.retry}
+        </button>
       )}
       <div className="pdf-pages" aria-label={t.preview} ref={pages} />
     </section>

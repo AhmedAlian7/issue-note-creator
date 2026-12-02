@@ -14,7 +14,7 @@ import { removePdfFile, savePdf } from "../pdf-storage";
 type Tx = Prisma.TransactionClient;
 const detail = {
   customer: true,
-  successor: { select: { status: true } },
+  successor: { select: { id: true, status: true } },
   lines: { orderBy: { position: "asc" }, include: { product: true } },
   pdf: { select: { byteSize: true } },
 } as const;

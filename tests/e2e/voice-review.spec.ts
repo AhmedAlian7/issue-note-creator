@@ -63,7 +63,7 @@ test("mobile keeper reviews speech, resolves matches, corrects and issues a PDF"
   await record(page, ar.voice.start);
   await expect(button(t.summary)).toBeEnabled();
   await expect(button(t.confirm)).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: t.preview })).toBeVisible();
+  await expect(page.getByRole("heading", { name: t.preview })).toHaveCount(0);
   await expect(page.getByText(f.green)).toBeVisible();
   await expect(page.getByLabel(t.remarks, { exact: true })).toHaveValue(
     t.defaultRemarks,
@@ -83,8 +83,22 @@ test("mobile keeper reviews speech, resolves matches, corrects and issues a PDF"
   await page.getByLabel(t.remarks, { exact: true }).fill("فندق كارما");
   await page.getByRole("checkbox", { name: t.redRemark }).check();
   await button(t.summary).click();
+  await expect(page.getByRole("heading", { name: t.preview })).toBeVisible();
   await setNumber(page, "1300");
+  const interrupt = async (route: import("@playwright/test").Route) => {
+    if (route.request().postDataJSON().action !== "confirm") {
+      await route.continue();
+      return;
+    }
+    const issued = await route.fetch();
+    expect(issued.ok()).toBe(true);
+    await route.abort();
+  };
+  await page.route("**/api/warehouse", interrupt);
   await button(t.confirm).click();
+  await expect(button(t.confirm)).toBeDisabled();
+  await page.getByRole("link", { name: ar.issueUi.checkStatus }).click();
+  await page.unroute("**/api/warehouse", interrupt);
   await expect(page.locator(".pdf-pages canvas")).toBeVisible({
     timeout: 30000,
   });

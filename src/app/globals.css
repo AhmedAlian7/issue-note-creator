@@ -472,13 +472,13 @@ body {
   overflow-wrap: anywhere;
 }
 .review-line.GREEN {
-  --match: #226144;
+  --match: var(--success);
 }
 .review-line.YELLOW {
-  --match: #835800;
+  --match: var(--warning);
 }
 .review-line.RED {
-  --match: #9e282b;
+  --match: var(--error);
 }
 .match-state {
   color: var(--match);
@@ -618,6 +618,9 @@ body {
 
 .desk .capture-panel .voice-mic {
   min-block-size: clamp(7rem, 14vw, 10rem);
+  inline-size: 100%;
+  aspect-ratio: auto;
+  border-radius: var(--corner);
 }
 
 .capture-alternatives {
@@ -659,6 +662,95 @@ body {
   color: var(--muted);
   font-size: 0.875rem;
   margin-inline-start: 0.35rem;
+}
+
+.intake-desk:has(.note-desk) header,
+.note-desk > header {
+  margin-block-end: 1rem;
+  border-block-end: 1px solid var(--border);
+}
+
+.note-desk > .fields {
+  border: 0;
+  background: none;
+  padding: 0;
+  min-inline-size: 0;
+}
+
+.note-desk .line-card {
+  background: var(--surface);
+  border-inline-end: 0;
+  border-block-end: 0;
+  border-radius: 0;
+  margin-block: 0;
+}
+
+.review-entry > .ledger-heading {
+  margin-block: 0.65rem;
+}
+
+.line-title h2 {
+  display: flex;
+  gap: 0.65rem;
+  align-items: baseline;
+}
+
+.line-index {
+  color: var(--muted);
+  font-size: 0.95rem;
+  min-inline-size: 2ch;
+}
+
+.remark-fields {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.note-desk .note-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  background: var(--paper);
+  border-block-start: 1px solid var(--border);
+  padding-block: 0.6rem;
+}
+
+.note-actions :is(button, a),
+.issued-actions :is(button, a) {
+  min-block-size: 48px;
+  align-content: center;
+}
+
+.review-blocker {
+  flex-basis: 100%;
+  padding: 0.45rem 0.75rem;
+  border-inline-start: 3px solid var(--warning);
+}
+
+@media (min-width: 52.001rem) {
+  .note-desk .line-card {
+    grid-template-columns: minmax(10rem, 13rem) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .line-card > :not(.line-quantity, .remark-fields) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 52rem) {
+  .note-desk .note-actions {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 1;
+    padding-block-end: max(0.6rem, env(safe-area-inset-bottom));
+  }
+
+  .note-desk:focus-within .note-actions:has(.review-blocker),
+  .note-desk:has(:is(input, select, textarea):focus) .note-actions {
+    position: static;
+  }
 }
 
 .shortcut-link {

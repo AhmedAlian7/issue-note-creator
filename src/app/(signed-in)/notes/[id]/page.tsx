@@ -51,6 +51,7 @@ export default async function NotePage(props: PageProps<"/notes/[id]">) {
         noteId={note?.id}
         updatedAt={note?.updatedAt.toISOString()}
         amend={!!amend}
+        userId={allowed(user.role, "note.create") ? user.id : undefined}
         initial={{
           customerId: note?.customerId ?? query.data.customerId ?? "",
           lines:
@@ -83,6 +84,14 @@ export default async function NotePage(props: PageProps<"/notes/[id]">) {
           id={note.id}
           filename={notePdfName(note.number, note.customer.nameAr)}
         />
+      )}
+      {note.number && !hasPdf(note) && (
+        <p role="status">{ar.issueUi.missingPdf}</p>
+      )}
+      {note.successor && note.successor.status !== "DRAFT" && (
+        <Link className="shortcut-link" href={"/notes/" + note.successor.id}>
+          {ar.issueUi.replacement}
+        </Link>
       )}
       {note.voidReason && (
         <p>
