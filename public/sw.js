@@ -1,5 +1,6 @@
-const CACHE = "warehouse-shell-v1";
+const CACHE = "warehouse-shell-v2";
 const SHELL = "/offline";
+const development = new URL(self.location.href).searchParams.has("dev");
 const CORE = [
   "/manifest.webmanifest",
   "/icons/warehouse-192.png",
@@ -31,14 +32,21 @@ function refreshShell() {
 }
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(refreshShell().then(() => self.skipWaiting()));
+  event.waitUntil(
+    development
+      ? self.skipWaiting()
+      : refreshShell().then(() => self.skipWaiting()),
+  );
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
       for (const key of await caches.keys()) {
-        if (key.startsWith("warehouse-shell-") && key !== CACHE)
+        if (
+          key.startsWith("warehouse-shell-") &&
+          (development || key !== CACHE)
+        )
           await caches.delete(key);
       }
       await self.clients.claim();
@@ -47,11 +55,12 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("message", (event) => {
-  if (event.data === "refresh-shell")
+  if (!development && event.data === "refresh-shell")
     event.waitUntil(refreshShell().catch(() => {}));
 });
 
 self.addEventListener("fetch", (event) => {
+  if (development) return;
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;

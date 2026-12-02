@@ -15,11 +15,16 @@ export function RegisterWorker() {
   }, [pathname]);
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
+    // Dev chunks reuse URLs across edits and must stay outside the offline cache.
+    const development = process.env.NODE_ENV === "development";
     void navigator.serviceWorker
-      .register("/sw.js", { updateViaCache: "none" })
+      .register(development ? "/sw.js?dev=1" : "/sw.js", {
+        updateViaCache: "none",
+      })
       .then(() => navigator.serviceWorker.ready)
       .then(({ active }) => {
-        if (navigator.onLine) active?.postMessage("refresh-shell");
+        if (!development && navigator.onLine)
+          active?.postMessage("refresh-shell");
       })
       .catch(() => {});
   }, []);
