@@ -165,8 +165,10 @@ test("keeper types, issues, previews and downloads the numbered PDF on a phone",
   await page.getByRole("button", { name: t.print }).click();
   await expect(page.locator("body")).toHaveAttribute("data-printed", "true");
   await page.getByRole("main").getByRole("link", { name: t.archive }).click();
-  const status = page.getByLabel(t.status, { exact: true });
+  const status = page.getByRole("combobox", { name: t.status, exact: true });
   await expect(status).toHaveValue("CONFIRMED");
+  await page.getByLabel(t.search).fill("عبارة بلا نتائج");
+  await expect(page.getByText(ar.issueUi.noMatches)).toBeVisible();
   await page.getByLabel(t.search).fill("المدخل");
   await expect(page).toHaveURL(/\bq=/);
   await expect(
@@ -174,6 +176,7 @@ test("keeper types, issues, previews and downloads the numbered PDF on a phone",
   ).toBeVisible();
   await page.getByLabel(t.search).fill(String(expected));
   await page.getByRole("button", { name: ar.search }).click();
+  await expect(page).toHaveURL(new RegExp("/archive\\?q=" + expected + "$"));
   await expect(
     page.getByRole("link", { name: new RegExp(customer.nameAr) }),
   ).toBeVisible();
