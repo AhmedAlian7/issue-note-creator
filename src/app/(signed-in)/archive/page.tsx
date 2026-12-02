@@ -1,5 +1,6 @@
 import { guard } from "@/server/session";
-import { listNotes, noteCatalog } from "@/server/notes";
+import { archivePageSize, listNotes, noteCatalog } from "@/server/notes";
+import Link from "@/app/brand/pending-link";
 import { filters } from "@/lib/note-filters";
 import { ArchiveSearch } from "./archive-search";
 import { ar } from "@/lib/i18n";
@@ -23,6 +24,12 @@ export default async function Archive({ searchParams }: PageProps<"/archive">) {
       : [],
     noteCatalog(user),
   ]);
+  const page = rows.slice(0, archivePageSize);
+  const last = page.at(-1);
+  const next = new URLSearchParams(query);
+  if (last) next.set("before", last.createdAt.toISOString() + "|" + last.id);
+  const first = new URLSearchParams(query);
+  first.delete("before");
   return (
     <main className="desk archive-desk">
       <header>
@@ -78,10 +85,32 @@ export default async function Archive({ searchParams }: PageProps<"/archive">) {
       {parsed.success ? (
         <section className="ledger-section archive-results">
           <NoteList
-            rows={rows}
+            rows={page}
             archiveQuery={query}
             empty={query ? ar.issueUi.noMatches : ar.empty}
           />
+          {(f.before || rows.length > archivePageSize) && (
+            <nav className="tools" aria-label={ar.issueUi.archivePages}>
+              {f.before && (
+                <Link
+                  className="shortcut-link"
+                  href={"/archive?" + first}
+                  prefetch={false}
+                >
+                  {ar.issueUi.archiveFirst}
+                </Link>
+              )}
+              {rows.length > archivePageSize && (
+                <Link
+                  className="shortcut-link"
+                  href={"/archive?" + next}
+                  prefetch={false}
+                >
+                  {ar.issueUi.archiveNext}
+                </Link>
+              )}
+            </nav>
+          )}
         </section>
       ) : (
         <p role="alert">{ar.invalid}</p>

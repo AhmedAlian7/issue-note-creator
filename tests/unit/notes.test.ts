@@ -11,6 +11,7 @@ import {
   listNotes,
   getNote,
   archiveStatus,
+  archivePageSize,
   NoteConflict,
 } from "@/server/notes";
 import { renderNotePdf } from "@/pdf/render-note-pdf";
@@ -19,6 +20,45 @@ import { NoteNumberTaken } from "@/server/counter";
 vi.mock("@/pdf/render-note-pdf", () => ({
   renderNotePdf: vi.fn(async () => Buffer.from("%PDF-test")),
 }));
+it("pages filtered keeper notes in stable order when creation dates tie", async () => {
+  const [keeper, other] = await db.user.createManyAndReturn({
+    data: ["archive-keeper", "archive-other"].map((username) => ({
+      username,
+      name: username,
+      role: "KEEPER",
+    })),
+  });
+  const customer = await db.customer.create({
+    data: { nameAr: "عميل اختبار الأرشيف" },
+  });
+  const createdAt = new Date("2026-11-30T12:00:00.000Z");
+  const notes = await db.issueNote.createManyAndReturn({
+    data: Array.from({ length: archivePageSize + 3 }, (_, index) => ({
+      createdById: index === 0 ? other.id : keeper.id,
+      customerId: customer.id,
+      date: createdAt,
+      createdAt,
+    })),
+  });
+  const filter = { status: "DRAFT", q: customer.nameAr };
+  const first = await listNotes(keeper, filter);
+  expect(first).toHaveLength(archivePageSize + 1);
+  const edge = first[archivePageSize - 1];
+  const second = await listNotes(keeper, {
+    ...filter,
+    before: edge.createdAt.toISOString() + "|" + edge.id,
+  });
+  expect(
+    [...first.slice(0, archivePageSize), ...second].map((note) => note.id),
+  ).toEqual(
+    notes
+      .filter((note) => note.createdById === keeper.id)
+      .map((note) => note.id)
+      .sort()
+      .reverse(),
+  );
+});
+
 it("rolls back failed issuance and serializes twenty full confirmations", async () => {
   const keeper = await db.user.create({
     data: {

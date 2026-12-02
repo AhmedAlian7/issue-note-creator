@@ -6,6 +6,18 @@ export const filters = z
     from: z.iso.date().optional(),
     to: z.iso.date().optional(),
     productId: id.optional(),
+    before: z
+      .string()
+      .max(160)
+      .refine((value) => {
+        const [date, key, extra] = value.split("|");
+        return (
+          z.iso.datetime().safeParse(date).success &&
+          !!key &&
+          extra === undefined
+        );
+      })
+      .optional(),
     status: z
       .enum(["ALL", "DRAFT", "CONFIRMED", "SUPERSEDED", "VOIDED"])
       .optional(),

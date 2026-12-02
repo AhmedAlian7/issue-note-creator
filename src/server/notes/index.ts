@@ -334,6 +334,8 @@ export async function getNote(actor: Actor, key: string) {
     return note;
   });
 }
+export const archivePageSize = 25;
+
 export async function listNotes(actor: Actor, input: unknown = {}) {
   authorize(actor, "note.read");
   const f = filters.parse(input);
@@ -341,6 +343,8 @@ export async function listNotes(actor: Actor, input: unknown = {}) {
     f.q?.replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 1632)),
   );
   const issuedSuccessor = { is: { status: { not: "DRAFT" as const } } };
+  const [date, key] = f.before?.split("|") ?? [];
+  const before = date ? new Date(date) : undefined;
   return db.$transaction(async (tx) => {
     const rows = await tx.issueNote.findMany({
       where: {
@@ -361,6 +365,16 @@ export async function listNotes(actor: Actor, input: unknown = {}) {
           lte: f.to ? new Date(f.to) : undefined,
         },
         lines: f.productId ? { some: { productId: f.productId } } : undefined,
+        AND: before
+          ? [
+              {
+                OR: [
+                  { createdAt: { lt: before } },
+                  { createdAt: before, id: { lt: key } },
+                ],
+              },
+            ]
+          : undefined,
         OR: f.q
           ? [
               { customer: { nameAr: { contains: f.q, mode: "insensitive" } } },
@@ -376,15 +390,36 @@ export async function listNotes(actor: Actor, input: unknown = {}) {
           : undefined,
       },
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      include: {
-        customer: true,
+      take: archivePageSize + 1,
+      select: {
+        id: true,
+        number: true,
+        status: true,
+        date: true,
+        createdAt: true,
+        source: true,
+        version: true,
+        pdfPath: true,
+        customer: { select: { nameAr: true } },
         successor: { select: { status: true } },
-        _count: { select: { lines: true } },
         pdf: { select: { byteSize: true } },
       },
     });
+    const counts = rows.length
+      ? await tx.noteLine.groupBy({
+          by: ["noteId"],
+          where: { noteId: { in: rows.map((row) => row.id) } },
+          _count: { _all: true },
+        })
+      : [];
+    const countByNote = new Map(
+      counts.map((row) => [row.noteId, row._count._all]),
+    );
     await audit(tx, actor.id, "list", "IssueNote", "archive", undefined, f);
-    return rows;
+    return rows.map((row) => ({
+      ...row,
+      _count: { lines: countByNote.get(row.id) ?? 0 },
+    }));
   });
 }
 export async function noteCatalog(actor: Actor) {
