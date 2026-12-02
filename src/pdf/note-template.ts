@@ -45,32 +45,48 @@ function escape(value: string) {
     .replaceAll(">", "&gt;");
 }
 const cache = new Map<string, string>();
+const assetBytes = new Map<string, Buffer>();
+export function readPdfAsset(file: string) {
+  const cached = assetBytes.get(file);
+  if (cached) return cached;
+  const roots = [
+    process.cwd(),
+    join(process.cwd(), ".next", "standalone"),
+    join(process.cwd(), "..", ".."),
+  ];
+  for (const root of roots) {
+    try {
+      const bytes = readFileSync(join(root, "src/pdf", file));
+      assetBytes.set(file, bytes);
+      return bytes;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    }
+  }
+  throw new Error("Missing PDF asset: " + file);
+}
+
 function asset(file: string, type: string) {
   let url = cache.get(file);
   if (!url) {
-    const roots = [
-      process.cwd(),
-      join(process.cwd(), ".next", "standalone"),
-      join(process.cwd(), "..", ".."),
-    ];
-    let bytes: Buffer | undefined;
-    for (const root of roots) {
-      try {
-        bytes = readFileSync(join(root, "src/pdf", file));
-        break;
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-      }
-    }
-    if (!bytes) throw new Error("Missing PDF asset: " + file);
-    url = "data:" + type + ";base64," + bytes.toString("base64");
+    url = "data:" + type + ";base64," + readPdfAsset(file).toString("base64");
     cache.set(file, url);
   }
   return url;
 }
-function font(family: string, file: string, weight = 400) {
-  return `@font-face{font-family:'${family}';font-weight:${weight};src:url('${asset("fonts/" + file, "application/octet-stream")}')}`;
-}
+const fonts = [
+  ["Hacen", "Hacen Tunisia.ttf", 400],
+  ["CambriaNote", "cambria.ttc", 400],
+  ["TimesBold", "timesbd.ttf", 700],
+  ["Aptos", "Aptos-Regular.ttf", 400],
+  ["Aptos", "Aptos-Bold.ttf", 700],
+] as const;
+export const pdfFontFiles = new Map(
+  fonts.map(([, file]) => [
+    "https://pdf-assets.invalid/" + encodeURIComponent(file),
+    "fonts/" + file,
+  ]),
+);
 // SVG coordinates are PDF points from the top left. The text y coordinate is its baseline.
 function textAt(
   x: number,
@@ -224,13 +240,27 @@ function sheet(note: Note | null, index: number, total: number) {
   <image class="qr" x="514.4" y="781.717" width="48.05" height="48" preserveAspectRatio="none" href="${qr}"/>
   </svg></section>`;
 }
-export function noteTemplate(data: NoteData | DraftNoteData | null) {
-  const note = data === null
-    ? null
-    : data.number === null ? draftNoteSchema.parse(data) : noteSchema.parse(data);
+export function noteTemplate(
+  data: NoteData | DraftNoteData | null,
+  inlineFonts = true,
+) {
+  const note =
+    data === null
+      ? null
+      : data.number === null
+        ? draftNoteSchema.parse(data)
+        : noteSchema.parse(data);
   const pages = Math.max(1, Math.ceil((note?.lines.length ?? 0) / 10));
+  const fontStyles = fonts
+    .map(([family, file, weight]) => {
+      const url = inlineFonts
+        ? asset("fonts/" + file, "application/octet-stream")
+        : "https://pdf-assets.invalid/" + encodeURIComponent(file);
+      return `@font-face{font-family:'${family}';font-weight:${weight};src:url('${url}')}`;
+    })
+    .join("");
   return `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><style>
-    ${font("Hacen", "Hacen Tunisia.ttf")}${font("CambriaNote", "cambria.ttc")}${font("TimesBold", "timesbd.ttf", 700)}${font("Aptos", "Aptos-Regular.ttf")}${font("Aptos", "Aptos-Bold.ttf", 700)}
+    ${fontStyles}
     text{text-rendering:geometricPrecision}@page{size:595.32pt 841.92pt;margin:0}*{margin:0;padding:0}body{direction:ltr}section{width:595.32pt;break-after:page;direction:ltr}section:last-child{break-after:auto}section>svg{display:block;width:100%;height:841.92pt}</style><body>${Array.from({ length: pages }, (_, i) => sheet(note, i, pages)).join("")}<script>
   // Word crops the supplied JPEG and samples the 48 pt print frame at 200 dpi.
   window.printImagesReady = (async () => {

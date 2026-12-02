@@ -1,4 +1,5 @@
 import type { Browser, BrowserContext } from "playwright";
+import { pdfFontFiles, readPdfAsset } from "./note-template";
 
 const launchTimeout = 15_000;
 const renderTimeout = 25_000;
@@ -96,6 +97,15 @@ export async function renderWithChromium(html: string): Promise<Uint8Array> {
           throw new Error("Chromium context expired");
         }
         context = created;
+        await context.route("https://pdf-assets.invalid/**", (route) => {
+          const file = pdfFontFiles.get(route.request().url());
+          if (!file) return route.abort();
+          return route.fulfill({
+            body: readPdfAsset(file),
+            contentType: "application/octet-stream",
+            headers: { "access-control-allow-origin": "*" },
+          });
+        });
         const page = await context.newPage();
         await page.setContent(html, { waitUntil: "load" });
         await page.evaluate("window.printImagesReady");

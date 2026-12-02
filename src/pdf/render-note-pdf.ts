@@ -56,9 +56,10 @@ async function cloudflarePdf(html: string): Promise<Uint8Array> {
 }
 
 export async function renderNotePdf(data: NoteData | null): Promise<Buffer> {
-  const html = noteTemplate(data);
+  const renderer = rendererName();
+  const html = noteTemplate(data, renderer === "cloudflare");
   const raw = await withRenderSlot(() =>
-    rendererName() === "cloudflare" ? cloudflarePdf(html) : renderWithChromium(html),
+    renderer === "cloudflare" ? cloudflarePdf(html) : renderWithChromium(html),
   );
   const pdf = await PDFDocument.load(raw);
   // Chromium rounds the paper size to its print grid. Keep the original top-left origin.
