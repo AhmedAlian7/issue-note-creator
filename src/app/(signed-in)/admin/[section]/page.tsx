@@ -5,7 +5,7 @@ import { SearchForm } from "@/app/brand/search-form";
 import { ar } from "@/lib/i18n";
 import { listCatalog } from "@/server/catalog-list";
 import { guard } from "@/server/session";
-import { CatalogForm, StateButton } from "../../catalog-forms";
+import { CatalogForm, StateButton } from "@/app/catalog-forms";
 const sections = {
   products: ["product", "product.manage", "addProduct"],
   customers: ["customer", "customer.manage", "addCustomer"],

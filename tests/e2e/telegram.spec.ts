@@ -44,7 +44,7 @@ test("admin generates a one-time link and revokes keeper access", async ({
   await page.getByRole("button", { name: ar.loginContinue }).click();
   await page.getByLabel(ar.pin).fill("12345");
   await page.getByRole("button", { name: ar.login }).click();
-  await page.waitForURL("**/workspace");
+  await page.waitForURL("**/admin/products");
   if (isMobile) await page.locator(".brand-mobile-nav summary").click();
   await page.getByRole("link", { name: ar.telegram.title }).click();
   await expect(page.getByRole("heading", { name: ar.telegram.webhook })).toBeVisible();
@@ -96,7 +96,7 @@ test("admin generates a one-time link and revokes keeper access", async ({
   });
 
   await page.goto("/admin/telegram/quality");
-  await page.waitForURL("**/workspace");
+  await page.waitForURL("**/admin/products");
   await page.goto("/settings");
   await expect(
     page.getByRole("heading", { name: ar.telegram.settings }),
@@ -193,7 +193,7 @@ test("owner sees a simulated day of conversations and confirmations by source", 
   await page.getByRole("button", { name: ar.loginContinue }).click();
   await page.getByLabel(ar.pin).fill("12345");
   await page.getByRole("button", { name: ar.login }).click();
-  await page.waitForURL("**/workspace");
+  await page.waitForURL("**/dashboard");
   await page.getByRole("button", { name: ar.flow.skip }).click();
   if (isMobile) await page.locator(".brand-mobile-nav summary").click();
   await page.getByRole("link", { name: ar.quality.title }).click();

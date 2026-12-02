@@ -15,8 +15,8 @@ import { ar } from "@/lib/i18n";
 import { noteInput } from "@/lib/inputs";
 import { normalizeArabic } from "@/lib/note-filters";
 import { maxQuantity, parseNumericQuantity } from "@/lib/quantity";
-import { useOnline } from "../pwa/connectivity";
-import { deleteDraft, putDraft } from "../pwa/drafts";
+import { useOnline } from "@/app/pwa/connectivity";
+import { deleteDraft, putDraft } from "@/app/pwa/drafts";
 import { SpeechTools } from "../voice/speech-tools";
 import {
   blockers,

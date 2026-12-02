@@ -200,6 +200,12 @@ export const ar = {
   },
   navigation: {
     menu: "القائمة",
+    skip: "انتقل إلى المحتوى",
+    dispatch: "أذون الصرف",
+    catalog: "الكتالوج",
+    management: "الإدارة",
+    integrations: "التكاملات",
+    manual: "إدخال يدوي",
     recordHint: "قل اسم العميل والأصناف والكميات، ثم راجع الإذن قبل التأكيد.",
   },
   username: "اسم المستخدم",

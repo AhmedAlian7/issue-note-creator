@@ -11,6 +11,9 @@
   --muted: #5d5b57;
   --error: #932b42;
   --focus: #75644d;
+  --success: #226144;
+  --warning: #835800;
+  --sync: #31516f;
   --corner: 4px;
 }
 
@@ -505,7 +508,8 @@ body {
   position: sticky;
   top: 0;
   align-self: start;
-  min-height: 100dvh;
+  height: 100dvh;
+  overflow-y: auto;
   padding: 1.5rem 1rem;
   background: var(--surface);
   border-inline-end: 1px solid var(--border);
@@ -515,6 +519,39 @@ body {
   display: grid;
   gap: 0.25rem;
   margin-block-start: 1.5rem;
+}
+
+.brand-skip {
+  position: fixed;
+  inset: 0 auto auto 0;
+  translate: 0 -110%;
+  z-index: 20;
+  padding: 0.85rem 1rem;
+  background: var(--graphite);
+  color: var(--surface);
+}
+
+.brand-skip:focus {
+  translate: none;
+}
+
+.brand-nav-group {
+  display: grid;
+  gap: 0.15rem;
+  padding-block-end: 0.65rem;
+}
+
+.brand-nav-group > span,
+.brand-account > span {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.brand-sidebar nav a,
+.brand-mobile-nav summary,
+.brand-account button {
+  min-block-size: 48px;
+  align-content: center;
 }
 
 .brand-sidebar nav a,
@@ -561,7 +598,67 @@ body {
 
 .workspace-notes {
   display: grid;
-  gap: 1rem;
+  gap: 1.5rem;
+  margin-block-start: 1.5rem;
+}
+
+.intake-desk.desk {
+  max-inline-size: 64rem;
+}
+
+.intake-desk header {
+  margin-block-end: 0;
+  border-block-end: 0;
+}
+
+.capture-panel {
+  margin-block-start: 0;
+  padding: clamp(0.75rem, 3vw, 1.5rem);
+}
+
+.desk .capture-panel .voice-mic {
+  min-block-size: clamp(7rem, 14vw, 10rem);
+}
+
+.capture-alternatives {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.capture-alternatives > * {
+  flex: 1 0 10rem;
+  min-block-size: 48px;
+  text-align: center;
+  align-content: center;
+}
+
+.capture-panel output:empty {
+  display: none;
+}
+
+.ledger-section {
+  border-block-start: 1px solid var(--border);
+  padding-block-start: 0.85rem;
+}
+
+.draft-queue {
+  margin-block-start: 1.5rem;
+}
+
+.draft-queue li {
+  padding-block: 0.65rem;
+  border-block-end: 1px solid var(--border);
+}
+
+.draft-queue [role="status"] {
+  color: var(--sync);
+}
+
+.ledger-count {
+  color: var(--muted);
+  font-size: 0.875rem;
+  margin-inline-start: 0.35rem;
 }
 
 .shortcut-link {
@@ -605,7 +702,8 @@ body {
     position: relative;
     align-items: center;
     justify-content: space-between;
-    min-height: auto;
+    height: auto;
+    overflow: visible;
     padding: 0.5rem 1rem;
     border-inline-end: 0;
     border-block-end: 1px solid var(--border);
@@ -630,6 +728,8 @@ body {
     z-index: 2;
     inset: calc(100% - 1px) 0 auto;
     margin: 0;
+    max-block-size: calc(100dvh - 5rem);
+    overflow-y: auto;
     padding: 0.75rem 1rem;
     background: var(--surface);
     border-block-end: 1px solid var(--border);

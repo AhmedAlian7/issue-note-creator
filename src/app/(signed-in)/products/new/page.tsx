@@ -1,5 +1,5 @@
 import Link from "@/app/brand/pending-link";
-import { CatalogForm } from "../../catalog-forms";
+import { CatalogForm } from "@/app/catalog-forms";
 import { guard } from "@/server/session";
 import { ar } from "@/lib/i18n";
 export default async function NewProduct({

@@ -5,8 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { PendingIndicator } from "@/app/brand/pending-indicator";
 import { ar } from "@/lib/i18n";
 import type { VoiceResult } from "@/ai/pipeline";
-import { enqueue, sendVoice } from "../pwa/drafts";
-import { useOnline } from "../pwa/connectivity";
+import { enqueue, sendVoice } from "@/app/pwa/drafts";
+import { useOnline } from "@/app/pwa/connectivity";
 import { capture } from "./capture";
 
 const labels = ar.voice;
@@ -15,6 +15,7 @@ type Props = {
   localOnly?: boolean;
   onResult: (result: VoiceResult) => void;
   label?: string;
+  alternative?: React.ReactNode;
   correction?: {
     current: EditContext;
     apply: (result: Awaited<ReturnType<typeof processEdit>>) => void;
@@ -26,6 +27,7 @@ export function VoiceRecorder({
   correction,
   userId,
   localOnly,
+  alternative,
 }: Props) {
   const online = useOnline();
   const [stored, setStored] = useState(false);
@@ -140,7 +142,7 @@ export function VoiceRecorder({
   const recording = state === "recording" || state === "paused";
   const seconds = Math.floor(meter.ms / 1000);
   return (
-    <div className="fields">
+    <div className={alternative ? "fields capture-panel" : "fields"}>
       <button
         className={label ? "voice-small" : "voice-mic"}
         disabled={!recording && state !== "idle"}
@@ -192,14 +194,17 @@ export function VoiceRecorder({
           {state === "paused" ? labels.resume : labels.pause}
         </button>
       )}
-      <button
-        className="secondary"
-        aria-expanded={typing}
-        disabled={state !== "idle"}
-        onClick={() => setTyping(!typing)}
-      >
-        {ar.flow.type}
-      </button>
+      <div className="capture-alternatives">
+        <button
+          className="secondary"
+          aria-expanded={typing}
+          disabled={state !== "idle"}
+          onClick={() => setTyping(!typing)}
+        >
+          {ar.flow.type}
+        </button>
+        {state === "idle" && alternative}
+      </div>
       {typing && (
         <>
           <label>

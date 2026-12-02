@@ -3,6 +3,7 @@ import { redirectToApp } from "./app-redirect";
 import { db } from "./db";
 import { digest } from "./auth";
 import { allowed, type Action } from "./permissions";
+import { workspaceHome } from "@/lib/workspace-home";
 export const cookieName = "__Host-warehouse";
 export async function currentUser() {
   const token = (await cookies()).get(cookieName)?.value;
@@ -21,6 +22,7 @@ export async function currentUser() {
 export async function guard(action: Action) {
   const actor = await currentUser();
   if (!actor) return redirectToApp("/login");
-  if (!allowed(actor.role, action)) return redirectToApp("/workspace");
+  if (!allowed(actor.role, action))
+    return redirectToApp(workspaceHome(actor.role));
   return actor;
 }

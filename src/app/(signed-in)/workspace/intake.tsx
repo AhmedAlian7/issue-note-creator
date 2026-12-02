@@ -7,25 +7,21 @@ import { ar } from "@/lib/i18n";
 import { recentNotes, duplicateNote, noteCatalog } from "@/server/notes";
 import { redirectToApp } from "@/server/app-redirect";
 import { NoteList } from "../notes/note-list";
-export default async function Workspace() {
+
+export async function NoteIntake({ voiceShortcut = false }: { voiceShortcut?: boolean }) {
   const user = await guard("workspace");
   const recent = allowed(user.role, "note.create")
     ? await recentNotes(user)
     : null;
+  if (!recent && !voiceShortcut) return redirectToApp("/admin/products");
   const header = (
     <header>
-      <p>
-        <bdi>{user.name}</bdi> · {ar[user.role]}
-      </p>
-      <h1>{ar.workspace}</h1>
-      {recent && <p>{ar.navigation.recordHint}</p>}
+      <h1>{recent ? ar.notes.newNote : ar.voice.title}</h1>
+      <p>{ar.navigation.recordHint}</p>
     </header>
   );
   const shortcuts = recent && (
     <div className="workspace-notes">
-      <Link className="action new-note" href="/notes/new">
-        {ar.notes.newNote}
-      </Link>
       {!!recent.customers.length && (
         <section>
           <h2>{ar.notes.shortcuts}</h2>
@@ -42,7 +38,7 @@ export default async function Workspace() {
           </div>
         </section>
       )}
-      <section className="fields">
+      <section className="ledger-section">
         <h2>{ar.notes.recent}</h2>
         {recent.rows[0] && (
           <form
@@ -62,19 +58,12 @@ export default async function Workspace() {
       </section>
     </div>
   );
-  const catalog = recent ? await noteCatalog(user) : null;
+  const catalog = await noteCatalog(user);
   return (
-    <main className="desk">
-      {catalog ? (
-        <VoiceFlow userId={user.id} header={header} {...catalog}>
-          {shortcuts}
-        </VoiceFlow>
-      ) : (
-        <>
-          {header}
-          <Link href="/voice">{ar.voice.title}</Link>
-        </>
-      )}
+    <main className="desk intake-desk">
+      <VoiceFlow userId={user.id} header={header} canConfirm={!!recent} {...catalog}>
+        {shortcuts}
+      </VoiceFlow>
     </main>
   );
 }

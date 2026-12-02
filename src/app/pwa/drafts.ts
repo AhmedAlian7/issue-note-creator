@@ -1,5 +1,5 @@
 import type { VoiceResult } from "@/ai/pipeline";
-import type { Draft } from "../voice/review-model";
+import type { Draft } from "@/app/(signed-in)/voice/review-model";
 
 export type EditorDraft = {
   data: Draft;

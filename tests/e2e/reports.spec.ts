@@ -25,7 +25,7 @@ test("owner saves a Cairo schedule and sends a report to MailHog", async ({
   await page.getByRole("button", { name: ar.loginContinue }).click();
   await page.getByLabel(ar.pin).fill("12345");
   await page.getByRole("button", { name: ar.login }).click();
-  await page.waitForURL("**/workspace");
+  await page.waitForURL("**/dashboard");
   await page.goto("/settings");
   const daily = page.getByRole("group", { name: t.daily });
   await daily.getByLabel(t.time).fill("21:45");

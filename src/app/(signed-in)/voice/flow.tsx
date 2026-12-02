@@ -1,8 +1,9 @@
 "use client";
-import { keeperKey, type EditorDraft } from "../pwa/drafts";
-import { useOnline } from "../pwa/connectivity";
-import { WaitingDrafts } from "../pwa/waiting-drafts";
+import { keeperKey, type EditorDraft } from "@/app/pwa/drafts";
+import { useOnline } from "@/app/pwa/connectivity";
+import { WaitingDrafts } from "@/app/pwa/waiting-drafts";
 import { ar } from "@/lib/i18n";
+import Link from "@/app/brand/pending-link";
 import { useEffect, useState } from "react";
 import { VoiceRecorder } from "./recorder";
 import { FirstHelp } from "./help";
@@ -72,15 +73,24 @@ export function VoiceFlow({
           {header}
           <VoiceRecorder
             userId={canConfirm ? userId : undefined}
+            alternative={canConfirm && (
+              <Link className="shortcut-link" href="/notes/new">{ar.navigation.manual}</Link>
+            )}
             onResult={(r) => {
               setDraft({ data: fromSpeech(r) });
               window.scrollTo(0, 0);
             }}
           />
-          {children}
+          {canConfirm && (
+            <nav className="tools intake-links" aria-label={ar.navigation.dispatch}>
+              <a className="shortcut-link" href="#pending-drafts">{ar.pwa.waiting}</a>
+              <Link className="shortcut-link" href="/archive">{ar.notes.archive}</Link>
+            </nav>
+          )}
         </>
       )}
       <div hidden={!!draft}>{waiting}</div>
+      {!draft && children}
     </>
   );
 }
