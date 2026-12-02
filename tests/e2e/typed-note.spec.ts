@@ -30,7 +30,7 @@ test("keeper types, issues, previews and downloads the numbered PDF on a phone",
   await page.getByLabel(ar.pin).fill("12345");
   await page.getByRole("button", { name: ar.login }).click();
   await page.getByRole("button", { name: ar.flow.skip }).click();
-  await page.getByRole("link", { name: t.newNote }).click();
+  await page.getByRole("link", { name: ar.navigation.manual }).click();
   await page
     .getByRole("combobox", { name: t.customer, exact: true })
     .selectOption(customer.id);
@@ -200,7 +200,9 @@ test("keeper types, issues, previews and downloads the numbered PDF on a phone",
   });
   await page.goto(originalUrl);
   await expect(page.getByText(new RegExp(t.SUPERSEDED))).toBeVisible();
-  await expect(page.getByRole("link", { name: ar.issueUi.replacement })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: ar.issueUi.replacement }),
+  ).toBeVisible();
   await expect(page.getByRole("link", { name: t.editConfirmed })).toHaveCount(
     0,
   );

@@ -35,7 +35,10 @@ const cairo = new Intl.DateTimeFormat("en-CA", {
 const today = () => new Date(cairo.format(new Date()) + "T00:00:00Z");
 const scope = (actor: Actor) =>
   actor.role === "KEEPER" ? { createdById: actor.id } : {};
-export function archiveStatus(note: Pick<Note, "status" | "successor">) {
+export function archiveStatus(note: {
+  status: Note["status"];
+  successor: Pick<NonNullable<Note["successor"]>, "status"> | null;
+}) {
   return note.status === "CONFIRMED" &&
     note.successor &&
     note.successor.status !== "DRAFT"

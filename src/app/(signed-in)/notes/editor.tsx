@@ -14,7 +14,6 @@ import { PendingIndicator } from "@/app/brand/pending-indicator";
 import { ar } from "@/lib/i18n";
 import { noteInput } from "@/lib/inputs";
 import { normalizeArabic } from "@/lib/note-filters";
-import { maxQuantity, parseNumericQuantity } from "@/lib/quantity";
 import { useOnline } from "@/app/pwa/connectivity";
 import { deleteDraft, putDraft } from "@/app/pwa/drafts";
 import { SpeechTools } from "../voice/speech-tools";
@@ -24,10 +23,9 @@ import {
   type Item,
   type Line,
 } from "../voice/review-model";
-import { MatchOptions } from "../voice/match-options";
 import { command, CommandError } from "./command";
 import { IssueReview } from "./issue-review";
-import { RemarkFields } from "./remark-fields";
+import { NoteLine } from "./note-line";
 const t = ar.notes,
   f = ar.flow;
 type Product = Item & { aliases: string[] };
@@ -79,10 +77,6 @@ export function Editor({
     [message, setMessage] = useState("");
   const [number, setNumber] = useState<number>();
   const [verifyIssue, setVerifyIssue] = useState(false);
-  const [quantityEntry, setQuantityEntry] = useState<{
-    key: string;
-    text: string;
-  }>();
   const [hasDraftUrl, setHasDraftUrl] = useState(false);
   const busy = working || navigating;
   const [query, setQuery] = useState(""),
@@ -342,123 +336,40 @@ export function Editor({
                     </bdi>
                   </h2>
                 )}
-                <section
-                  id={"line-" + line.key}
-                  tabIndex={-1}
-                  className={
-                    line.level
-                      ? "line-card review-line " + line.level
-                      : "line-card"
-                  }
-                >
-                  <div className="line-title">
-                    <h2>
-                      <bdi className="line-index">{i + 1}</bdi>
-                      <bdi>{name(line.productId) ?? line.spokenText}</bdi>
-                    </h2>
-                    <button
-                      className="secondary"
-                      onClick={() => {
-                        setReplacing(line.key);
-                        setQuery("");
-                        setAdding(false);
-                        setActiveOption(-1);
-                        setPickerOpen(true);
-                        picker.current?.focus();
-                      }}
-                    >
-                      {ar.edit}
-                    </button>
-                  </div>
-                  <MatchOptions
-                    line={line}
-                    choose={(id) => select(id, line.key)}
-                    create={() => {
-                      setReplacing(line.key);
-                      setQuery(line.spokenText ?? "");
-                      setNewName(line.spokenText ?? "");
-                      setAdding(true);
-                      requestAnimationFrame(() =>
-                        productNameInput.current?.focus(),
-                      );
-                    }}
-                  />
-                  <label className="line-quantity">
-                    {t.quantity}
-                    <span className="stepper">
-                      <button
-                        aria-label={t.quantity + " +"}
-                        onClick={() =>
-                          changeLine(line.key, {
-                            quantity: Math.min(maxQuantity, line.quantity + 1),
-                          })
-                        }
-                      >
-                        +
-                      </button>
-                      <input
-                        dir="ltr"
-                        aria-label={t.quantity}
-                        value={
-                          quantityEntry?.key === line.key
-                            ? quantityEntry.text
-                            : line.quantity || ""
-                        }
-                        onBlur={() => setQuantityEntry(undefined)}
-                        onChange={(e) => {
-                          const text = e.target.value;
-                          setQuantityEntry({ key: line.key, text });
-                          changeLine(line.key, {
-                            quantity: parseNumericQuantity(text) ?? 0,
-                          });
-                        }}
-                      />
-                      <button
-                        aria-label={t.quantity + " −"}
-                        disabled={line.quantity <= 1}
-                        onClick={() =>
-                          changeLine(line.key, { quantity: line.quantity - 1 })
-                        }
-                      >
-                        −
-                      </button>
-                    </span>
-                  </label>
-                  <RemarkFields
-                    remarks={line.remarks}
-                    redRemark={line.redRemark}
-                    onChange={(patch) => changeLine(line.key, patch)}
-                  />
-                  <div className="tools">
-                    <button
-                      className="secondary"
-                      disabled={!i}
-                      onClick={() => move(i, -1)}
-                    >
-                      {t.up}
-                    </button>
-                    <button
-                      className="secondary"
-                      disabled={i === data.lines.length - 1}
-                      onClick={() => move(i, 1)}
-                    >
-                      {t.down}
-                    </button>
-                    <button
-                      className="secondary"
-                      onClick={() => {
-                        setData({
-                          ...data,
-                          lines: data.lines.filter((l) => l.key !== line.key),
-                        });
-                        if (replacing === line.key) setReplacing(null);
-                        setRemoved({ line, index: i });
-                      }}
-                    >
-                      {t.remove}
-                    </button>
-                  </div>
-                </section>
+                <NoteLine
+                  line={line}
+                  name={name(line.productId)}
+                  index={i}
+                  length={data.lines.length}
+                  onChange={(patch) => changeLine(line.key, patch)}
+                  onEdit={() => {
+                    setReplacing(line.key);
+                    setQuery("");
+                    setAdding(false);
+                    setActiveOption(-1);
+                    setPickerOpen(true);
+                    picker.current?.focus();
+                  }}
+                  onMatch={(id) => select(id, line.key)}
+                  onCreate={() => {
+                    setReplacing(line.key);
+                    setQuery(line.spokenText ?? "");
+                    setNewName(line.spokenText ?? "");
+                    setAdding(true);
+                    requestAnimationFrame(() =>
+                      productNameInput.current?.focus(),
+                    );
+                  }}
+                  onMove={(direction) => move(i, direction)}
+                  onRemove={() => {
+                    setData({
+                      ...data,
+                      lines: data.lines.filter((l) => l.key !== line.key),
+                    });
+                    if (replacing === line.key) setReplacing(null);
+                    setRemoved({ line, index: i });
+                  }}
+                />
               </div>
             ))}
             <section className="picker">
