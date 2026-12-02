@@ -27,35 +27,48 @@ export function Chart({ title, rows }: { title: string; rows: Bucket[] }) {
       <h2>{title}</h2>
       {rows.some((r) => r.units) ? (
         <>
-          <div dir="ltr" style={{ height: 220 }}>
+          <div dir="ltr" aria-hidden="true" style={{ height: 220 }}>
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={rows} margin={{ left: 0, right: 8, bottom: 12 }}>
-                <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                <YAxis allowDecimals={false} width={32} />
+              <BarChart
+                accessibilityLayer={false}
+                data={rows}
+                margin={{ left: 8, right: 0, bottom: 12 }}
+              >
+                <XAxis dataKey="name" reversed tick={{ fontSize: 11 }} />
+                <YAxis orientation="right" width={44} />
                 <Tooltip />
                 <Bar
                   dataKey="units"
                   name={ar.reports.units}
                   fill="var(--graphite)"
                   radius={[4, 4, 0, 0]}
+                  isAnimationActive={false}
                 />
               </BarChart>
             </ResponsiveContainer>
           </div>
           <details>
-            <summary>
-              {ar.reports.notes} · {title}
-            </summary>
+            <summary>{ar.reports.viewData}</summary>
             <table>
+              <caption className="sr-only">{title}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{title}</th>
+                  <th scope="col">{ar.reports.units}</th>
+                  <th scope="col">{ar.reports.total}</th>
+                </tr>
+              </thead>
               <tbody>
                 {rows.map((b, i) => (
                   <tr key={i}>
-                    <th>{b.name}</th>
+                    <th scope="row">
+                      <bdi>{b.name}</bdi>
+                    </th>
                     <td>
-                      {ar.reports.units} {b.units}
+                      <bdi>{b.units}</bdi>
                     </td>
                     <td>
-                      {ar.reports.total} {b.notes}
+                      <bdi>{b.notes}</bdi>
                     </td>
                   </tr>
                 ))}

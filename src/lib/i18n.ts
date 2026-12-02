@@ -229,6 +229,11 @@ export const ar = {
   loginSetPin: "تعيين الرقم السري",
   reports: {
     dashboard: "لوحة تقارير الصرف",
+    overview: "متابعة الصرف",
+    trends: "التقارير والاتجاهات",
+    dateRange: "فترة التقرير",
+    exports: "تنزيل بيانات الفترة",
+    viewData: "عرض البيانات في جدول",
     settings: "إعدادات النظام",
     today: "اليوم",
     week: "هذا الأسبوع",

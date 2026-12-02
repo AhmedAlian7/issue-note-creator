@@ -58,7 +58,11 @@ test("owner saves a Cairo schedule and sends a report to MailHog", async ({
     .toBeGreaterThan(0);
   await page.getByRole("main").getByRole("link", { name: t.dashboard }).click();
   await page.waitForURL("**/dashboard", { timeout: 30000 });
+  await expect(page.getByRole("heading", { name: t.overview })).toBeVisible();
+  await expect(page.getByRole("heading", { name: t.feed })).toBeVisible();
+  await page.getByRole("link", { name: t.trends }).click();
   await expect(page.getByRole("heading", { name: t.dashboard })).toBeVisible();
+  await expect(page.getByRole("heading", { name: t.feed })).toHaveCount(0);
   await expect(page.getByRole("link", { name: t.excel })).toBeVisible();
   for (const label of [t.csv, t.excel]) {
     const href = await page
