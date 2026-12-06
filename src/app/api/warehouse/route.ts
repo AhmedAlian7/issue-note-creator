@@ -15,13 +15,17 @@ import {
   NoteConflict,
 } from "@/server/notes";
 import {
+  customNoteNumber,
   draftTimestamp,
   id,
   noteInput,
-  noteNumber,
   reasonInput,
 } from "@/lib/inputs";
-import { NoteNumberTaken } from "@/server/counter";
+import {
+  nextNoteNumber,
+  NoteNumberTaken,
+  NoteNumberTooLow,
+} from "@/server/counter";
 import { Prisma } from "@/generated/prisma/client";
 import { ar } from "@/lib/i18n";
 import { hasPdf } from "@/server/pdf-storage";
@@ -31,6 +35,7 @@ const command = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("setting"), setting: settingInput }),
   z.strictObject({ action: z.literal("catalog"), command: catalogCommand }),
   z.strictObject({ action: z.literal("create"), fields: noteInput }),
+  z.strictObject({ action: z.literal("nextNumber") }),
   z.strictObject({
     action: z.literal("edit"),
     id,
@@ -41,7 +46,7 @@ const command = z.discriminatedUnion("action", [
     action: z.literal("confirm"),
     id,
     expected: draftTimestamp,
-    number: noteNumber.optional(),
+    number: customNoteNumber.optional(),
   }),
   z.strictObject({ action: z.literal("duplicate"), id }),
   z.strictObject({ action: z.literal("void"), id, reason: reasonInput }),
@@ -62,6 +67,8 @@ export const POST = apiRoute("warehouse", async (request: Request) => {
     return Response.json({ error: ar.invalid }, { status: 400 });
   const c = parsed.data;
   try {
+    if (c.action === "nextNumber")
+      return Response.json({ nextNumber: await nextNoteNumber() });
     if (c.action === "setting") {
       await saveSetting(actor, c.setting);
       return new Response(null, { status: 204 });
@@ -102,6 +109,14 @@ export const POST = apiRoute("warehouse", async (request: Request) => {
       return Response.json({ error: ar.denied }, { status: 403 });
     if (err instanceof NoteNumberTaken)
       return Response.json({ error: ar.notes.numberTaken }, { status: 409 });
+    if (err instanceof NoteNumberTooLow)
+      return Response.json(
+        {
+          error: ar.notes.numberAboveCounter(err.nextNumber),
+          nextNumber: err.nextNumber,
+        },
+        { status: 409 },
+      );
     if (
       err instanceof NoteConflict ||
       (err instanceof Prisma.PrismaClientKnownRequestError &&

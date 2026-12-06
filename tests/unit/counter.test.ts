@@ -2,7 +2,7 @@ import "dotenv/config";
 import { randomUUID } from "node:crypto";
 import { expect, it } from "vitest";
 import { db, type Prisma } from "@/server/db";
-import { allocateNumber } from "@/server/counter";
+import { allocateNumber, nextNoteNumber } from "@/server/counter";
 
 it("serializes 50 concurrent allocations and rolls back an abandoned number", async () => {
   const schema = "counter_" + randomUUID().replaceAll("-", "");
@@ -28,9 +28,11 @@ it("serializes 50 concurrent allocations and rolls back an abandoned number", as
       );
       await tx.$executeRawUnsafe('CREATE TABLE "IssueNote" (number int)');
       await tx.$executeRaw`INSERT INTO "NoteCounter" (id) VALUES (1)`;
+      expect(await nextNoteNumber(tx)).toBe(973);
       expect(await allocateNumber(tx)).toBe(973);
       await tx.$executeRaw`UPDATE "NoteCounter" SET "nextNumber"=NULL`;
       await tx.$executeRaw`INSERT INTO "Setting" VALUES ('numberingStart','1500')`;
+      expect(await nextNoteNumber(tx)).toBe(1500);
     });
     await expect(
       isolated(async (tx) => {

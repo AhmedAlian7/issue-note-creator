@@ -11,16 +11,18 @@ export function IssueReview({
   draft,
   customerName,
   name,
-  amend,
+  nextNumber,
   number,
   setNumber,
+  online,
 }: {
   draft: Draft;
   customerName?: string;
   name: (productId: string | null) => string | undefined;
-  amend?: boolean;
+  nextNumber?: number;
   number?: number;
   setNumber: (number: number | undefined) => void;
+  online: boolean;
 }) {
   return (
     <section className="note-table" aria-labelledby="note-preview">
@@ -30,11 +32,16 @@ export function IssueReview({
         <dd>{customerName ?? t.choose}</dd>
         <dt>{ar.notePdf.date}</dt>
         <dd suppressHydrationWarning>{previewDate.format(new Date())}</dd>
-        {!amend && (
+        {nextNumber !== undefined && (
           <>
             <dt>{ar.notePdf.number}</dt>
             <dd>
-              <NumberControl value={number} onChange={setNumber} />
+              <NumberControl
+                nextNumber={nextNumber}
+                value={number}
+                onChange={setNumber}
+                disabled={!online}
+              />
             </dd>
           </>
         )}

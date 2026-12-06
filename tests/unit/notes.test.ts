@@ -16,7 +16,7 @@ import {
 } from "@/server/notes";
 import { renderNotePdf } from "@/pdf/render-note-pdf";
 import { Denied } from "@/server/permissions";
-import { NoteNumberTaken } from "@/server/counter";
+import { nextNoteNumber, NoteNumberTooLow } from "@/server/counter";
 vi.mock("@/pdf/render-note-pdf", () => ({
   renderNotePdf: vi.fn(async () => Buffer.from("%PDF-test")),
 }));
@@ -197,11 +197,23 @@ it("rolls back failed issuance and serializes twenty full confirmations", async 
     version: 1,
   });
 
-  const requested = (await counter()).nextNumber!;
+  const next = (await counter()).nextNumber!;
+  expect(await nextNoteNumber()).toBe(next);
+  const requested = next + 10;
   const [first, second] = await Promise.all([
     createDraft(keeper, fields),
     createDraft(keeper, fields),
   ]);
+  for (const rejected of [next - 1, next]) {
+    await expect(
+      confirmNote(keeper, first.id, undefined, rejected),
+    ).rejects.toMatchObject({ nextNumber: next });
+  }
+  vi.mocked(renderNotePdf).mockRejectedValueOnce(Error("render failed"));
+  await expect(
+    confirmNote(keeper, first.id, undefined, requested),
+  ).rejects.toThrow("render failed");
+  expect(await nextNoteNumber()).toBe(next);
   const attempts = await Promise.allSettled(
     [first, second].map((draft) =>
       confirmNote(keeper, draft.id, undefined, requested),
@@ -215,9 +227,9 @@ it("rolls back failed issuance and serializes twenty full confirmations", async 
   ).toHaveLength(1);
   expect(attempts[failedIndex]).toMatchObject({
     status: "rejected",
-    reason: expect.any(NoteNumberTaken),
+    reason: expect.any(NoteNumberTooLow),
   });
-  expect((await counter()).nextNumber).toBe(requested);
+  expect((await counter()).nextNumber).toBe(requested + 1);
   const pending = [first, second][failedIndex];
   expect(await getNote(keeper, pending.id)).toMatchObject({ status: "DRAFT" });
   expect(await confirmNote(keeper, pending.id)).toMatchObject({

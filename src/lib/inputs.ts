@@ -62,6 +62,7 @@ export const noteInput = z.strictObject({
 export const reasonInput = z.string().trim().min(1).max(1000);
 export const draftTimestamp = z.iso.datetime().optional();
 export const noteNumber = z.int().positive().max(2147483647);
+export const customNoteNumber = noteNumber.max(2147483646);
 export const noteNumberText = z
   .string()
   .trim()

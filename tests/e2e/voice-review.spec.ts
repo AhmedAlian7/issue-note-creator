@@ -214,7 +214,7 @@ test("mobile keeper reviews speech, resolves matches, corrects and issues a PDF"
     page.getByRole("heading", { name: "4. كرسي اختبار جديد" }),
   ).toBeVisible();
   await button(t.summary).click();
-  await setNumber(page, "1301");
+  await expect(page.locator(".note-number-control bdi")).toHaveText("1301");
   await button(t.confirm).click();
   await expect(page.locator(".pdf-pages canvas").first()).toBeVisible({
     timeout: 30000,

@@ -2,15 +2,17 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { ar } from "@/lib/i18n";
-import { noteNumberText } from "@/lib/inputs";
+import { customNoteNumber, noteNumberText } from "@/lib/inputs";
 
 const t = ar.notes;
 
 export function NumberControl({
+  nextNumber,
   value,
   onChange,
   disabled,
 }: {
+  nextNumber: number;
   value?: number;
   onChange: (value?: number) => void;
   disabled?: boolean;
@@ -21,7 +23,8 @@ export function NumberControl({
   const input = useRef<HTMLInputElement>(null);
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState("");
-  const parsed = noteNumberText.safeParse(text);
+  const parsed = noteNumberText.pipe(customNoteNumber).safeParse(text);
+  const valid = parsed.success && parsed.data > nextNumber;
 
   useEffect(() => {
     if (editing) input.current?.focus();
@@ -34,7 +37,7 @@ export function NumberControl({
 
   return (
     <div className="note-number-control">
-      <bdi>{value ?? t.numberPending}</bdi>
+      <bdi>{value ?? nextNumber}</bdi>
       <button
         type="button"
         className="secondary"
@@ -52,7 +55,7 @@ export function NumberControl({
           className="fields note-number-form"
           onSubmit={(event) => {
             event.preventDefault();
-            if (editing && parsed.success) choose(parsed.data);
+            if (editing && valid && !disabled) choose(parsed.data);
           }}
         >
           <h2 id={title}>{t.changeNumber}</h2>
@@ -71,7 +74,7 @@ export function NumberControl({
                   onChange={(event) => setText(event.target.value)}
                 />
               </label>
-              <p id={help}>{t.invalidNumber}</p>
+              <p id={help}>{t.numberAboveCounter(nextNumber)}</p>
             </>
           ) : (
             <p id={help} className="note-number-warning">
@@ -87,7 +90,7 @@ export function NumberControl({
               {t.cancel}
             </button>
             {editing ? (
-              <button type="submit" disabled={!parsed.success}>
+              <button type="submit" disabled={!valid || disabled}>
                 {t.applyNumber}
               </button>
             ) : (

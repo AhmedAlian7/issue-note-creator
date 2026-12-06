@@ -76,6 +76,7 @@ export function Editor({
     [working, setBusy] = useState(false),
     [message, setMessage] = useState("");
   const [number, setNumber] = useState<number>();
+  const [nextNumber, setNextNumber] = useState<number>();
   const [verifyIssue, setVerifyIssue] = useState<string>();
   const [hasDraftUrl, setHasDraftUrl] = useState(false);
   const busy = working || navigating;
@@ -263,7 +264,10 @@ export function Editor({
         router.refresh();
       });
     } catch (error) {
-      if (error instanceof CommandError && error.status < 500) throw error;
+      if (error instanceof CommandError && error.status < 500) {
+        if (error.nextNumber !== undefined) setNextNumber(error.nextNumber);
+        throw error;
+      }
       setVerifyIssue(id);
       setMessage(ar.issueUi.interrupted);
     }
@@ -583,9 +587,10 @@ export function Editor({
                 ?.nameAr
             }
             name={name}
-            amend={amend}
+            nextNumber={nextNumber}
             number={number}
             setNumber={setNumber}
+            online={online}
           />
         )}
         {summary && amend && (
@@ -602,7 +607,14 @@ export function Editor({
           {summary ? (
             <>
               <button
-                disabled={!online || !!verifyIssue || (amend && !reason.trim())}
+                disabled={
+                  !online ||
+                  !!verifyIssue ||
+                  (amend && !reason.trim()) ||
+                  (number !== undefined &&
+                    nextNumber !== undefined &&
+                    number <= nextNumber)
+                }
                 onClick={() => run(issue)}
               >
                 {amend ? t.supersede : t.confirm}
@@ -656,6 +668,14 @@ export function Editor({
                   onClick={() =>
                     run(async () => {
                       await save(data);
+                      if (!amend) {
+                        const { nextNumber } = await command({
+                          action: "nextNumber",
+                        });
+                        setNextNumber(nextNumber);
+                        if (number !== undefined && number <= nextNumber)
+                          setMessage(t.numberAboveCounter(nextNumber));
+                      }
                       switchReview(true);
                     })
                   }

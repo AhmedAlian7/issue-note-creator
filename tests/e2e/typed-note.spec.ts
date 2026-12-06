@@ -92,7 +92,13 @@ test("keeper types, issues, previews and downloads the numbered PDF on a phone",
   expect(
     await db.product.findFirstOrThrow({ where: { nameAr: "أريكة صغيرة" } }),
   ).toMatchObject({ needsReview: true, createdByKeeper: true });
+  const next =
+    (await db.noteCounter.findUniqueOrThrow({ where: { id: 1 } })).nextNumber ??
+    973;
+  const requested = next + 10;
   await page.getByRole("button", { name: t.summary }).click();
+  const previewNumber = page.locator(".note-number-control bdi");
+  await expect(previewNumber).toHaveText(String(next));
   const changeNumber = page.getByRole("button", { name: t.changeNumber });
   await changeNumber.click();
   const numberDialog = page.getByRole("dialog", { name: t.changeNumber });
@@ -100,14 +106,18 @@ test("keeper types, issues, previews and downloads the numbered PDF on a phone",
   await expect(numberDialog.getByText(t.numberWarning)).toBeVisible();
   await expect(customNumber).toHaveCount(0);
   await numberDialog.getByRole("button", { name: t.cancel }).click();
-  await expect(page.getByText(t.numberPending)).toBeVisible();
+  await expect(previewNumber).toHaveText(String(next));
   await changeNumber.click();
   await numberDialog.getByRole("button", { name: t.numberContinue }).click();
-  await customNumber.fill("٠");
   const applyNumber = numberDialog.getByRole("button", { name: t.applyNumber });
+  const arabicDigits = new Intl.NumberFormat("ar-EG", { useGrouping: false });
+  await customNumber.fill(arabicDigits.format(next - 1));
   await expect(applyNumber).toBeDisabled();
-  await customNumber.fill("١٢٠٠");
+  await customNumber.fill(arabicDigits.format(next));
+  await expect(applyNumber).toBeDisabled();
+  await customNumber.fill(arabicDigits.format(requested));
   await applyNumber.click();
+  await expect(previewNumber).toHaveText(String(requested));
   await page.getByRole("button", { name: t.confirm }).click();
   await expect(page.locator(".issued")).toBeVisible({ timeout: 30000 });
   const expected = (
@@ -115,7 +125,12 @@ test("keeper types, issues, previews and downloads the numbered PDF on a phone",
       where: { customerId: customer.id, status: "CONFIRMED" },
     })
   ).number!;
-  expect(expected).toBe(1200);
+  expect(expected).toBe(requested);
+  expect(
+    await db.noteCounter.findUniqueOrThrow({ where: { id: 1 } }),
+  ).toMatchObject({
+    nextNumber: requested + 1,
+  });
   await expect(
     page.getByRole("heading", { name: ar.notePdf.title + " " + expected }),
   ).toBeVisible({ timeout: 30000 });
