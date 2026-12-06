@@ -10,6 +10,7 @@ export function Wordmark() {
       width={160}
       height={61}
       loading="eager"
+      fetchPriority="high"
       unoptimized
     />
   );

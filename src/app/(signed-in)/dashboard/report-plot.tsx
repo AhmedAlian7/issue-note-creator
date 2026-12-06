@@ -2,6 +2,4 @@
 
 import dynamic from "next/dynamic";
 
-export const ReportPlot = dynamic(() => import("./report-bars"), {
-  ssr: false,
-});
+export const ReportPlot = dynamic(() => import("./report-bars"));
