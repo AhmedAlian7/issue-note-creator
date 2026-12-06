@@ -1,6 +1,6 @@
 # Performance improvement plan
 
-Baseline collected on 2 December 2026 from checkout `ba81e7e`. Implementation requires approval. The product goal is a reviewed, numbered note with its PDF ready to share in under 60 seconds from opening the app.
+Baseline collected on 2 December 2026 from checkout `ba81e7e`. The product goal is a reviewed, numbered note with its PDF ready to share in under 60 seconds from opening the app.
 
 ## Measurement setup
 
@@ -135,3 +135,57 @@ Targets are budgets, and the estimated gains overlap. Use the measured delta aft
 2. Implement one logical change at a time, starting with archive pagination and projection. Re-run the impacted numbers and the complete keeper flow after each change. Address database indexes, PDF, AI and bundle reductions in separately reviewable steps. Record before/after values, status counts, or any regression with each commit.
 3. Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, and `pnpm test:e2e` for the mobile profile and again with `E2E_DESKTOP=1`. Run `pnpm pdf:diff` against both approved references and inspect the multi-page output. Exercise duplicate/retry, concurrent numbering, role filtering, offline queue and Arabic mixed-script rendering on the relevant steps.
 4. Compare final results against every table and the 60-second keeper journey on a physical mobile device. If a budget is missed, retain the measured result and revisit the ranked cause before marking that item complete.
+
+## Implementation measurements
+
+These local before/after comparisons use the same synthetic dataset and endpoint payloads. Mobile Lighthouse figures are single-run diagnostics and can vary between runs. API medians and p95 use the same nearest-rank convention as the baseline.
+
+| Metric                                     |         Baseline |        After |
+| ------------------------------------------ | ---------------: | -----------: |
+| Archive decoded initial document           |         7.44 MiB |       62 KiB |
+| Archive Prisma base SELECT median          |           119 ms |         9 ms |
+| Filtered archive Prisma base SELECT median |           145 ms |        58 ms |
+| PDF five-line render warm median           |         1,620 ms |       482 ms |
+| PDF fifteen-line render warm median        |         1,535 ms |       490 ms |
+| Confirmation warm median / p95             | 1,619 / 2,264 ms | 477 / 847 ms |
+| Confirmation first request                 |         2,672 ms |     1,703 ms |
+| Draft create first request                 |         2,630 ms |     1,394 ms |
+| Draft create warm median / p95             |       45 / 78 ms |   35 / 59 ms |
+| Draft edit warm median / p95               |      57 / 108 ms |   40 / 77 ms |
+| PDF download warm median / p95             |       41 / 65 ms |   24 / 75 ms |
+| CSV export median / p95                    |     444 / 688 ms | 239 / 454 ms |
+| XLSX export median / p95                   |   535 / 1,915 ms | 353 / 609 ms |
+| Fake text parse median / p95               |       35 / 42 ms |   42 / 64 ms |
+| Fake audio parse median / p95              |       23 / 27 ms |   24 / 47 ms |
+| Fake typed correction median / p95         |       19 / 30 ms |   33 / 37 ms |
+| Wordmark transfer                          |           86 KiB |       12 KiB |
+
+The paginated archive limits the visible page to 25 rows and uses the creation time and ID as its cursor. It also restricts line-count lookups to the page. On the seeded database, candidate indexes for archive sorting, keeper sorting and line product lookup produced no material net improvement in replay. The unfiltered and filtered execution medians changed from 5.3 to 8.0 ms and from 47.9 to 53.9 ms with those candidate indexes, respectively. Revisit index selection with larger and more varied distributions.
+
+A separate alternating comparison of report loaders showed a median of 303 ms before and 190 ms after, with identical report objects across the samples. Font bytes for local PDFs now come from memory inside the isolated browser context. The existing visual comparison measured differences of 0.15211% for the blank template and 0.18960% for Sample-972, both below the 0.2% tolerance. Confirmation and numbering still use the same transaction semantics.
+
+Provider prompt and model changes remain pending a representative Egyptian Arabic audio benchmark. Transcription still supplies the transcript required by extraction. Cairo coverage and the offline-capable review editor remain in place while their transfer and latency targets are evaluated.
+
+### Mobile browser measurements
+
+| Screen             | Baseline score / LCP / TBT | December 2 after score / LCP / TBT | December 6 final score / LCP / TBT | Route JS transfer, baseline → final |
+| ------------------ | -------------------------: | ---------------------------------: | ---------------------------------: | ----------------------------------: |
+| Login              |       91 / 0.90 s / 373 ms |                98 / 2.28 s / 52 ms |             70 / 2.86 s / 1,197 ms |                       155 → 156 KiB |
+| Keeper home        |       82 / 3.56 s / 350 ms |               89 / 3.16 s / 214 ms |               66 / 3.91 s / 932 ms |                       194 → 195 KiB |
+| Archive            |    42 / 5.86 s / 13,399 ms |               95 / 2.73 s / 115 ms |               85 / 2.98 s / 390 ms |                       157 → 157 KiB |
+| Dashboard overview |       87 / 3.64 s / 201 ms |               95 / 2.73 s / 114 ms |               73 / 3.27 s / 816 ms |                       275 → 159 KiB |
+| Dashboard trends   |       92 / 1.44 s / 350 ms |               85 / 2.78 s / 421 ms |             67 / 3.33 s / 1,451 ms |                       275 → 278 KiB |
+
+The December 6 runs used a fresh fixture with the same synthetic distribution. Lighthouse CPU benchmark indices were 469–663 for those navigations, versus 1,139–1,466 on December 2 after the changes. Use repeat runs under stable load to assess the remaining page timing targets. The final trends build starts requesting the 118 KiB chart chunk at 485 ms versus 707 ms in the previous lazy-chart build. The overview still excludes that chunk.
+
+The final typed keeper review reached visible matched lines in 1,411 ms measured by the automation stopwatch, versus 821 ms in the baseline. The final timespan recorded a score of 90, TBT of 274 ms, lab INP of 193 ms, CLS of 0.020 and 1.4 KiB transferred. The browser CPU comparison applies to that run as well. Repeat with click and visible-state timestamps inside the browser before judging the review target.
+
+The final production build emitted 57 JS chunks, 1,984 KiB decoded and 611 KiB gzip across all routes. This is one more chunk and approximately 2 KiB more gzip than the baseline while the dashboard overview entry itself transfers 116 KiB less JavaScript.
+
+### Verification
+
+The production build, lint and typecheck passed. On Node.js 24, all 15 Playwright tests passed in the mobile profile and all 15 passed in the desktop profile. Node.js 22.15 hit a dependency loader error during Playwright discovery on this machine. A separate browser smoke check confirmed two disjoint 25-row archive pages, return to the first page, and visible dashboard charts on seeded data.
+
+Three simultaneous warm confirmations completed in 1.37 s, 2.54 s and 3.71 s, with distinct note numbers and a readable PDF for each. This meets the four-second budget for this trial. Repeat the concurrency test before treating it as a stable capacity estimate.
+
+The final unit run passed all 231 tests with `pnpm test --maxWorkers=2 --testTimeout=15000` on Node.js 24. A Telegram test hit the default five-second timeout in the preceding run. The timeout override only applied to the verification command. The final `pnpm pdf:diff` run reproduced both reference results within the existing tolerance.
