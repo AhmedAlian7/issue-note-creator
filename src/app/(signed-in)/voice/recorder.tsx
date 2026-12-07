@@ -48,12 +48,14 @@ export function VoiceRecorder({
       active.current?.dispose();
     };
   }, []);
+  useEffect(() => {
+    if (typing && error) box.current?.focus();
+  }, [typing, error]);
   function fail(message: string) {
     if (!mounted.current) return;
     setTyping(true);
     setError(message);
     setState("idle");
-    requestAnimationFrame(() => box.current?.focus());
   }
   async function submit(input: Blob | string) {
     setState("busy");
