@@ -2,13 +2,21 @@ import { db } from "../db";
 import { previous, type Range } from "./period";
 import { summarize } from "./aggregate";
 
+function currentIssued(range: Range) {
+  return {
+    date: { gte: new Date(range.from), lte: new Date(range.to) },
+    status: "CONFIRMED" as const,
+    OR: [{ successor: null }, { successor: { status: "DRAFT" as const } }],
+  };
+}
+
+export function countIssued(range: Range) {
+  return db.issueNote.count({ where: currentIssued(range) });
+}
+
 export async function loadReport(range: Range, prior = previous(range)) {
   const rows = await db.issueNote.findMany({
-    where: {
-      date: { gte: new Date(prior.from), lte: new Date(range.to) },
-      status: "CONFIRMED",
-      OR: [{ successor: null }, { successor: { status: "DRAFT" } }],
-    },
+    where: currentIssued({ from: prior.from, to: range.to }),
     orderBy: [{ date: "asc" }, { number: "asc" }],
     select: {
       id: true,

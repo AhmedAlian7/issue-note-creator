@@ -2,7 +2,7 @@ import Link from "@/app/brand/pending-link";
 import { SearchForm } from "@/app/brand/search-form";
 import { ar } from "@/lib/i18n";
 import { guard } from "@/server/session";
-import { loadReport } from "@/server/reports";
+import { countIssued, loadReport } from "@/server/reports";
 import { preset, rangeSchema } from "@/server/reports/period";
 import { db } from "@/server/db";
 import { NoteList } from "../notes/note-list";
@@ -28,8 +28,9 @@ export default async function Dashboard({
         <Link href="/dashboard">{ar.back}</Link>
       </main>
     );
-  const [r, feed] = await Promise.all([
-    loadReport(range.data),
+  const [r, total, feed] = await Promise.all([
+    trends ? loadReport(range.data) : null,
+    trends ? 0 : countIssued(range.data),
     trends
       ? []
       : db.issueNote.findMany({
@@ -48,17 +49,17 @@ export default async function Dashboard({
           },
         }),
   ]);
-  const params = new URLSearchParams(r.range).toString();
+  const params = new URLSearchParams(range.data).toString();
   return (
     <main className="desk report-desk">
       <header className="management-header">
         <div>
           <h1>{trends ? t.dashboard : t.overview}</h1>
           <p>
-            <bdi>{r.range.from}</bdi>{" "}
-            {r.range.to !== r.range.from && (
+            <bdi>{range.data.from}</bdi>{" "}
+            {range.data.to !== range.data.from && (
               <>
-                – <bdi>{r.range.to}</bdi>
+                – <bdi>{range.data.to}</bdi>
               </>
             )}
           </p>
@@ -91,7 +92,7 @@ export default async function Dashboard({
               <h2>{t.feed}</h2>
               <p>
                 {t.issuedToday}{" "}
-                <bdi className="dispatch-total">{count.format(r.total)}</bdi>
+                <bdi className="dispatch-total">{count.format(total)}</bdi>
               </p>
             </div>
             <Link className="shortcut-link" href={"/archive?" + params}>
@@ -101,7 +102,7 @@ export default async function Dashboard({
           <NoteList rows={feed} archiveQuery={params} />
         </section>
       )}
-      {trends && (
+      {r && (
         <>
           <nav className="tools report-periods" aria-label={t.dateRange}>
             {(["today", "week", "month"] as const).map((k) => (
@@ -127,7 +128,7 @@ export default async function Dashboard({
                   required
                   type="date"
                   name="from"
-                  defaultValue={r.range.from}
+                  defaultValue={range.data.from}
                 />
               </label>
               <label>
@@ -136,7 +137,7 @@ export default async function Dashboard({
                   required
                   type="date"
                   name="to"
-                  defaultValue={r.range.to}
+                  defaultValue={range.data.to}
                 />
               </label>
             </SearchForm>
@@ -174,7 +175,7 @@ export default async function Dashboard({
           </a>
         ))}
       </nav>
-      {trends && (
+      {r && (
         <>
           <div className="report-grid charts">
             {(
