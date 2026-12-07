@@ -19,6 +19,7 @@ const instructions = [
   `When no remark is spoken for an item, set remarks to "${ar.notes.defaultRemarks}" regardless of quantity. Put hotels, branches and other place names in the applicable line's remarks, never in a separate product line.`,
   `For ثلاثية سيدني وثنائية سيدني, return separate lines for ثلاثية سيدني and ثنائية سيدني, each with quantity 1, quantityText null and remarks "${ar.notes.defaultRemarks}".`,
   "Return one line per spoken item, in order, including unmatched items.",
+  "When the speaker names a set from the catalog, return that catalog ID as one line with the number of sets spoken.",
 ].join(" ");
 export class HttpFailure extends Error {
   constructor(

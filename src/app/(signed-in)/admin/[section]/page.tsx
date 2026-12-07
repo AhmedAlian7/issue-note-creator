@@ -34,6 +34,16 @@ export default async function Catalog({
     .safeParse((await searchParams).q);
   if (!query.success) notFound();
   const matches = await listCatalog(actor, entity, query.data ?? "");
+  const pieces =
+    entity === "product"
+      ? await listCatalog(actor, entity, "").then((rows) =>
+          rows.flatMap((row) =>
+            "kind" in row && row.kind === "PIECE" && row.active
+              ? [{ id: row.id, nameAr: row.nameAr }]
+              : [],
+          ),
+        )
+      : undefined;
   return (
     <main className="desk management-desk">
       <header className="management-header">
@@ -45,6 +55,12 @@ export default async function Catalog({
             requirePin={process.env.REQUIRE_PROVISIONED_PIN === "true"}
           />
         </details>
+        {pieces && (
+          <details className="add">
+            <summary>{ar.productSet.add}</summary>
+            <CatalogForm entity="product" pieces={pieces} />
+          </details>
+        )}
       </header>
       {section !== "users" && (
         <nav className="tools" aria-label={ar.navigation.catalog}>
@@ -77,6 +93,9 @@ export default async function Catalog({
           <li className="management-row" key={row.id}>
             <h2>
               <bdi>{"nameAr" in row ? row.nameAr : row.name}</bdi>
+              {"kind" in row && row.kind === "SET" && (
+                <> · {ar.productSet.name}</>
+              )}
             </h2>
             {"role" in row && (
               <p>
@@ -90,7 +109,13 @@ export default async function Catalog({
             <div className="tools">
               <details>
                 <summary>{ar.edit}</summary>
-                <CatalogForm entity={entity} row={row} />
+                <CatalogForm
+                  entity={entity}
+                  row={row}
+                  pieces={
+                    "kind" in row && row.kind === "SET" ? pieces : undefined
+                  }
+                />
               </details>
               {"needsReview" in row && row.needsReview && (
                 <StateButton entity={entity} id={row.id} operation="review" />

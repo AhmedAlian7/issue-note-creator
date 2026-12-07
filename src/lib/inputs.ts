@@ -28,6 +28,17 @@ export const productInput = z.strictObject({
   nameAr: name,
   aliases,
   category: optionalText,
+  components: z
+    .array(
+      z.strictObject({ pieceId: id, quantity: z.int().min(1).max(2147483647) }),
+    )
+    .min(1)
+    .max(100)
+    .refine(
+      (pieces) =>
+        new Set(pieces.map((piece) => piece.pieceId)).size === pieces.length,
+    )
+    .optional(),
 });
 export const customerInput = z.strictObject({
   nameAr: name,

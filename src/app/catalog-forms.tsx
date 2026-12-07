@@ -15,7 +15,9 @@ type RecordFields = {
   category?: string | null;
   defaultDestination?: string | null;
   whatsappGroupName?: string | null;
+  components?: { pieceId: string; quantity: number }[];
 };
+type Piece = { id: string; nameAr: string };
 function useMutation() {
   const router = useRouter();
   const [message, setMessage] = useState("");
@@ -40,7 +42,7 @@ function useMutation() {
             ? ar.denied
             : result.status === 400
               ? ar.invalid
-              : ar.conflict,
+              : ((await result.json().catch(() => null))?.error ?? ar.conflict),
       );
       if (result.ok) router.refresh();
       return result.ok;
@@ -57,14 +59,19 @@ export function CatalogForm({
   entity,
   row,
   initialName,
+  pieces,
   requirePin = false,
 }: {
   entity: Entity;
   row?: RecordFields;
   initialName?: string;
+  pieces?: Piece[];
   requirePin?: boolean;
 }) {
   const { submit, busy, message } = useMutation();
+  const [components, setComponents] = useState(
+    row?.components?.length ? row.components : [{ pieceId: "", quantity: 1 }],
+  );
   return (
     <form
       className="fields"
@@ -82,8 +89,17 @@ export function CatalogForm({
                   .map((v) => v.trim())
                   .filter(Boolean),
               };
-        if ((await submit({ kind: entity, id: row?.id, fields: data })) && !row)
+        if (
+          (await submit({
+            kind: entity,
+            id: row?.id,
+            fields: pieces ? { ...data, components } : data,
+          })) &&
+          !row
+        ) {
           form.reset();
+          setComponents([{ pieceId: "", quantity: 1 }]);
+        }
       }}
     >
       <label>
@@ -162,6 +178,77 @@ export function CatalogForm({
             </>
           )}
         </>
+      )}
+      {pieces && (
+        <fieldset className="fields">
+          <legend>{ar.productSet.components}</legend>
+          {components.map((component, index) => (
+            <div className="tools" key={index}>
+              <label>
+                {ar.productSet.piece}
+                <select
+                  required
+                  value={component.pieceId}
+                  onChange={(e) =>
+                    setComponents(
+                      components.map((item, i) =>
+                        i === index
+                          ? { ...item, pieceId: e.target.value }
+                          : item,
+                      ),
+                    )
+                  }
+                >
+                  <option value="">{ar.productSet.piece}</option>
+                  {pieces.map((piece) => (
+                    <option key={piece.id} value={piece.id}>
+                      {piece.nameAr}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                {ar.productSet.perSet}
+                <input
+                  type="number"
+                  required
+                  min={1}
+                  max={2147483647}
+                  value={component.quantity || ""}
+                  onChange={(e) =>
+                    setComponents(
+                      components.map((item, i) =>
+                        i === index
+                          ? { ...item, quantity: Number(e.target.value) }
+                          : item,
+                      ),
+                    )
+                  }
+                />
+              </label>
+              <button
+                type="button"
+                className="secondary"
+                disabled={components.length === 1}
+                onClick={() =>
+                  setComponents(components.filter((_, i) => i !== index))
+                }
+              >
+                {ar.notes.remove}
+              </button>
+            </div>
+          ))}
+          <button
+            type="button"
+            className="secondary"
+            disabled={components.length >= 100}
+            onClick={() =>
+              setComponents([...components, { pieceId: "", quantity: 1 }])
+            }
+          >
+            {ar.productSet.addPiece}
+          </button>
+        </fieldset>
       )}
       <button disabled={busy}>{ar.save}</button>
       <output>{busy ? <PendingIndicator /> : message}</output>

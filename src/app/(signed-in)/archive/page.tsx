@@ -22,7 +22,7 @@ export default async function Archive({ searchParams }: PageProps<"/archive">) {
     parsed.success
       ? listNotes(user, { ...f, status: f.status ?? "CONFIRMED" })
       : [],
-    noteCatalog(user),
+    noteCatalog(user, true),
   ]);
   const page = rows.slice(0, archivePageSize);
   const last = page.at(-1);

@@ -4,6 +4,7 @@ import { db } from "./db";
 import { authorize, type Actor } from "./permissions";
 import { transcriptInput } from "@/ai/contracts";
 import { loadAiContext } from "./ai-catalog";
+import { expandMatchedSets } from "@/lib/product-sets";
 import {
   fixtureProviders,
   fixtureEdits,
@@ -34,12 +35,18 @@ export async function processVoice(
   authorize(actor, "workspace");
   const saved = draftId ? await storedRecording(actor.id, draftId) : null;
   if (saved) return saved;
-  const { catalog, limits } = await loadAiContext();
+  const { catalog, limits, sets } = await loadAiContext();
   const providers =
     process.env.AI_PROVIDER === "fake"
       ? fixtureProviders(catalog)
       : { extractor: groqExtractor, transcriber: groqTranscriber };
   const result = await parseVoice(input, catalog, providers, limits, usage);
+  result.draft.lines = expandMatchedSets(result.draft.lines, sets, 500).map(
+    (line) =>
+      line.level === "GREEN" && line.productId && sets.has(line.productId)
+        ? { ...line, level: "YELLOW" }
+        : line,
+  );
   try {
     const { id: recordingId } = await db.recording.create({
       data: {

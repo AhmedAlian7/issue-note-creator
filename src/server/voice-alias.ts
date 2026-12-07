@@ -2,6 +2,11 @@ import { db, type Prisma } from "./db";
 import { audit } from "./audit";
 import { authorize, type Actor } from "./permissions";
 import { normalize } from "@/ai/matching";
+import {
+  checkSetNames,
+  lockProductCatalogue,
+  ProductSetConflict,
+} from "./product-sets";
 export async function learnAlias(
   actor: Actor,
   kind: "product" | "customer",
@@ -11,9 +16,10 @@ export async function learnAlias(
 ) {
   authorize(actor, "workspace");
   const learn = async (tx: Prisma.TransactionClient) => {
-    if (kind === "product")
+    if (kind === "product") {
+      await lockProductCatalogue(tx);
       await tx.$queryRaw`SELECT id FROM "Product" WHERE id=${id} FOR UPDATE`;
-    else
+    } else
       await tx.$queryRaw`SELECT id FROM "Customer" WHERE id=${id} FOR UPDATE`;
     const where = { id, active: true };
     const row =
@@ -25,6 +31,15 @@ export async function learnAlias(
     if ([row.nameAr, ...row.aliases].some((n) => normalize(n) === alias))
       return row.aliases;
     if (row.aliases.length >= 50) throw new RangeError("Alias limit");
+    if ("kind" in row) {
+      try {
+        await checkSetNames(tx, row, [alias]);
+      } catch (error) {
+        if (error instanceof ProductSetConflict)
+          throw new RangeError("Alias already in use");
+        throw error;
+      }
+    }
     const aliases = [...row.aliases, alias];
     if (kind === "product")
       await tx.product.update({ where: { id }, data: { aliases } });

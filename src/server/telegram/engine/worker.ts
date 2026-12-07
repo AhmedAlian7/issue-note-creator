@@ -9,6 +9,7 @@ import { ar } from "@/lib/i18n";
 import { company } from "@/lib/report-config";
 import { confirmNote, issuedNoteById } from "../../notes";
 import { loadAiContext } from "../../ai-catalog";
+import { expandMatchedSets } from "@/lib/product-sets";
 import { changeCatalog } from "../../catalog";
 import { db, type Prisma } from "../../db";
 import { log } from "../../log";
@@ -523,6 +524,35 @@ async function apply(
     }
   }
   await step(event);
+  if (redraw && session.state === "REVIEW" && !session.receipt) {
+    const { sets } = await loadAiContext(tx);
+    let invalidSet = false;
+    let changed = session.changed;
+    const notes = session.notes.map((note, noteIndex) => {
+      if (
+        !note.lines.some((line) => line.productId && sets.has(line.productId))
+      )
+        return note;
+      const rows = expandMatchedSets(
+        note.lines.map((line, originalIndex) => ({ ...line, originalIndex })),
+        sets,
+        100,
+      );
+      invalidSet ||= rows.some((line) =>
+        Boolean(line.productId && sets.has(line.productId)),
+      );
+      const changedLines: number[] = [];
+      const lines = rows.map(({ originalIndex, ...line }, index) => {
+        if (session.changed.includes(originalIndex)) changedLines.push(index);
+        return line;
+      });
+      if (noteIndex === 0) changed = changedLines;
+      return { ...note, lines };
+    });
+    session = { ...session, notes, changed };
+    if (invalidSet)
+      notice = [notice, ar.productSet.invalid].filter(Boolean).join("\n");
+  }
   async function textPreview(
     text: string,
     keyboard: Parameters<TelegramApi["sendMessage"]>[2],
@@ -637,7 +667,7 @@ async function apply(
 }
 
 async function parseNotes(input: NonNullable<Session["parse"]>) {
-  const { catalog, limits } = await loadAiContext();
+  const { catalog, limits, sets } = await loadAiContext();
   const notes: ParsedDraft[] = [];
   const deadline = Date.now() + 10_000;
   let fallback = false;
@@ -660,7 +690,7 @@ async function parseNotes(input: NonNullable<Session["parse"]>) {
         },
       },
     );
-    notes.push(note);
+    notes.push({ ...note, lines: expandMatchedSets(note.lines, sets, 100) });
     text = input.target === "append" ? part.remainingText : "";
   } while (text);
   if (fallback)

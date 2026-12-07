@@ -22,7 +22,10 @@ export async function listCatalog(
   authorize(actor, entity === "product" ? "product.manage" : "customer.manage");
   const rows =
     entity === "product"
-      ? await db.product.findMany({ orderBy: { nameAr: "asc" } })
+      ? await db.product.findMany({
+          orderBy: { nameAr: "asc" },
+          include: { components: { orderBy: { position: "asc" } } },
+        })
       : await db.customer.findMany({ orderBy: { nameAr: "asc" } });
   return rows.filter((row) =>
     [row.nameAr, ...row.aliases].some((value) =>

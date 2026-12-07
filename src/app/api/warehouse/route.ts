@@ -29,6 +29,7 @@ import {
 import { Prisma } from "@/generated/prisma/client";
 import { ar } from "@/lib/i18n";
 import { hasPdf } from "@/server/pdf-storage";
+import { ProductSetConflict } from "@/server/product-sets";
 
 import { saveSetting, settingInput } from "@/server/settings";
 const command = z.discriminatedUnion("action", [
@@ -107,6 +108,8 @@ export const POST = apiRoute("warehouse", async (request: Request) => {
       return Response.json({ error: ar.errors.provisionPin }, { status: 400 });
     if (err instanceof Denied)
       return Response.json({ error: ar.denied }, { status: 403 });
+    if (err instanceof ProductSetConflict)
+      return Response.json({ error: ar.productSet.conflict }, { status: 409 });
     if (err instanceof NoteNumberTaken)
       return Response.json({ error: ar.notes.numberTaken }, { status: 409 });
     if (err instanceof NoteNumberTooLow)

@@ -35,6 +35,11 @@ model User {
   telegramSessions TelegramSession[]
 }
 
+enum ProductKind {
+  PIECE
+  SET
+}
+
 model Product {
   id              String     @id @default(uuid())
   nameAr          String
@@ -44,6 +49,22 @@ model Product {
   createdByKeeper Boolean    @default(false)
   needsReview     Boolean    @default(false)
   lines           NoteLine[]
+  kind            ProductKind @default(PIECE)
+  components      ProductComponent[] @relation("SetComponents")
+  usedInSets      ProductComponent[] @relation("ComponentPiece")
+}
+
+model ProductComponent {
+  setId    String
+  pieceId  String
+  quantity Int
+  position Int
+  set      Product @relation("SetComponents", fields: [setId], references: [id], onDelete: Cascade)
+  piece    Product @relation("ComponentPiece", fields: [pieceId], references: [id], onDelete: Restrict)
+
+  @@id([setId, pieceId])
+  @@unique([setId, position])
+  @@index([pieceId])
 }
 
 model Customer {

@@ -1,5 +1,6 @@
 import type { VoiceResult } from "@/ai/pipeline";
 import { ar } from "@/lib/i18n";
+import { expandSet, type SetComponent } from "@/lib/product-sets";
 export type ParsedLine = VoiceResult["draft"]["lines"][number];
 export type Line = Pick<ParsedLine, "productId" | "quantity"> &
   Partial<Pick<ParsedLine, "candidates" | "spokenText">> & {
@@ -14,6 +15,36 @@ export type Draft = {
   transcript?: string;
 };
 export type Item = { id: string; nameAr: string; active: boolean };
+export type ReviewProduct = Item & {
+  kind?: "PIECE" | "SET";
+  components?: SetComponent[];
+};
+export function expandReviewLine(
+  line: Line,
+  product: ReviewProduct | undefined,
+  available: number,
+): Line[] | null {
+  if (
+    product?.kind !== "SET" ||
+    line.level === "RED" ||
+    line.level === "YELLOW"
+  )
+    return [line];
+  const pieces = expandSet(
+    product.active ? (product.components ?? []) : [],
+    line.quantity,
+  );
+  return pieces && pieces.length <= available
+    ? pieces.map(({ id, nameAr, quantity }, index) => ({
+        ...line,
+        key: index === 0 ? line.key : crypto.randomUUID(),
+        productId: id,
+        quantity,
+        spokenText: nameAr,
+        candidates: [{ id, nameAr, score: 1 }],
+      }))
+    : null;
+}
 export function reviewLine(l: ParsedLine): Line {
   return {
     ...l,

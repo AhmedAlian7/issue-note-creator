@@ -4,6 +4,11 @@ import { authorize, type Actor } from "./permissions";
 import { audit } from "./audit";
 import { db, type Prisma } from "./db";
 import { hashPin } from "./auth";
+import {
+  checkSetNames,
+  lockProductCatalogue,
+  ProductSetConflict,
+} from "./product-sets";
 
 export class MissingPin extends Error {}
 
@@ -33,7 +38,7 @@ export async function changeCatalog(
   const entity = command.kind === "state" ? command.entity : command.kind;
   const action =
     entity === "product"
-      ? command.id
+      ? command.id || (command.kind === "product" && command.fields.components)
         ? "product.manage"
         : "product.add"
       : entity === "user"
@@ -88,31 +93,76 @@ export async function changeCatalog(
       return after.id;
     }
     if (entity === "product") {
+      await lockProductCatalogue(tx);
       if (command.id)
         await tx.$queryRaw`SELECT id FROM "Product" WHERE id=${command.id} FOR UPDATE`;
       const before = command.id
-        ? await tx.product.findUniqueOrThrow({ where: { id: command.id } })
+        ? await tx.product.findUniqueOrThrow({
+            where: { id: command.id },
+            include: { components: { orderBy: { position: "asc" } } },
+          })
         : undefined;
       const flags = {
         createdByKeeper:
           actor.role === "KEEPER" || options?.keeperProduct === true,
         needsReview: actor.role === "KEEPER" || options?.keeperProduct === true,
       };
-      const after =
-        command.kind === "product"
-          ? before
-            ? await tx.product.update({
-                where: { id: before.id },
-                data: command.fields,
-              })
-            : await tx.product.create({ data: { ...command.fields, ...flags } })
-          : await tx.product.update({
-              where: { id: command.id },
-              data:
-                command.kind === "state" && command.operation === "review"
-                  ? { needsReview: false }
-                  : { active: false },
+      let after;
+      const include = { components: { orderBy: { position: "asc" } } } as const;
+      if (command.kind === "product") {
+        const { components, ...fields } = command.fields;
+        const kind = components ? "SET" : "PIECE";
+        if (before && before.kind !== kind) throw new ProductSetConflict();
+        if (before?.active !== false)
+          await checkSetNames(tx, { id: before?.id, kind }, [
+            fields.nameAr,
+            ...fields.aliases,
+          ]);
+        if (components) {
+          const count = await tx.product.count({
+            where: {
+              id: { in: components.map((c) => c.pieceId) },
+              kind: "PIECE",
+              active: true,
+            },
+          });
+          if (count !== components.length) throw new ProductSetConflict();
+        }
+        const create = components?.map((c, position) => ({ ...c, position }));
+        if (before && create)
+          await tx.productComponent.deleteMany({ where: { setId: before.id } });
+        after = before
+          ? await tx.product.update({
+              where: { id: before.id },
+              data: { ...fields, components: create ? { create } : undefined },
+              include,
+            })
+          : await tx.product.create({
+              data: {
+                ...fields,
+                ...flags,
+                kind,
+                components: create ? { create } : undefined,
+              },
+              include,
             });
+      } else {
+        const review =
+          command.kind === "state" && command.operation === "review";
+        if (
+          !review &&
+          (await tx.productComponent.findFirst({
+            where: { pieceId: command.id, set: { active: true } },
+            select: { pieceId: true },
+          }))
+        )
+          throw new ProductSetConflict();
+        after = await tx.product.update({
+          where: { id: command.id },
+          data: review ? { needsReview: false } : { active: false },
+          include,
+        });
+      }
       await audit(
         tx,
         actor.id,

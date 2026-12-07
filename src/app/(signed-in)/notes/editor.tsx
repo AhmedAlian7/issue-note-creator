@@ -13,22 +13,25 @@ import { useRouter } from "next/navigation";
 import { PendingIndicator } from "@/app/brand/pending-indicator";
 import { ar } from "@/lib/i18n";
 import { noteInput } from "@/lib/inputs";
+import { parseNumericQuantity } from "@/lib/quantity";
 import { normalizeArabic } from "@/lib/note-filters";
 import { useOnline } from "@/app/pwa/connectivity";
 import { deleteDraft, putDraft } from "@/app/pwa/drafts";
 import { SpeechTools } from "../voice/speech-tools";
 import {
   blockers,
+  expandReviewLine,
   type Draft,
   type Item,
   type Line,
+  type ReviewProduct,
 } from "../voice/review-model";
 import { command, CommandError } from "./command";
 import { IssueReview } from "./issue-review";
 import { NoteLine } from "./note-line";
 const t = ar.notes,
   f = ar.flow;
-type Product = Item & { aliases: string[] };
+type Product = ReviewProduct & { aliases: string[] };
 function noteFields(value: Draft) {
   return {
     customerId: value.customerId,
@@ -87,6 +90,10 @@ export function Editor({
   const [pickerOpen, setPickerOpen] = useState(false);
   const [activeOption, setActiveOption] = useState(-1);
   const [replacing, setReplacing] = useState<string | null>(null);
+  const [pendingSet, setPendingSet] = useState<{
+    id: string;
+    quantity: string;
+  }>();
   const [removed, setRemoved] = useState<{ line: Line; index: number }>();
   const picker = useRef<HTMLInputElement>(null);
   const options = useRef<HTMLDivElement>(null);
@@ -189,10 +196,48 @@ export function Editor({
       lines: d.lines.map((l) => (l.key === key ? { ...l, ...patch } : l)),
     }));
   }
-  function select(productId: string, key = replacing, learn = true) {
+  function select(
+    productId: string,
+    key = replacing,
+    learn = true,
+    quantity?: number,
+  ) {
+    const product = products.find((item) => item.id === productId);
+    const line = key ? data.lines.find((l) => l.key === key) : undefined;
+    if (!line && product?.kind === "SET" && quantity === undefined) {
+      setPendingSet({ id: productId, quantity: "1" });
+      closePicker();
+      return;
+    }
+    const selected = line
+      ? {
+          ...line,
+          productId,
+          level: line.level ? ("GREEN" as const) : undefined,
+        }
+      : {
+          key: crypto.randomUUID(),
+          productId,
+          quantity: quantity ?? 1,
+          remarks: t.defaultRemarks,
+          redRemark: false,
+        };
+    const expanded = expandReviewLine(
+      selected,
+      product,
+      500 - data.lines.length + (line ? 1 : 0),
+    );
+    if (!expanded) {
+      setMessage(ar.productSet.invalid);
+      return;
+    }
+    setData((d) => ({
+      ...d,
+      lines: line
+        ? d.lines.flatMap((item) => (item.key === key ? expanded : [item]))
+        : [...d.lines, ...expanded],
+    }));
     if (key) {
-      const line = data.lines.find((l) => l.key === key);
-      changeLine(key, { productId, level: line?.level ? "GREEN" : undefined });
       if (
         learn &&
         line?.spokenText &&
@@ -207,20 +252,8 @@ export function Editor({
             if (!res.ok) setMessage(f.aliasFailed);
           })
           .catch(() => setMessage(f.aliasFailed));
-    } else
-      setData((d) => ({
-        ...d,
-        lines: [
-          ...d.lines,
-          {
-            key: crypto.randomUUID(),
-            productId,
-            quantity: 1,
-            remarks: t.defaultRemarks,
-            redRemark: false,
-          },
-        ],
-      }));
+    }
+    setPendingSet(undefined);
     setReplacing(null);
     setQuery("");
     setAdding(false);
@@ -406,6 +439,7 @@ export function Editor({
                       onFocus={() => setPickerOpen(true)}
                       onClick={() => setPickerOpen(true)}
                       onChange={(e) => {
+                        setPendingSet(undefined);
                         setQuery(e.target.value);
                         setAdding(false);
                         setActiveOption(-1);
@@ -468,6 +502,7 @@ export function Editor({
                               onClick={() => select(p.id)}
                             >
                               {p.nameAr}
+                              {p.kind === "SET" && <> · {ar.productSet.name}</>}
                             </button>
                           ))
                         ) : (
@@ -497,6 +532,42 @@ export function Editor({
                     </div>
                   )}
                 </div>
+                {pendingSet && (
+                  <div className="fields">
+                    <bdi>{name(pendingSet.id)}</bdi>
+                    <label>
+                      {ar.productSet.count}
+                      <input
+                        inputMode="numeric"
+                        value={pendingSet.quantity}
+                        onChange={(e) =>
+                          setPendingSet({
+                            ...pendingSet,
+                            quantity: e.target.value,
+                          })
+                        }
+                      />
+                    </label>
+                    <button
+                      onClick={() =>
+                        select(
+                          pendingSet.id,
+                          null,
+                          false,
+                          parseNumericQuantity(pendingSet.quantity) ?? 0,
+                        )
+                      }
+                    >
+                      {ar.productSet.expand}
+                    </button>
+                    <button
+                      className="secondary"
+                      onClick={() => setPendingSet(undefined)}
+                    >
+                      {f.cancel}
+                    </button>
+                  </div>
+                )}
                 {adding && (
                   <div className="fields">
                     <label>

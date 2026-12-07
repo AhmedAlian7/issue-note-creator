@@ -3,7 +3,14 @@
 import { useRef, useState } from "react";
 import type { processEdit } from "@/server/voice";
 import { ar } from "@/lib/i18n";
-import { fromSpeech, reviewLine, type Draft, type Item } from "./review-model";
+import {
+  expandReviewLine,
+  fromSpeech,
+  reviewLine,
+  type Draft,
+  type Item,
+  type ReviewProduct,
+} from "./review-model";
 import { VoiceRecorder } from "./recorder";
 
 const f = ar.flow;
@@ -19,7 +26,7 @@ export function SpeechTools({
 }: {
   draft: Draft;
   update: (value: Draft) => void;
-  products: Item[];
+  products: ReviewProduct[];
   customers: Item[];
   online: boolean;
 }) {
@@ -39,6 +46,7 @@ export function SpeechTools({
     let lines = [...draft.lines];
     let customerId = draft.customerId;
     const changes: string[] = [];
+    let invalidSet = false;
     for (const op of result.operations) {
       if (op.op === "changeCustomer") {
         customerId = op.customerId;
@@ -48,7 +56,17 @@ export function SpeechTools({
             customers.find((c) => c.id === customerId)?.nameAr,
         );
       } else if (op.op === "addLine") {
-        lines.push(reviewLine(op.line));
+        const line = reviewLine(op.line);
+        const expanded = expandReviewLine(
+          line,
+          products.find((p) => p.id === line.productId),
+          500 - lines.length,
+        );
+        if (!expanded) {
+          invalidSet = true;
+          continue;
+        }
+        lines.push(...expanded);
         changes.push(f.added + " · " + op.line.spokenText);
       } else if (op.op === "setRemarks") {
         lines = lines.map((line) =>
@@ -67,17 +85,24 @@ export function SpeechTools({
           lines = lines.filter((l) => l.key !== op.key);
           changes.push(f.removed + " · " + name);
         } else if (op.op === "changeProduct") {
-          const replacement = reviewLine(op.line);
-          lines = lines.map((item) =>
-            item.key === op.key
-              ? {
-                  ...replacement,
-                  key: item.key,
-                  quantity: item.quantity,
-                  remarks: item.remarks,
-                  redRemark: item.redRemark,
-                }
-              : item,
+          const replacement = {
+            ...reviewLine(op.line),
+            key: line.key,
+            quantity: line.quantity,
+            remarks: line.remarks,
+            redRemark: line.redRemark,
+          };
+          const expanded = expandReviewLine(
+            replacement,
+            products.find((p) => p.id === replacement.productId),
+            501 - lines.length,
+          );
+          if (!expanded) {
+            invalidSet = true;
+            continue;
+          }
+          lines = lines.flatMap((item) =>
+            item.key === op.key ? expanded : [item],
           );
           changes.push(op.line.spokenText);
         } else {
@@ -90,7 +115,7 @@ export function SpeechTools({
     }
     close();
     if (!changes.length) {
-      setMessage(f.noEdits);
+      setMessage(invalidSet ? ar.productSet.invalid : f.noEdits);
       return;
     }
     const after = {
@@ -101,7 +126,9 @@ export function SpeechTools({
         .join("\n"),
     };
     update(after);
-    setMessage(changes.join("، "));
+    setMessage(
+      (invalidSet ? [...changes, ar.productSet.invalid] : changes).join("، "),
+    );
     setUndo({ before: draft, after });
   }
   return (

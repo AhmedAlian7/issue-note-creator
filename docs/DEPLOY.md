@@ -206,3 +206,19 @@ dc exec -T telegram-worker node --import tsx scripts/telegram-export-failures.ts
 ```
 
 On an installed checkout, use `pnpm --silent telegram:export-failures` for the same JSON Lines output. It includes the original message, initial guess, latest result, status and questions. Older records can have missing snapshots. Review corrected phrases for aliases and remove business data before turning examples into fixtures. Keep the raw file outside Git.
+
+## Backfill product sets
+
+After applying the Prisma migration, run `pnpm db:backfill-product-sets` against a database copy to list the product IDs, aliases and catalogue status. Confirm each model's composition with the warehouse. Use the existing IDs for the pieces. Keep the mapping with the deployment records.
+
+The UTF-8 JSON mapping is an array of entries. Each entry has `fields` with `nameAr`, `aliases`, `category` (optional), and an ordered `components` array. Each component contains the existing `pieceId` and the integer `quantity` in one set. Optional `legacyProductIds` lists approved full-set entries to archive. Resolve open drafts that reference those entries and check pending device and Telegram drafts before rollout.
+
+Run `pnpm db:backfill-product-sets <mapping.json> <owner-username>` to validate the mapping and preview the writes in a rolled-back transaction. Once approved, run the same command with `--apply` using the intended deployment database. The script preserves legacy product IDs, refuses collisions and incomplete mappings, and can safely rerun an identical mapping. Compare note counts, historical lines, and stored PDFs on the database copy before applying to production.
+
+On the Compose deployment, rebuild the maintenance image and mount the approved mapping as a read-only file:
+
+```bash
+dc build migrate
+dc run --rm -v "$PWD/product-sets.json:/tmp/product-sets.json:ro" migrate \
+  pnpm db:backfill-product-sets /tmp/product-sets.json owner-username
+```

@@ -10,6 +10,7 @@ import { allocateNumber } from "../counter";
 import { audit } from "../audit";
 import { authorize, type Actor } from "../permissions";
 import { removePdfFile, savePdf } from "../pdf-storage";
+import { componentSelect } from "../product-sets";
 
 type Tx = Prisma.TransactionClient;
 const detail = {
@@ -54,8 +55,16 @@ async function find(tx: Tx, actor: Actor, key: string, lock = false) {
     include: detail,
   });
 }
-function fields(input: unknown) {
+async function fields(tx: Tx, input: unknown) {
   const data = noteInput.parse(input);
+  const set = await tx.product.findFirst({
+    where: {
+      kind: "SET",
+      id: { in: data.lines.map((line) => line.productId) },
+    },
+    select: { id: true },
+  });
+  if (set) throw new NoteConflict();
   return {
     customerId: data.customerId,
     lines: {
@@ -66,7 +75,7 @@ function fields(input: unknown) {
 async function draft(tx: Tx, actor: Actor, input: unknown, previous?: Note) {
   return tx.issueNote.create({
     data: {
-      ...fields(input),
+      ...(await fields(tx, input)),
       createdById: actor.id,
       date: today(),
       supersedesId: previous?.id,
@@ -125,10 +134,10 @@ export async function updateDraft(
   expected?: string,
 ) {
   authorize(actor, "note.edit");
-  const data = fields(input);
   return db.$transaction(async (tx) => {
     const before = await find(tx, actor, key, true);
     requireCurrentDraft(before, expected);
+    const data = await fields(tx, input);
     const note = await tx.issueNote.update({
       where: { id: key },
       data: { ...data, lines: { deleteMany: {}, ...data.lines } },
@@ -208,7 +217,7 @@ export async function confirmNote(
       before = await tx.issueNote.create({
         data: {
           id: key,
-          ...fields(telegram.fields),
+          ...(await fields(tx, telegram.fields)),
           source: telegram.source,
           createdById: actor.id,
           date: today(),
@@ -422,7 +431,7 @@ export async function listNotes(actor: Actor, input: unknown = {}) {
     }));
   });
 }
-export async function noteCatalog(actor: Actor) {
+export async function noteCatalog(actor: Actor, piecesOnly = false) {
   authorize(actor, "note.read");
   const [customers, products] = await Promise.all([
     db.customer.findMany({
@@ -430,8 +439,16 @@ export async function noteCatalog(actor: Actor) {
       select: { id: true, nameAr: true, active: true },
     }),
     db.product.findMany({
+      where: piecesOnly ? { kind: "PIECE" } : undefined,
       orderBy: { nameAr: "asc" },
-      select: { id: true, nameAr: true, aliases: true, active: true },
+      select: {
+        id: true,
+        nameAr: true,
+        aliases: true,
+        active: true,
+        kind: true,
+        components: componentSelect,
+      },
     }),
   ]);
   return { customers, products };

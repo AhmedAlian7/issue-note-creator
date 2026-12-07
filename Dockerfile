@@ -19,6 +19,7 @@ RUN mkdir -p /tmp/playwright-runtime/node_modules \
     && cp -RL "$(dirname "$(realpath node_modules/playwright)")/playwright-core" /tmp/playwright-runtime/node_modules/playwright-core
 
 FROM build AS maintenance
+COPY scripts/backfill-product-sets.ts ./scripts/
 CMD ["pnpm", "exec", "prisma", "migrate", "deploy"]
 
 FROM node:24-bookworm-slim AS app-base
