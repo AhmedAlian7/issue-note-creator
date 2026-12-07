@@ -189,3 +189,21 @@ The production build, lint and typecheck passed. On Node.js 24, all 15 Playwrigh
 Three simultaneous warm confirmations completed in 1.37 s, 2.54 s and 3.71 s, with distinct note numbers and a readable PDF for each. This meets the four-second budget for this trial. Repeat the concurrency test before treating it as a stable capacity estimate.
 
 The final unit run passed all 231 tests with `pnpm test --maxWorkers=2 --testTimeout=15000` on Node.js 24. A Telegram test hit the default five-second timeout in the preceding run. The timeout override only applied to the verification command. The final `pnpm pdf:diff` run reproduced both reference results within the existing tolerance.
+
+## Signed-in navigation follow-up
+
+Six production-build trials per action used the same local 5,000-note fixture, synthetic owner session and Chromium Pixel 7 profile. Each trial opened the source route, waited for network idle, then timed the Playwright click through the first visible result. Catalog search also waited for the submitted URL. The mobile menu was open before timing the dashboard link. These medians include browser automation overhead and exclude WAN latency.
+
+| Interaction | Before | Final | Full document navigations, before → final | Local regression target |
+| --- | ---: | ---: | ---: | --- |
+| Clear archive filters from a no-match search and show note rows | 592 ms | 224 ms | 6/6 → 0/6 | ≤250 ms median, zero reloads |
+| Submit product catalog search for `1` and show results | 277 ms | 110 ms | 6/6 → 0/6 | ≤150 ms median, zero reloads |
+| Open owner dashboard from the archive menu and show today's issued count | 172 ms | 164 ms | 0/6 → 0/6 | ≤200 ms median, zero reloads |
+
+The archive reset, catalog searches and custom report date range now use client-side navigation. The keeper and owner browser tests check that archive reset and catalog search retain the document and that Back restores the input. A separate browser check submitted a custom report range, confirmed that the document stayed loaded and verified that Back restored its previous dates.
+
+The dashboard overview requests a count alongside its activity feed. Trends and exports still use the full report. Ten warm, alternating comparisons on a populated day returned 59 issued notes from both paths every time. Median server time for the total fell from 51 ms to 9 ms. Check count equality and a ≤15 ms median on the same fixture. The small dashboard click-time difference is within the spread of the six trials.
+
+An intermediate build with an extra signed-in loading boundary took 389 ms median to open the dashboard. Removing it restored the faster transition. In one final slow-response check, delaying dashboard route requests by 700 ms produced visible Arabic navigation feedback at 68 ms and the count at 900 ms. The original sidebar stayed visible. Repeat this by delaying dashboard requests carrying the RSC header and checking for visible progress within 150 ms.
+
+The production build, lint and typecheck passed. All 231 unit tests passed on Node.js 24 with one worker and a 15-second per-test timeout. An earlier two-worker run failed an assertion on the shared note counter. All 15 desktop and all 15 mobile browser tests passed after correcting a focus race when failed voice input opens the typed fallback. Both PDF references passed at their existing tolerance (Template 0.15211%, Sample-972 0.18960%).
