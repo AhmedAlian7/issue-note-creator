@@ -35,7 +35,7 @@ export default async function Archive({ searchParams }: PageProps<"/archive">) {
       <header>
         <h1>{t.archive}</h1>
       </header>
-      <ArchiveSearch>
+      <ArchiveSearch query={query} showClear={!!query || !parsed.success}>
         <label>
           {t.search}
           <input name="q" defaultValue={f.q} maxLength={180} dir="auto" />
@@ -77,11 +77,6 @@ export default async function Archive({ searchParams }: PageProps<"/archive">) {
           </div>
         </details>
       </ArchiveSearch>
-      {(query || !parsed.success) && (
-        <a className="shortcut-link" href="/archive">
-          {ar.issueUi.clearFilters}
-        </a>
-      )}
       {parsed.success ? (
         <section className="ledger-section archive-results">
           <NoteList

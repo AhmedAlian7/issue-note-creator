@@ -62,8 +62,9 @@ export default async function Catalog({
             ))}
         </nav>
       )}
-      <SearchForm className="search">
+      <SearchForm action={"/admin/" + section} className="search">
         <input
+          key={query.data ?? ""}
           name="q"
           aria-label={ar.search}
           placeholder={ar.search}

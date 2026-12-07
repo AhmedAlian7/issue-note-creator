@@ -60,6 +60,16 @@ test("keeper reaches the responsive intake and cannot access admin pages", async
     await expect(
       page.getByRole("heading", { name: ar.notes.archive }),
     ).toBeVisible();
+    const search = page.getByRole("textbox", { name: ar.notes.search });
+    await search.fill("navigation-test");
+    await expect(page).toHaveURL(/q=navigation-test/);
+    const origin = await page.evaluate(() => performance.timeOrigin);
+    await page.getByRole("link", { name: ar.issueUi.clearFilters }).click();
+    await expect(page).toHaveURL(/\/archive$/);
+    await expect(search).toHaveValue("");
+    expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin);
+    await page.goBack();
+    await expect(search).toHaveValue("navigation-test");
     for (const path of [
       "/admin/products",
       "/admin/customers",

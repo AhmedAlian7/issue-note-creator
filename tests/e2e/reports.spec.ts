@@ -26,6 +26,16 @@ test("owner saves a Cairo schedule and sends a report to MailHog", async ({
   await page.getByLabel(ar.pin).fill("12345");
   await page.getByRole("button", { name: ar.login }).click();
   await page.waitForURL("**/dashboard");
+  await page.goto("/admin/products");
+  const search = page.getByRole("textbox", { name: ar.search });
+  const origin = await page.evaluate(() => performance.timeOrigin);
+  await search.fill("navigation-test");
+  await page.getByRole("button", { name: ar.search }).click();
+  await expect(page).toHaveURL(/q=navigation-test/);
+  await expect(page.locator(".management-row")).toHaveCount(0);
+  expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin);
+  await page.goBack();
+  await expect(search).toHaveValue("");
   await page.goto("/settings");
   const daily = page.getByRole("group", { name: t.daily });
   await daily.getByLabel(t.time).fill("21:45");

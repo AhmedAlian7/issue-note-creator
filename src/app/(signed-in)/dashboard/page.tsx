@@ -116,7 +116,11 @@ export default async function Dashboard({
           </nav>
           <details>
             <summary>{t.custom}</summary>
-            <SearchForm className="fields filter-grid">
+            <SearchForm
+              key={params}
+              action="/dashboard"
+              className="fields filter-grid"
+            >
               <label>
                 {ar.notes.from}
                 <input
