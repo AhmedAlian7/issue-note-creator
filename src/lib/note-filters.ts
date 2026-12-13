@@ -1,7 +1,8 @@
 import { z } from "zod";
-import { id } from "./inputs";
+import { id, noteTemplate } from "./inputs";
 export const filters = z
   .object({
+    template: noteTemplate.optional(),
     q: z.string().trim().max(180).optional(),
     from: z.iso.date().optional(),
     to: z.iso.date().optional(),

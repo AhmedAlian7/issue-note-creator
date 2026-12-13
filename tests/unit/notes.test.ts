@@ -236,3 +236,47 @@ it("rolls back failed issuance and serializes twenty full confirmations", async 
     number: requested + 1,
   });
 }, 120000);
+
+it("serializes 30 alternating templates on the same counter", async () => {
+  const actor = await db.user.create({
+    data: { username: "shared_counter", name: "Keeper", role: "KEEPER" },
+  });
+  const customer = await db.customer.create({
+    data: { nameAr: "mixed templates" },
+  });
+  const arabic = await db.product.create({ data: { nameAr: "قياسي" } });
+  const english = await db.product.create({
+    data: { nameAr: "مصوّر", nameEn: "Illustrated", catalog: "ENGLISH_PICTURE" },
+  });
+  const input = (p: typeof arabic) => ({
+    customerId: customer.id,
+    template: p.catalog,
+    lines: [{ productId: p.id, quantity: 1 }],
+  });
+  const drafts = await Promise.all(
+    Array.from({ length: 30 }, (_, i) =>
+      createDraft(actor, input(i % 2 ? english : arabic)),
+    ),
+  );
+  const start = await nextNoteNumber();
+  const issued = await Promise.all(drafts.map((d) => confirmNote(actor, d.id)));
+  expect(issued.map((n) => n.number!).sort((a, b) => a - b)).toEqual(
+    drafts.map((_, i) => start + i),
+  );
+  expect(issued.map((n) => n.template)).toEqual(drafts.map((d) => d.template));
+  await expect(
+    updateDraft(actor, issued[0].id, input(english)),
+  ).rejects.toBeInstanceOf(NoteConflict);
+  const revision = await supersedeNote(
+    actor,
+    issued[0].id,
+    input(english),
+    "change template",
+  );
+  expect(revision).toMatchObject({
+    number: issued[0].number,
+    template: english.catalog,
+  });
+  expect((await getNote(actor, issued[0].id)).template).toBe(arabic.catalog);
+  expect(await nextNoteNumber()).toBe(start + 30);
+}, 120000);

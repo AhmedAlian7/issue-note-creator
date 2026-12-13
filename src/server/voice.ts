@@ -3,6 +3,7 @@ import type { VoiceResult } from "@/ai/pipeline";
 import { db } from "./db";
 import { authorize, type Actor } from "./permissions";
 import { transcriptInput } from "@/ai/contracts";
+import type { NoteTemplate } from "@/generated/prisma/enums";
 import { loadAiContext } from "./ai-catalog";
 import { expandMatchedSets } from "@/lib/product-sets";
 import {
@@ -31,11 +32,14 @@ export async function processVoice(
   input: string | Blob,
   usage: (n: number) => void,
   draftId?: string,
+  template: NoteTemplate = "ARABIC_STANDARD",
 ) {
   authorize(actor, "workspace");
-  const saved = draftId ? await storedRecording(actor.id, draftId) : null;
+  const saved = draftId
+    ? await storedRecording(actor.id, draftId, template)
+    : null;
   if (saved) return saved;
-  const { catalog, limits, sets } = await loadAiContext();
+  const { catalog, limits, sets } = await loadAiContext(db, template);
   const providers =
     process.env.AI_PROVIDER === "fake"
       ? fixtureProviders(catalog)
@@ -53,7 +57,7 @@ export async function processVoice(
         id: draftId,
         createdById: actor.id,
         transcript: result.transcript,
-        parsedJson: result.draft,
+        parsedJson: { ...result.draft, template },
       },
       select: { id: true },
     });
@@ -64,34 +68,41 @@ export async function processVoice(
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === "P2002"
     ) {
-      const concurrent = await storedRecording(actor.id, draftId);
+      const concurrent = await storedRecording(actor.id, draftId, template);
       if (concurrent) return concurrent;
     }
     throw error;
   }
 }
 
-async function storedRecording(userId: string, id: string) {
+async function storedRecording(
+  userId: string,
+  id: string,
+  template: NoteTemplate,
+) {
   const row = await db.recording.findUnique({
     where: { id, createdById: userId },
     select: { id: true, transcript: true, parsedJson: true },
   });
-  return (
-    row && {
-      recordingId: row.id,
-      transcript: row.transcript,
-      draft: row.parsedJson as VoiceResult["draft"],
-    }
-  );
+  if (!row) return null;
+  const { template: recorded = "ARABIC_STANDARD", ...draft } =
+    row.parsedJson as VoiceResult["draft"] & { template?: NoteTemplate };
+  if (recorded !== template) throw new Error("Recording template mismatch");
+  return {
+    recordingId: row.id,
+    transcript: row.transcript,
+    draft,
+  };
 }
 
 export async function processEdit(
   actor: Actor,
   current: EditContext,
   input: string | Blob,
+  template: NoteTemplate = "ARABIC_STANDARD",
 ) {
   authorize(actor, "note.create");
-  const { catalog, limits } = await loadAiContext();
+  const { catalog, limits } = await loadAiContext(db, template);
   const fake = process.env.AI_PROVIDER === "fake";
   const transcriber = fake
     ? new FakeTranscriber(fixtureSpeech.edit)

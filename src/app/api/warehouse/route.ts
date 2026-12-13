@@ -17,6 +17,7 @@ import {
 import {
   customNoteNumber,
   draftTimestamp,
+  draftUpdate,
   id,
   noteInput,
   reasonInput,
@@ -40,7 +41,7 @@ const command = z.discriminatedUnion("action", [
   z.strictObject({
     action: z.literal("edit"),
     id,
-    fields: noteInput,
+    fields: draftUpdate,
     expected: draftTimestamp,
   }),
   z.strictObject({

@@ -1,3 +1,4 @@
+import type { NoteTemplate } from "@/generated/prisma/enums";
 import { normalize } from "@/ai/matching";
 import type { Prisma } from "./db";
 
@@ -17,12 +18,13 @@ export function lockProductCatalogue(tx: Prisma.TransactionClient) {
 
 export async function checkSetNames(
   tx: Prisma.TransactionClient,
-  row: { id?: string; kind: "SET" | "PIECE" },
+  row: { catalog: NoteTemplate; id?: string; kind: "SET" | "PIECE" },
   names: string[],
 ) {
   const normalized = new Set(names.map(normalize).filter(Boolean));
   const products = await tx.product.findMany({
     where: {
+      catalog: row.catalog,
       active: true,
       id: row.id ? { not: row.id } : undefined,
       kind: row.kind === "PIECE" ? "SET" : undefined,

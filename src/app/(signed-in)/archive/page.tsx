@@ -14,7 +14,7 @@ export default async function Archive({ searchParams }: PageProps<"/archive">) {
     ),
   );
   const f = parsed.data ?? {};
-  const hasFilters = !!(f.from || f.to || f.productId);
+  const hasFilters = !!(f.template || f.from || f.to || f.productId);
   const query = parsed.success
     ? new URLSearchParams(Object.entries(f)).toString()
     : "";
@@ -22,7 +22,7 @@ export default async function Archive({ searchParams }: PageProps<"/archive">) {
     parsed.success
       ? listNotes(user, { ...f, status: f.status ?? "CONFIRMED" })
       : [],
-    noteCatalog(user, true),
+    noteCatalog(user, f.template, true),
   ]);
   const page = rows.slice(0, archivePageSize);
   const last = page.at(-1);
@@ -55,6 +55,17 @@ export default async function Archive({ searchParams }: PageProps<"/archive">) {
         <details open={hasFilters}>
           <summary>{ar.issueUi.archiveFilters}</summary>
           <div className="filter-grid">
+            <label>
+              {ar.template}
+              <select name="template" defaultValue={f.template}>
+                <option value="">{t.all}</option>
+                {Object.entries(ar.templates).map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
             <label>
               {t.from}
               <input type="date" name="from" defaultValue={f.from} />

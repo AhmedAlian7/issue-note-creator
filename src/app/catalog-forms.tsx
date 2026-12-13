@@ -3,10 +3,13 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { PendingIndicator } from "@/app/brand/pending-indicator";
 import { ar } from "@/lib/i18n";
-import type { Role } from "@/generated/prisma/enums";
+import type { NoteTemplate, Role } from "@/generated/prisma/enums";
 export type Entity = "product" | "customer" | "user";
 type RecordFields = {
   id: string;
+  defaultTemplate?: NoteTemplate;
+  nameEn?: string | null;
+  needsPicture?: boolean;
   name?: string;
   nameAr?: string;
   username?: string;
@@ -58,17 +61,20 @@ function useMutation() {
 export function CatalogForm({
   entity,
   row,
+  catalog = "ARABIC_STANDARD",
   initialName,
   pieces,
   requirePin = false,
 }: {
   entity: Entity;
   row?: RecordFields;
+  catalog?: NoteTemplate;
   initialName?: string;
   pieces?: Piece[];
   requirePin?: boolean;
 }) {
   const { submit, busy, message } = useMutation();
+  const english = entity === "product" && catalog === "ENGLISH_PICTURE";
   const [components, setComponents] = useState(
     row?.components?.length ? row.components : [{ pieceId: "", quantity: 1 }],
   );
@@ -84,6 +90,10 @@ export function CatalogForm({
             ? { ...fields, pin: fields.pin || undefined }
             : {
                 ...fields,
+                ...(entity === "product" ? { catalog } : {}),
+                ...(english
+                  ? { needsPicture: fields.needsPicture === "on" }
+                  : {}),
                 aliases: String(fields.aliases)
                   .split(/[,،\n]/)
                   .map((v) => v.trim())
@@ -151,16 +161,53 @@ export function CatalogForm({
       ) : (
         <>
           <label>
-            {ar.aliases}
+            {english ? ar.spokenNames : ar.aliases}
             <input name="aliases" defaultValue={row?.aliases?.join("، ")} />
           </label>
           {entity === "product" ? (
-            <label>
-              {ar.category}
-              <input name="category" defaultValue={row?.category ?? ""} />
-            </label>
+            <>
+              {english && (
+                <>
+                  <label>
+                    {ar.printName}
+                    <input
+                      dir="ltr"
+                      required
+                      maxLength={180}
+                      name="nameEn"
+                      defaultValue={row?.nameEn ?? ""}
+                    />
+                  </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      name="needsPicture"
+                      defaultChecked={row?.needsPicture ?? true}
+                    />
+                    {ar.needsPicture}
+                  </label>
+                </>
+              )}
+              <label>
+                {ar.category}
+                <input name="category" defaultValue={row?.category ?? ""} />
+              </label>
+            </>
           ) : (
             <>
+              <label>
+                {ar.defaultTemplate}
+                <select
+                  name="defaultTemplate"
+                  defaultValue={row?.defaultTemplate ?? "ARABIC_STANDARD"}
+                >
+                  {Object.entries(ar.templates).map(([key, label]) => (
+                    <option key={key} value={key}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <label>
                 {ar.destination}
                 <input

@@ -6,6 +6,7 @@ export type Line = Pick<ParsedLine, "productId" | "quantity"> &
   Partial<Pick<ParsedLine, "candidates" | "spokenText">> & {
     key: string;
     level?: "RED" | "GREEN" | "YELLOW";
+    recipientName?: string | null;
     remarks: string;
     redRemark: boolean;
   };

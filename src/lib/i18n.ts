@@ -1,4 +1,17 @@
 export const ar = {
+  template: "نموذج الإذن",
+  defaultTemplate: "نموذج الإذن الافتراضي",
+  templates: {
+    ARABIC_STANDARD: "عربي قياسي",
+    ENGLISH_PICTURE: "إنجليزي بالصور",
+  },
+  catalogs: {
+    ARABIC_STANDARD: "أصناف الإذن العربي",
+    ENGLISH_PICTURE: "أصناف الإذن الإنجليزي بالصور",
+  },
+  printName: "الاسم الإنجليزي للطباعة",
+  spokenNames: "الأسماء المتداولة بالعربية",
+  needsPicture: "يحتاج إلى صورة",
   productSet: {
     name: "طقم",
     add: "إضافة طقم",

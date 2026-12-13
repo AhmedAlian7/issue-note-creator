@@ -10,7 +10,7 @@ import { lockProductCatalogue } from "../src/server/product-sets";
 const mapping = z
   .array(
     z.strictObject({
-      fields: productInput.extend({
+      fields: productInput.safeExtend({
         components: productInput.shape.components.unwrap(),
       }),
       legacyProductIds: z.array(id).default([]),
@@ -25,6 +25,7 @@ try {
     console.log(
       JSON.stringify(
         await db.product.findMany({
+          where: { catalog: "ARABIC_STANDARD" },
           orderBy: [{ nameAr: "asc" }, { id: "asc" }],
           include: { components: { orderBy: { position: "asc" } } },
         }),
@@ -48,13 +49,14 @@ try {
             select: { id: true, role: true },
           });
           for (const { fields, legacyProductIds } of entries) {
+            const catalog = fields.catalog ?? "ARABIC_STANDARD";
             const names = new Set(
               [fields.nameAr, ...fields.aliases].map(normalize),
             );
             const retired: string[] = [];
             for (const legacyId of new Set(legacyProductIds)) {
               const product = await tx.product.findUniqueOrThrow({
-                where: { id: legacyId },
+                where: { id: legacyId, catalog },
               });
               if (
                 product.kind !== "PIECE" ||
@@ -88,7 +90,12 @@ try {
             }
 
             const existing = await tx.product.findFirst({
-              where: { kind: "SET", active: true, nameAr: fields.nameAr },
+              where: {
+                catalog,
+                kind: "SET",
+                active: true,
+                nameAr: fields.nameAr,
+              },
               include: {
                 components: {
                   orderBy: { position: "asc" },

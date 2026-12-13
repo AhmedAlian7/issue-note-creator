@@ -1,7 +1,14 @@
+import type { NoteTemplate } from "@/generated/prisma/enums";
 import { saveConfirmationJob } from "@/server/reports/confirmation";
 import { randomUUID } from "node:crypto";
 import { resolve } from "node:path";
-import { draftTimestamp, id, noteInput, reasonInput } from "@/lib/inputs";
+import {
+  draftUpdate,
+  draftTimestamp,
+  id,
+  noteInput,
+  reasonInput,
+} from "@/lib/inputs";
 import { filters } from "@/lib/note-filters";
 import { renderNotePdf } from "@/pdf/render-note-pdf";
 import { db, type Prisma } from "../db";
@@ -55,8 +62,25 @@ async function find(tx: Tx, actor: Actor, key: string, lock = false) {
     include: detail,
   });
 }
-async function fields(tx: Tx, input: unknown) {
+function reviewed(note: Note) {
+  return {
+    ...note,
+    unmatchedLines: note.lines.filter(
+      (line) => line.product.catalog !== note.template,
+    ),
+  };
+}
+async function fields(tx: Tx, input: unknown, fallback?: NoteTemplate) {
   const data = noteInput.parse(input);
+  const template =
+    data.template ??
+    fallback ??
+    (
+      await tx.customer.findUniqueOrThrow({
+        where: { id: data.customerId },
+        select: { defaultTemplate: true },
+      })
+    ).defaultTemplate;
   const set = await tx.product.findFirst({
     where: {
       kind: "SET",
@@ -66,6 +90,7 @@ async function fields(tx: Tx, input: unknown) {
   });
   if (set) throw new NoteConflict();
   return {
+    template,
     customerId: data.customerId,
     lines: {
       create: data.lines.map((line, position) => ({ ...line, position })),
@@ -75,7 +100,7 @@ async function fields(tx: Tx, input: unknown) {
 async function draft(tx: Tx, actor: Actor, input: unknown, previous?: Note) {
   return tx.issueNote.create({
     data: {
-      ...(await fields(tx, input)),
+      ...(await fields(tx, input, previous?.template)),
       createdById: actor.id,
       date: today(),
       supersedesId: previous?.id,
@@ -89,7 +114,7 @@ export async function createDraft(actor: Actor, input: unknown) {
   return db.$transaction(async (tx) => {
     const note = await draft(tx, actor, input);
     await audit(tx, actor.id, "create", "IssueNote", note.id, undefined, note);
-    return note;
+    return reviewed(note);
   });
 }
 export async function duplicateNote(actor: Actor, key: string) {
@@ -97,11 +122,13 @@ export async function duplicateNote(actor: Actor, key: string) {
   return db.$transaction(async (tx) => {
     const source = await find(tx, actor, key, true);
     const note = await draft(tx, actor, {
+      template: source.template,
       customerId: source.customerId,
       lines: source.lines.map(
-        ({ productId, quantity, remarks, redRemark }) => ({
+        ({ productId, quantity, recipientName, remarks, redRemark }) => ({
           productId,
           quantity,
+          recipientName,
           remarks,
           redRemark,
         }),
@@ -116,7 +143,7 @@ export async function duplicateNote(actor: Actor, key: string) {
       { sourceId: source.id },
       note,
     );
-    return note;
+    return reviewed(note);
   });
 }
 function requireCurrentDraft(note: Note, expected?: string) {
@@ -137,14 +164,18 @@ export async function updateDraft(
   return db.$transaction(async (tx) => {
     const before = await find(tx, actor, key, true);
     requireCurrentDraft(before, expected);
-    const data = await fields(tx, input);
+    const changes = draftUpdate.parse(input);
+    const data =
+      "lines" in changes ? await fields(tx, changes, before.template) : null;
     const note = await tx.issueNote.update({
       where: { id: key },
-      data: { ...data, lines: { deleteMany: {}, ...data.lines } },
+      data: data
+        ? { ...data, lines: { deleteMany: {}, ...data.lines } }
+        : { template: changes.template },
       include: detail,
     });
     await audit(tx, actor.id, "edit", "IssueNote", key, before, note);
-    return note;
+    return reviewed(note);
   });
 }
 // A unique file per attempt keeps a failed transaction from removing another issuer's PDF.
@@ -166,9 +197,11 @@ async function issueTransaction(
   }
 }
 async function issue(tx: Tx, note: Note, number: number, pdfPath: string) {
-  if (!note.lines.length) throw new NoteConflict();
+  if (!note.lines.length || reviewed(note).unmatchedLines.length)
+    throw new NoteConflict();
   const date = today();
   const pdf = await renderNotePdf({
+    template: note.template,
     company: company.safeParse(
       (await tx.setting.findUnique({ where: { key: "company" } }))?.value,
     ).data,
@@ -177,7 +210,10 @@ async function issue(tx: Tx, note: Note, number: number, pdfPath: string) {
     customerName: note.customer.nameAr,
     lines: note.lines.map((line) => ({
       ...line,
-      productName: line.product.nameAr,
+      productName:
+        note.template === "ENGLISH_PICTURE"
+          ? line.product.nameEn!
+          : line.product.nameAr,
     })),
   });
   const stored = await savePdf(tx, note.id, pdf, pdfPath);
@@ -217,7 +253,7 @@ export async function confirmNote(
       before = await tx.issueNote.create({
         data: {
           id: key,
-          ...(await fields(tx, telegram.fields)),
+          ...(await fields(tx, telegram.fields, "ARABIC_STANDARD")),
           source: telegram.source,
           createdById: actor.id,
           date: today(),
@@ -373,6 +409,7 @@ export async function listNotes(actor: Actor, input: unknown = {}) {
           gte: f.from ? new Date(f.from) : undefined,
           lte: f.to ? new Date(f.to) : undefined,
         },
+        template: f.template,
         lines: f.productId ? { some: { productId: f.productId } } : undefined,
         AND: before
           ? [
@@ -406,6 +443,7 @@ export async function listNotes(actor: Actor, input: unknown = {}) {
         status: true,
         date: true,
         createdAt: true,
+        template: true,
         source: true,
         version: true,
         pdfPath: true,
@@ -431,7 +469,11 @@ export async function listNotes(actor: Actor, input: unknown = {}) {
     }));
   });
 }
-export async function noteCatalog(actor: Actor, piecesOnly = false) {
+export async function noteCatalog(
+  actor: Actor,
+  catalog: NoteTemplate = "ARABIC_STANDARD",
+  piecesOnly = false,
+) {
   authorize(actor, "note.read");
   const [customers, products] = await Promise.all([
     db.customer.findMany({
@@ -439,11 +481,12 @@ export async function noteCatalog(actor: Actor, piecesOnly = false) {
       select: { id: true, nameAr: true, active: true },
     }),
     db.product.findMany({
-      where: piecesOnly ? { kind: "PIECE" } : undefined,
+      where: { catalog, kind: piecesOnly ? "PIECE" : undefined },
       orderBy: { nameAr: "asc" },
       select: {
         id: true,
         nameAr: true,
+        nameEn: true,
         aliases: true,
         active: true,
         kind: true,
@@ -451,7 +494,12 @@ export async function noteCatalog(actor: Actor, piecesOnly = false) {
       },
     }),
   ]);
-  return { customers, products };
+  return {
+    customers,
+    products: products.map((p) =>
+      p.nameEn ? { ...p, aliases: [...p.aliases, p.nameEn] } : p,
+    ),
+  };
 }
 export async function recentNotes(actor: Actor) {
   authorize(actor, "note.read");

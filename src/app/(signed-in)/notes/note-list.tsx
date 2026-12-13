@@ -8,7 +8,7 @@ type NoteRow = Pick<
   ArchiveRow,
   "id" | "number" | "status" | "successor" | "pdfPath" | "pdf" | "date"
 > &
-  Partial<Pick<ArchiveRow, "_count" | "source" | "version">> & {
+  Partial<Pick<ArchiveRow, "template" | "_count" | "source" | "version">> & {
     customer: Pick<ArchiveRow["customer"], "nameAr">;
   };
 
@@ -38,6 +38,11 @@ export function NoteList({
               <strong className="note-row-customer">
                 <bdi>{n.customer.nameAr}</bdi>
               </strong>
+              {archiveQuery !== undefined && n.template && (
+                <span className="note-row-template">
+                  {ar.templates[n.template]}
+                </span>
+              )}
               <span className="note-state" data-state={status}>
                 {t[status]}
               </span>

@@ -1,5 +1,6 @@
 import Link from "@/app/brand/pending-link";
 import { notFound } from "next/navigation";
+import { noteTemplate } from "@/lib/inputs";
 import { z } from "zod";
 import { SearchForm } from "@/app/brand/search-form";
 import { ar } from "@/lib/i18n";
@@ -17,7 +18,7 @@ export default async function Catalog({
   searchParams,
 }: {
   params: Promise<{ section: string }>;
-  searchParams: Promise<{ q?: string | string[] }>;
+  searchParams: Promise<{ catalog?: string | string[]; q?: string | string[] }>;
 }) {
   const path = z
     .enum(["products", "customers", "users"])
@@ -32,11 +33,15 @@ export default async function Catalog({
     .max(180)
     .optional()
     .safeParse((await searchParams).q);
-  if (!query.success) notFound();
-  const matches = await listCatalog(actor, entity, query.data ?? "");
+  const selected = noteTemplate
+    .default("ARABIC_STANDARD")
+    .safeParse((await searchParams).catalog);
+  if (!query.success || !selected.success) notFound();
+  const catalog = selected.data;
+  const matches = await listCatalog(actor, entity, query.data ?? "", catalog);
   const pieces =
     entity === "product"
-      ? await listCatalog(actor, entity, "").then((rows) =>
+      ? await listCatalog(actor, entity, "", catalog).then((rows) =>
           rows.flatMap((row) =>
             "kind" in row && row.kind === "PIECE" && row.active
               ? [{ id: row.id, nameAr: row.nameAr }]
@@ -51,6 +56,8 @@ export default async function Catalog({
         <details className="add">
           <summary>{ar[add]}</summary>
           <CatalogForm
+            key={catalog}
+            catalog={catalog}
             entity={entity}
             requirePin={process.env.REQUIRE_PROVISIONED_PIN === "true"}
           />
@@ -58,7 +65,12 @@ export default async function Catalog({
         {pieces && (
           <details className="add">
             <summary>{ar.productSet.add}</summary>
-            <CatalogForm entity="product" pieces={pieces} />
+            <CatalogForm
+              entity="product"
+              key={catalog}
+              catalog={catalog}
+              pieces={pieces}
+            />
           </details>
         )}
       </header>
@@ -78,7 +90,24 @@ export default async function Catalog({
             ))}
         </nav>
       )}
+      {entity === "product" && (
+        <nav className="tools" aria-label={ar.products}>
+          {Object.entries(ar.catalogs).map(([key, label]) => (
+            <Link
+              className="shortcut-link"
+              key={key}
+              aria-current={key === catalog ? "page" : undefined}
+              href={"/admin/products?catalog=" + key}
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
+      )}
       <SearchForm action={"/admin/" + section} className="search">
+        {entity === "product" && (
+          <input type="hidden" name="catalog" value={catalog} />
+        )}
         <input
           key={query.data ?? ""}
           name="q"
@@ -93,6 +122,7 @@ export default async function Catalog({
           <li className="management-row" key={row.id}>
             <h2>
               <bdi>{"nameAr" in row ? row.nameAr : row.name}</bdi>
+              {"nameEn" in row && row.nameEn && <bdi> · {row.nameEn}</bdi>}
               {"kind" in row && row.kind === "SET" && (
                 <> · {ar.productSet.name}</>
               )}
@@ -111,6 +141,7 @@ export default async function Catalog({
                 <summary>{ar.edit}</summary>
                 <CatalogForm
                   entity={entity}
+                  catalog={catalog}
                   row={row}
                   pieces={
                     "kind" in row && row.kind === "SET" ? pieces : undefined

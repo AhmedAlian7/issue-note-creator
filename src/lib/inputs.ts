@@ -24,23 +24,35 @@ const optionalText = z
   .nullish()
   .transform((v) => v || null);
 const aliases = z.array(name).max(50);
-export const productInput = z.strictObject({
-  nameAr: name,
-  aliases,
-  category: optionalText,
-  components: z
-    .array(
-      z.strictObject({ pieceId: id, quantity: z.int().min(1).max(2147483647) }),
-    )
-    .min(1)
-    .max(100)
-    .refine(
-      (pieces) =>
-        new Set(pieces.map((piece) => piece.pieceId)).size === pieces.length,
-    )
-    .optional(),
-});
+export const noteTemplate = z.enum(["ARABIC_STANDARD", "ENGLISH_PICTURE"]);
+export const productInput = z
+  .strictObject({
+    nameAr: name,
+    aliases,
+    catalog: noteTemplate.optional(),
+    nameEn: name.nullish(),
+    needsPicture: z.boolean().optional(),
+    category: optionalText,
+    components: z
+      .array(
+        z.strictObject({
+          pieceId: id,
+          quantity: z.int().min(1).max(2147483647),
+        }),
+      )
+      .min(1)
+      .max(100)
+      .refine(
+        (pieces) =>
+          new Set(pieces.map((piece) => piece.pieceId)).size === pieces.length,
+      )
+      .optional(),
+  })
+  .refine((p) => p.catalog !== "ENGLISH_PICTURE" || !!p.nameEn, {
+    path: ["nameEn"],
+  });
 export const customerInput = z.strictObject({
+  defaultTemplate: noteTemplate.optional(),
   nameAr: name,
   aliases,
   defaultDestination: optionalText,
@@ -53,12 +65,14 @@ export const userInput = z.strictObject({
   pin: pin.optional(),
 });
 export const noteInput = z.strictObject({
+  template: noteTemplate.optional(),
   customerId: id,
   lines: z
     .array(
       z
         .strictObject({
           productId: id,
+          recipientName: optionalText.optional(),
           quantity: z.number().positive().max(2147483647),
           remarks: optionalText,
           redRemark: z.boolean().default(false),
@@ -70,6 +84,10 @@ export const noteInput = z.strictObject({
     )
     .max(500),
 });
+export const draftUpdate = z.union([
+  noteInput,
+  z.strictObject({ template: noteTemplate }),
+]);
 export const reasonInput = z.string().trim().min(1).max(1000);
 export const draftTimestamp = z.iso.datetime().optional();
 export const noteNumber = z.int().positive().max(2147483647);

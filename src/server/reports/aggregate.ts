@@ -1,7 +1,9 @@
+import type { NoteTemplate } from "@/generated/prisma/enums";
 import { daysIn, shift, type Range } from "./period";
 type Item = { id: string; nameAr: string };
 export type ReportNote = {
   id: string;
+  template?: NoteTemplate;
   number: number | null;
   date: Date;
   customer: Item;
@@ -28,9 +30,17 @@ export function summarize(range: Range, rows: ReportNote[], catalog: Item[]) {
     return b;
   }
   for (const p of catalog) bucket(products, p.id, p.nameAr);
+  const split = new Map<
+    string,
+    Record<NoteTemplate, { notes: number; units: number }>
+  >();
   for (let i = 0; i < daysIn(range); i++) {
     const d = shift(range.from, i);
     bucket(days, d, d);
+    split.set(d, {
+      ARABIC_STANDARD: { notes: 0, units: 0 },
+      ENGLISH_PICTURE: { notes: 0, units: 0 },
+    });
   }
   let units = 0;
   const notes = rows
@@ -59,6 +69,9 @@ export function summarize(range: Range, rows: ReportNote[], catalog: Item[]) {
         }
       }
       for (const group of touched) group.notes++;
+      const totals = split.get(day)![n.template ?? "ARABIC_STANDARD"];
+      totals.notes++;
+      totals.units += count;
       daily.units += count;
       customer.units += count;
       units += count;
@@ -86,7 +99,10 @@ export function summarize(range: Range, rows: ReportNote[], catalog: Item[]) {
     units,
     total: notes.length,
     average: notes.length / days.size,
-    days: [...days.values()],
+    days: [...days.values()].map((day) => ({
+      ...day,
+      byTemplate: split.get(day.name)!,
+    })),
     products: byProduct,
     top: byProduct.filter((p) => p.units > 0).slice(0, 10),
     slow: [...byProduct].reverse().slice(0, 10),

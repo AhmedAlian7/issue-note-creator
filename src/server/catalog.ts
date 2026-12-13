@@ -110,11 +110,14 @@ export async function changeCatalog(
       let after;
       const include = { components: { orderBy: { position: "asc" } } } as const;
       if (command.kind === "product") {
-        const { components, ...fields } = command.fields;
+        const { components, ...fields } = productInput.parse(command.fields);
+        const catalog = fields.catalog ?? "ARABIC_STANDARD";
+        if (before && before.catalog !== catalog)
+          throw new ProductSetConflict();
         const kind = components ? "SET" : "PIECE";
         if (before && before.kind !== kind) throw new ProductSetConflict();
         if (before?.active !== false)
-          await checkSetNames(tx, { id: before?.id, kind }, [
+          await checkSetNames(tx, { id: before?.id, kind, catalog }, [
             fields.nameAr,
             ...fields.aliases,
           ]);
@@ -122,6 +125,7 @@ export async function changeCatalog(
           const count = await tx.product.count({
             where: {
               id: { in: components.map((c) => c.pieceId) },
+              catalog,
               kind: "PIECE",
               active: true,
             },

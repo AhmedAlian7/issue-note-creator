@@ -35,12 +35,15 @@ type Product = ReviewProduct & { aliases: string[] };
 function noteFields(value: Draft) {
   return {
     customerId: value.customerId,
-    lines: value.lines.map(({ productId, quantity, remarks, redRemark }) => ({
-      productId,
-      quantity,
-      remarks,
-      redRemark,
-    })),
+    lines: value.lines.map(
+      ({ productId, quantity, recipientName, remarks, redRemark }) => ({
+        productId,
+        quantity,
+        recipientName,
+        remarks,
+        redRemark,
+      }),
+    ),
   };
 }
 type Props = {

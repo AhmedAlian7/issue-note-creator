@@ -746,6 +746,18 @@ body {
   background: var(--stone);
 }
 
+@media (min-width: 960px) {
+  .note-ledger .note-row:has(.note-row-template) {
+    grid-template-columns: minmax(5rem, auto) minmax(0, 1fr) 9rem auto auto;
+  }
+}
+@media (max-width: 959px) {
+  .note-row-template {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+}
+
 .note-row-number {
   font-size: 1.15rem;
 }

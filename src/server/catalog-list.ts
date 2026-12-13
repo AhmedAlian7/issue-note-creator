@@ -1,3 +1,4 @@
+import type { NoteTemplate } from "@/generated/prisma/enums";
 import { db } from "./db";
 import { authorize, type Actor } from "./permissions";
 export function listUsers(actor: Actor, q?: string) {
@@ -17,18 +18,24 @@ export async function listCatalog(
   actor: Actor,
   entity: "user" | "product" | "customer",
   q: string,
+  catalog: NoteTemplate = "ARABIC_STANDARD",
 ) {
   if (entity === "user") return listUsers(actor, q);
   authorize(actor, entity === "product" ? "product.manage" : "customer.manage");
   const rows =
     entity === "product"
       ? await db.product.findMany({
+          where: { catalog },
           orderBy: { nameAr: "asc" },
           include: { components: { orderBy: { position: "asc" } } },
         })
       : await db.customer.findMany({ orderBy: { nameAr: "asc" } });
   return rows.filter((row) =>
-    [row.nameAr, ...row.aliases].some((value) =>
+    [
+      row.nameAr,
+      "nameEn" in row ? (row.nameEn ?? "") : "",
+      ...row.aliases,
+    ].some((value) =>
       value.toLocaleLowerCase().includes(q.toLocaleLowerCase()),
     ),
   );
