@@ -114,6 +114,12 @@ export async function changeCatalog(
         const catalog = fields.catalog ?? "ARABIC_STANDARD";
         if (before && before.catalog !== catalog)
           throw new ProductSetConflict();
+        if (
+          before &&
+          fields.needsPicture &&
+          (await tx.productImage.count({ where: { productId: before.id } }))
+        )
+          fields.needsPicture = false;
         const kind = components ? "SET" : "PIECE";
         if (before && before.kind !== kind) throw new ProductSetConflict();
         if (before?.active !== false)

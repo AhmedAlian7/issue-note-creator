@@ -45,11 +45,26 @@ enum ProductKind {
   SET
 }
 
+model ImageUpload {
+  id String @id @default(uuid())
+  actorId String
+  productId String
+  publicId String @unique
+  bytes Int
+  mime String
+  replaceId String?
+  consumed Boolean @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([actorId, createdAt])
+}
+
 model ProductImage {
+  hasAlpha Boolean @default(false)
   id String @id @default(uuid())
   productId String
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-  cloudinaryPublicId String
+  cloudinaryPublicId String @unique
   version Int
   width Int
   height Int
@@ -62,6 +77,7 @@ model ProductImage {
 model Product {
   catalog NoteTemplate @default(ARABIC_STANDARD)
   nameEn String?
+  pictureFileName String?
   needsPicture Boolean @default(false)
   images ProductImage[]
 

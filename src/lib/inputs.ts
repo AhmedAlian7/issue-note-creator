@@ -31,6 +31,7 @@ export const productInput = z
     aliases,
     catalog: noteTemplate.optional(),
     nameEn: name.nullish(),
+    pictureFileName: optionalText.optional(),
     needsPicture: z.boolean().optional(),
     category: optionalText,
     components: z

@@ -23,6 +23,7 @@ const nextConfig: NextConfig = {
     ];
   },
   serverExternalPackages: [
+    "cloudinary",
     "pg-boss",
     "playwright",
     "playwright-core",

@@ -1,3 +1,4 @@
+import { imageSize } from "@/lib/images";
 import { z } from "zod";
 import { company, reportSchedule, defaultSchedule } from "@/lib/report-config";
 import { thresholds } from "@/ai/contracts";
@@ -13,6 +14,7 @@ export const confirmationEmailInput = z
   .refine((v) => !v.enabled || v.recipients.length > 0);
 
 export const settingInput = z.discriminatedUnion("key", [
+  z.strictObject({ key: z.literal("englishPictureSize"), value: imageSize }),
   z.strictObject({ key: z.literal("voiceThresholds"), value: thresholds }),
   z.strictObject({
     key: z.literal("telegram.draftExpiryMinutes"),

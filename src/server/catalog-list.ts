@@ -27,7 +27,10 @@ export async function listCatalog(
       ? await db.product.findMany({
           where: { catalog },
           orderBy: { nameAr: "asc" },
-          include: { components: { orderBy: { position: "asc" } } },
+          include: {
+            images: { orderBy: { position: "asc" } },
+            components: { orderBy: { position: "asc" } },
+          },
         })
       : await db.customer.findMany({ orderBy: { nameAr: "asc" } });
   return rows.filter((row) =>
