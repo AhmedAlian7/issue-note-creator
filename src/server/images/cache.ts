@@ -19,9 +19,9 @@ export type Asset = {
   version: number;
   hasAlpha: boolean;
 };
-export const defaultSize = { width: 181, height: 86 };
-export async function pdfSize() {
-  const row = await db.setting.findUnique({
+export const defaultSize = { width: 322, height: 87 };
+export async function pdfSize(client: Pick<typeof db, "setting"> = db) {
+  const row = await client.setting.findUnique({
     where: { key: "englishPictureSize" },
   });
   return imageSize.safeParse(row?.value).data ?? defaultSize;

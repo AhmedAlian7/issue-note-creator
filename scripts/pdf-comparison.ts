@@ -54,12 +54,21 @@ export async function compareNote(
   name: "Template" | "Sample-972",
   previews = false,
 ) {
+  return compareRaster(
+    name,
+    await renderNotePdf(name === "Template" ? null : sample),
+    previews,
+  );
+}
+
+export async function compareRaster(
+  name: string,
+  pdf: Buffer,
+  previews = false,
+) {
   const dir = "tests/output/" + name;
   await mkdir(dir, { recursive: true });
-  await writeFile(
-    dir + "/actual.pdf",
-    await renderNotePdf(name === "Template" ? null : sample),
-  );
+  await writeFile(dir + "/actual.pdf", pdf);
   execFileSync("pdftoppm", [
     "-r",
     dpi,

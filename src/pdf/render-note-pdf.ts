@@ -1,18 +1,17 @@
-import type { NoteTemplate } from "@/generated/prisma/enums";
 import type { NoteData } from "./note-template";
+import type { EnglishPictureData } from "./templates/english-picture";
 import { templates } from "./templates";
 export { rendererName, type PdfRenderer } from "./arabic-standard";
+export { renderEnglishPicturePdf } from "./templates/english-picture";
 
 export async function renderNotePdf(
   data:
-    | (Omit<NoteData, "lines"> & {
-        template?: NoteTemplate;
-        lines: (NoteData["lines"][number] & {
-          recipientName?: string | null;
-        })[];
-      })
+    | (NoteData & { template?: "ARABIC_STANDARD" })
+    | (EnglishPictureData & { template: "ENGLISH_PICTURE" })
     | null,
 ): Promise<Buffer> {
-  const entry = templates[data?.template ?? "ARABIC_STANDARD"];
+  if (data?.template === "ENGLISH_PICTURE")
+    return templates.ENGLISH_PICTURE.render(data);
+  const entry = templates.ARABIC_STANDARD;
   return entry.render(entry.validator.parse(data));
 }

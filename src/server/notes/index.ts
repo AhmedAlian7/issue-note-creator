@@ -13,6 +13,7 @@ import { filters } from "@/lib/note-filters";
 import { renderNotePdf } from "@/pdf/render-note-pdf";
 import { db, type Prisma } from "../db";
 import { company } from "@/lib/report-config";
+import { productPicturesForPdf } from "../images";
 import { allocateNumber } from "../counter";
 import { audit } from "../audit";
 import { authorize, type Actor } from "../permissions";
@@ -196,26 +197,66 @@ async function issueTransaction(
     throw error;
   }
 }
-async function issue(tx: Tx, note: Note, number: number, pdfPath: string) {
+function pictureUri(bytes: Buffer | null) {
+  if (!bytes?.length) return null;
+  const format = bytes[0] === 137 ? "png" : bytes[0] === 255 ? "jpeg" : "webp";
+  return "data:image/" + format + ";base64," + bytes.toString("base64");
+}
+
+async function englishLines(tx: Tx, note: Note) {
+  const products = await tx.product.findMany({
+    where: { id: { in: note.lines.map((line) => line.productId) } },
+    select: { id: true, images: true },
+  });
+  const results = await productPicturesForPdf(products, undefined, tx);
+  const byProduct = new Map(
+    results.map(({ productId, pictures }) => [
+      productId,
+      pictures.map(pictureUri),
+    ]),
+  );
+  return note.lines.map((line) => ({
+    productNameEn: line.product.nameEn!,
+    quantity: line.quantity,
+    recipientName: line.recipientName,
+    pictures: byProduct.get(line.productId) ?? [],
+  }));
+}
+
+async function issue(
+  tx: Tx,
+  note: Note,
+  existingNumber: number | null | undefined,
+  pdfPath: string,
+  requestedNumber?: number,
+) {
   if (!note.lines.length || reviewed(note).unmatchedLines.length)
     throw new NoteConflict();
+  // Finish any remote downloads before locking the shared note counter.
+  const lines =
+    note.template === "ENGLISH_PICTURE" ? await englishLines(tx, note) : null;
+  const number = existingNumber ?? (await allocateNumber(tx, requestedNumber));
   const date = today();
-  const pdf = await renderNotePdf({
-    template: note.template,
-    company: company.safeParse(
-      (await tx.setting.findUnique({ where: { key: "company" } }))?.value,
-    ).data,
+  const common = {
     number,
     date: date.toISOString().slice(0, 10).split("-").reverse().join("/"),
     customerName: note.customer.nameAr,
-    lines: note.lines.map((line) => ({
-      ...line,
-      productName:
-        note.template === "ENGLISH_PICTURE"
-          ? line.product.nameEn!
-          : line.product.nameAr,
-    })),
-  });
+  };
+  const pdf = await renderNotePdf(
+    lines
+      ? { ...common, template: "ENGLISH_PICTURE", lines }
+      : {
+          ...common,
+          template: "ARABIC_STANDARD",
+          company: company.safeParse(
+            (await tx.setting.findUnique({ where: { key: "company" } }))?.value,
+          ).data,
+          lines: note.lines.map((line) => ({
+            ...line,
+            productName: line.product.nameAr,
+          })),
+        },
+  );
   const stored = await savePdf(tx, note.id, pdf, pdfPath);
   const confirmed = await tx.issueNote.update({
     where: { id: note.id },
@@ -273,8 +314,9 @@ export async function confirmNote(
     const note = await issue(
       tx,
       before,
-      prior?.number ?? (await allocateNumber(tx, requestedNumber)),
+      prior?.number,
       pdfPath,
+      requestedNumber,
     );
     await audit(
       tx,

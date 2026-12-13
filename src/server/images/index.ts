@@ -229,8 +229,9 @@ export async function cleanupImages(store = requireStore()) {
 export async function productPicturesForPdf(
   products: { id: string; images: ProductImage[] }[],
   store: ImageStore | null = imageStore(),
+  client: Pick<typeof db, "setting"> = db,
 ) {
-  const size = await pdfSize();
+  const size = await pdfSize(client);
   return Promise.all(
     products.map(async (product) => {
       const pictures = await Promise.all(

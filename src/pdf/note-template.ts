@@ -38,7 +38,7 @@ type Note = z.output<typeof noteSchema> | z.output<typeof draftNoteSchema>;
 const labels = ar.notePdf;
 export const paper = { width: 595.32, height: 841.92 };
 const ink = "#1a2a3a";
-function escape(value: string) {
+export function escape(value: string) {
   return value
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
@@ -66,7 +66,7 @@ export function readPdfAsset(file: string) {
   throw new Error("Missing PDF asset: " + file);
 }
 
-function asset(file: string, type: string) {
+export function asset(file: string, type: string) {
   let url = cache.get(file);
   if (!url) {
     url = "data:" + type + ";base64," + readPdfAsset(file).toString("base64");
@@ -81,14 +81,23 @@ const fonts = [
   ["Aptos", "Aptos-Regular.ttf", 400],
   ["Aptos", "Aptos-Bold.ttf", 700],
 ] as const;
+export const englishFonts = [
+  ["CambriaNote", "cambria.ttc", 400],
+  ["CambriaNote", "cambriab.ttf", 700],
+  ["CambriaItalic", "cambriai.ttf", 400],
+  ["Hacen", "Hacen Tunisia.ttf", 400],
+  ["Arial", "arial.ttf", 400],
+  ["Arial", "arialbd.ttf", 700],
+  ["Aptos", "Aptos-Regular.ttf", 400],
+] as const;
 export const pdfFontFiles = new Map(
-  fonts.map(([, file]) => [
+  [...fonts, ...englishFonts].map(([, file]) => [
     "https://pdf-assets.invalid/" + encodeURIComponent(file),
     "fonts/" + file,
   ]),
 );
 // SVG coordinates are PDF points from the top left. The text y coordinate is its baseline.
-function textAt(
+export function textAt(
   x: number,
   y: number,
   size: number,
@@ -97,7 +106,7 @@ function textAt(
 ) {
   return `<text x="${x}" y="${y}" font-size="${size}" ${attrs}>${content}</text>`;
 }
-function box(
+export function box(
   x: number,
   y: number,
   width: number,
@@ -251,14 +260,7 @@ export function noteTemplate(
         ? draftNoteSchema.parse(data)
         : noteSchema.parse(data);
   const pages = Math.max(1, Math.ceil((note?.lines.length ?? 0) / 10));
-  const fontStyles = fonts
-    .map(([family, file, weight]) => {
-      const url = inlineFonts
-        ? asset("fonts/" + file, "application/octet-stream")
-        : "https://pdf-assets.invalid/" + encodeURIComponent(file);
-      return `@font-face{font-family:'${family}';font-weight:${weight};src:url('${url}')}`;
-    })
-    .join("");
+  const fontStyles = fontFaces(fonts, inlineFonts);
   return `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><style>
     ${fontStyles}
     text{text-rendering:geometricPrecision}@page{size:595.32pt 841.92pt;margin:0}*{margin:0;padding:0}body{direction:ltr}section{width:595.32pt;break-after:page;direction:ltr}section:last-child{break-after:auto}section>svg{display:block;width:100%;height:841.92pt}</style><body>${Array.from({ length: pages }, (_, i) => sheet(note, i, pages)).join("")}<script>
@@ -272,6 +274,23 @@ export function noteTemplate(
         text.setAttribute("textLength",String(available));
       }
     }
+    ${prepareQr}
+  })();
+  </script></body></html>`;
+}
+
+export function fontFaces(faces: readonly (readonly [string, string, number])[], inlineFonts: boolean) {
+  return faces
+    .map(([family, file, weight]) => {
+      const url = inlineFonts
+        ? asset("fonts/" + file, "application/octet-stream")
+        : "https://pdf-assets.invalid/" + encodeURIComponent(file);
+      return `@font-face{font-family:'${family}';font-weight:${weight};src:url('${url}')}`;
+    })
+    .join("");
+}
+
+export const prepareQr = `
     const images = document.querySelectorAll(".qr");
     const source = new Image(); source.src = images[0].getAttribute("href"); await source.decode();
     const canvas = document.createElement("canvas"); canvas.width = canvas.height = 133;
@@ -279,6 +298,4 @@ export function noteTemplate(
     ctx.drawImage(source,48,48,254,254,0,0,133,133);
     const url = canvas.toDataURL("image/jpeg",0.92);
     for (const image of images) image.setAttribute("href",url);
-  })();
-  </script></body></html>`;
-}
+`;

@@ -16,6 +16,8 @@
     "telegram:delete-webhook": "tsx scripts/telegram.ts delete-webhook",
     "ai:eval": "tsx scripts/ai-eval.ts",
     "ai:eval:text": "tsx scripts/ai-eval-text.ts",
+    "pdf:en:sample": "tsx scripts/pdf-en.ts sample",
+    "pdf:en:diff": "tsx scripts/pdf-en.ts diff",
     "pdf:diff": "tsx scripts/pdf-diff.ts",
     "pdf:sample": "tsx scripts/pdf-sample.ts",
     "images:cleanup": "tsx scripts/clean-pictures.ts",

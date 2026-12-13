@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { db } from "@/server/db";
 import { changeCatalog } from "@/server/catalog";
 import { listCatalog } from "@/server/catalog-list";
@@ -12,6 +12,9 @@ import {
   NoteConflict,
   duplicateNote,
 } from "@/server/notes";
+import { imageStore } from "@/server/images";
+import { readFile } from "node:fs/promises";
+import { readPdf } from "@/server/pdf-storage";
 import { renderNotePdf } from "@/pdf/render-note-pdf";
 import { sample } from "../../scripts/pdf-sample-data";
 import { summarize } from "@/server/reports/aggregate";
@@ -83,16 +86,40 @@ it("scopes search, AI candidates, manual selection and changes to saved drafts",
     (await updateDraft(owner, draft.id, { ...input, template: english }))
       .unmatchedLines,
   ).toHaveLength(0);
-  await expect(confirmNote(owner, draft.id)).rejects.toThrow("ENGLISH_PICTURE");
+  const store = imageStore()!;
+  const fetchPicture = vi
+    .spyOn(store, "fetchForPdf")
+    .mockRejectedValueOnce(Error("missing"))
+    .mockResolvedValueOnce(
+      await readFile("tests/fixtures/en-picture/image7.png"),
+    );
+  await db.productImage.createMany({
+    data: [2, 1].map((position) => ({
+      productId: en,
+      position,
+      version: 1,
+      width: 224,
+      height: 182,
+      cloudinaryPublicId: "test/special-chair-" + position,
+    })),
+  });
+  const confirmed = await confirmNote(owner, draft.id);
   expect(
-    await db.issueNote.findUnique({ where: { id: draft.id } }),
-  ).toMatchObject({ status: "DRAFT", number: null });
+    fetchPicture.mock.calls.map(([image]) => image.cloudinaryPublicId),
+  ).toEqual(["test/special-chair-1", "test/special-chair-2"]);
+  fetchPicture.mockRestore();
+  expect(confirmed.status).toBe("CONFIRMED");
+  expect(
+    Buffer.from((await readPdf(confirmed))!)
+      .subarray(0, 5)
+      .toString(),
+  ).toBe("%PDF-");
 }, 30000);
 
-it("dispatches English data to the placeholder and validates before rendering", async () => {
-  await expect(renderNotePdf({ ...sample, template: english })).rejects.toThrow(
-    "not implemented",
-  );
+it("validates both templates before rendering", async () => {
+  await expect(
+    renderNotePdf({ ...sample, template: english, lines: [] }),
+  ).rejects.toMatchObject({ name: "ZodError" });
   await expect(
     renderNotePdf({ ...sample, template: arabic, number: -1 }),
   ).rejects.toMatchObject({ name: "ZodError" });
