@@ -1,3 +1,4 @@
+import { pictures, imageStore, missingProducts } from "@/server/images";
 import Link from "@/app/brand/pending-link";
 import { notFound } from "next/navigation";
 import { noteTemplate } from "@/lib/inputs";
@@ -38,6 +39,8 @@ export default async function Catalog({
     .safeParse((await searchParams).catalog);
   if (!query.success || !selected.success) notFound();
   const catalog = selected.data;
+  const missing = entity === "product" ? await missingProducts(actor) : [];
+  const store = entity === "product" ? imageStore() : null;
   const matches = await listCatalog(actor, entity, query.data ?? "", catalog);
   const pieces =
     entity === "product"
@@ -104,6 +107,35 @@ export default async function Catalog({
           ))}
         </nav>
       )}
+      {entity === "product" && (
+        <div className="tools">
+          <Link className="shortcut-link" href="/admin/pictures">
+            {ar.images.bulk}
+          </Link>
+          <details>
+            <summary>
+              {ar.images.missing} ({missing.length})
+            </summary>
+            <ul>
+              {missing.map((p) => (
+                <li key={p.id}>
+                  <Link
+                    className="shortcut-link"
+                    href={
+                      "/admin/products?catalog=ENGLISH_PICTURE#product-" + p.id
+                    }
+                  >
+                    <bdi>{p.nameEn}</bdi>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </div>
+      )}
+      {entity === "product" && catalog === "ENGLISH_PICTURE" && !store && (
+        <p role="status">{ar.images.disabled}</p>
+      )}
       <SearchForm action={"/admin/" + section} className="search">
         {entity === "product" && (
           <input type="hidden" name="catalog" value={catalog} />
@@ -119,7 +151,7 @@ export default async function Catalog({
       </SearchForm>
       <ul className="management-ledger">
         {matches.map((row) => (
-          <li className="management-row" key={row.id}>
+          <li className="management-row" id={"product-" + row.id} key={row.id}>
             <h2>
               <bdi>{"nameAr" in row ? row.nameAr : row.name}</bdi>
               {"nameEn" in row && row.nameEn && <bdi> · {row.nameEn}</bdi>}
@@ -142,6 +174,10 @@ export default async function Catalog({
                 <CatalogForm
                   entity={entity}
                   catalog={catalog}
+                  available={!!store}
+                  initialPictures={
+                    "images" in row ? pictures(row.images, store) : []
+                  }
                   row={row}
                   pieces={
                     "kind" in row && row.kind === "SET" ? pieces : undefined

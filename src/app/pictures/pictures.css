@@ -1,0 +1,101 @@
+.picture-editor,
+.picture-item,
+.picture-aliases,
+.picture-bulk section {
+  display: grid;
+  gap: 0.75rem;
+  min-inline-size: 0;
+}
+.picture-editor,
+.picture-item,
+.picture-bulk section {
+  border: 1px solid var(--border);
+  border-radius: var(--corner);
+  padding: 1rem;
+}
+.picture-editor input[hidden] {
+  display: none;
+}
+.picture-editor img {
+  object-fit: contain;
+  max-width: 100%;
+  background: var(--stone);
+}
+.picture-drop {
+  min-height: 6rem;
+  border: 2px dashed var(--muted);
+}
+.picture-aliases input {
+  border-radius: 2rem;
+  background: var(--stone);
+}
+.picture-editor progress,
+.picture-bulk progress {
+  width: 100%;
+  accent-color: var(--graphite);
+}
+.picture-bulk {
+  display: grid;
+  gap: 1.5rem;
+  min-width: 0;
+}
+.picture-bulk input,
+.picture-bulk select {
+  max-width: 100%;
+  min-width: 0;
+}
+.picture-bulk table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+  text-align: start;
+}
+.picture-bulk th,
+.picture-bulk td {
+  padding: 0.7rem;
+  text-align: start;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.picture-bulk th {
+  background: var(--stone);
+}
+.picture-bulk input[type="file"]::file-selector-button {
+  min-height: 48px;
+}
+.management-row:target {
+  outline: 2px solid var(--graphite);
+  scroll-margin-top: 6rem;
+}
+.management-row .tools > details:has(.picture-editor) {
+  min-width: 0;
+  max-width: 100%;
+}
+@media (max-width: 640px) {
+  .picture-bulk table,
+  .picture-bulk tbody,
+  .picture-bulk tr,
+  .picture-bulk td {
+    display: block;
+  }
+  .picture-bulk thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .picture-bulk tr {
+    margin-block: 1rem;
+    background: var(--stone);
+  }
+  .picture-bulk td:before {
+    content: attr(data-label);
+    display: block;
+    color: var(--muted);
+    font-size: 0.86rem;
+  }
+  .picture-bulk select {
+    width: 100%;
+  }
+}

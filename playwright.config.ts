@@ -15,6 +15,7 @@ export default defineConfig({
   },
   webServer: {
     env: {
+      IMAGE_STORE: "fake",
       AI_PROVIDER: "fake",
       TELEGRAM_BOT_USERNAME: "warehouse_test_bot",
       TELEGRAM_WEBHOOK_SECRET: "isolated-test-webhook-secret",

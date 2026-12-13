@@ -11,9 +11,10 @@ export function proxy(request: NextRequest) {
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}'${development ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
+    "img-src 'self' data: blob: https://res.cloudinary.com",
     "font-src 'self'",
-    "connect-src 'self'" + (development ? " ws: wss:" : ""),
+    "connect-src 'self' https://api.cloudinary.com" +
+      (development ? " ws: wss:" : ""),
     "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'none'",

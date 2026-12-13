@@ -1,4 +1,6 @@
 "use client";
+import { AliasSuggestions, PictureControls } from "./pictures/controls";
+import type { Picture } from "@/lib/images";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { PendingIndicator } from "@/app/brand/pending-indicator";
@@ -8,6 +10,7 @@ export type Entity = "product" | "customer" | "user";
 type RecordFields = {
   id: string;
   defaultTemplate?: NoteTemplate;
+  pictureFileName?: string | null;
   nameEn?: string | null;
   needsPicture?: boolean;
   name?: string;
@@ -64,6 +67,8 @@ export function CatalogForm({
   catalog = "ARABIC_STANDARD",
   initialName,
   pieces,
+  initialPictures = [],
+  available = false,
   requirePin = false,
 }: {
   entity: Entity;
@@ -71,9 +76,12 @@ export function CatalogForm({
   catalog?: NoteTemplate;
   initialName?: string;
   pieces?: Piece[];
+  initialPictures?: Picture[];
+  available?: boolean;
   requirePin?: boolean;
 }) {
   const { submit, busy, message } = useMutation();
+  const [pictures, setPictures] = useState(initialPictures);
   const english = entity === "product" && catalog === "ENGLISH_PICTURE";
   const [components, setComponents] = useState(
     row?.components?.length ? row.components : [{ pieceId: "", quantity: 1 }],
@@ -178,11 +186,40 @@ export function CatalogForm({
                       defaultValue={row?.nameEn ?? ""}
                     />
                   </label>
+                  <AliasSuggestions />
+                  <label>
+                    {ar.images.file}
+                    <input
+                      dir="ltr"
+                      name="pictureFileName"
+                      defaultValue={row?.pictureFileName ?? ""}
+                      maxLength={300}
+                    />
+                  </label>
+                  {row ? (
+                    available ? (
+                      <PictureControls
+                        id={row.id}
+                        rows={pictures}
+                        change={setPictures}
+                      />
+                    ) : (
+                      <p>{ar.images.disabled}</p>
+                    )
+                  ) : (
+                    <p>{ar.images.saveFirst}</p>
+                  )}
                   <label>
                     <input
+                      key={pictures.length}
+                      disabled={pictures.length > 0}
                       type="checkbox"
                       name="needsPicture"
-                      defaultChecked={row?.needsPicture ?? true}
+                      defaultChecked={
+                        !pictures.length &&
+                        (initialPictures.length > 0 ||
+                          row?.needsPicture !== false)
+                      }
                     />
                     {ar.needsPicture}
                   </label>
