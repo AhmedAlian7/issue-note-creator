@@ -13,6 +13,11 @@ enum Role {
   OWNER
 }
 
+enum NoteTemplate {
+  ARABIC_STANDARD
+  ENGLISH_PICTURE
+}
+
 enum NoteStatus {
   DRAFT
   CONFIRMED
@@ -40,7 +45,27 @@ enum ProductKind {
   SET
 }
 
+model ProductImage {
+  id String @id @default(uuid())
+  productId String
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  cloudinaryPublicId String
+  version Int
+  width Int
+  height Int
+  position Int
+  createdAt DateTime @default(now())
+
+  @@unique([productId, position])
+}
+
 model Product {
+  catalog NoteTemplate @default(ARABIC_STANDARD)
+  nameEn String?
+  needsPicture Boolean @default(false)
+  images ProductImage[]
+
+  @@index([catalog])
   id              String     @id @default(uuid())
   nameAr          String
   aliases         String[]   @default([])
@@ -68,6 +93,7 @@ model ProductComponent {
 }
 
 model Customer {
+  defaultTemplate NoteTemplate @default(ARABIC_STANDARD)
   id                 String      @id @default(uuid())
   nameAr             String
   aliases            String[]    @default([])
@@ -145,6 +171,7 @@ model TelegramDraftLog {
 }
 
 model IssueNote {
+  template NoteTemplate @default(ARABIC_STANDARD)
   source NoteSource @default(WEB)
   id           String      @id @default(uuid())
   number       Int?
@@ -177,6 +204,7 @@ model PdfDocument {
 }
 
 model NoteLine {
+  recipientName String?
   id        String    @id @default(uuid())
   noteId    String
   note      IssueNote @relation(fields: [noteId], references: [id], onDelete: Restrict)
