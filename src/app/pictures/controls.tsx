@@ -1,19 +1,55 @@
 "use client";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ar } from "@/lib/i18n";
 import type { Picture } from "@/lib/images";
-import { send, uploadFile } from "./upload";
+import {
+  send,
+  preparePicture,
+  uploadPrepared,
+  type SelectedPicture,
+} from "./upload";
 import "./pictures.css";
 const t = ar.images;
+function Thumbnail({
+  picture,
+  index,
+}: {
+  picture: SelectedPicture;
+  index: number;
+}) {
+  const ref = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    if (!picture.file || !ref.current) return;
+    const url = URL.createObjectURL(picture.file);
+    ref.current.src = url;
+    return () => URL.revokeObjectURL(url);
+  }, [picture.file]);
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      ref={ref}
+      width="200"
+      height="140"
+      src={picture.url || undefined}
+      alt={t.title + " " + (index + 1)}
+    />
+  );
+}
 export function PictureControls({
   id,
   rows,
   change,
+  saving,
+  onBusy,
+  remaining = 3,
 }: {
-  id: string;
-  rows: Picture[];
-  change: (rows: Picture[]) => void;
+  id?: string;
+  rows: SelectedPicture[];
+  change: (rows: SelectedPicture[]) => void;
+  saving: boolean;
+  onBusy: (value: boolean) => void;
+  remaining?: number;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -22,8 +58,9 @@ export function PictureControls({
   const picker = useRef<HTMLInputElement>(null);
   const replacement = useRef<string | undefined>(undefined);
   async function run(work: () => Promise<void>) {
-    if (busy) return;
+    if (busy || saving) return;
     setBusy(true);
+    onBusy(true);
     setProgress(0);
     setError("");
     try {
@@ -32,21 +69,31 @@ export function PictureControls({
       setError(e instanceof Error ? e.message : t.failure);
     } finally {
       setBusy(false);
-      router.refresh();
+      onBusy(false);
+      if (id) router.refresh();
     }
   }
   function upload(files: File[], replace?: string) {
     if (!files.length) return;
-    if (files.length > (replace ? 1 : 3 - rows.length)) {
+    if (files.length > (replace ? 1 : remaining - rows.length)) {
       setError(t.full);
       return;
     }
     void run(async () => {
+      const next = [...rows];
       for (const [i, file] of files.entries()) {
+        const prepared = await preparePicture(file);
+        if (!id) {
+          const picture = { ...prepared, id: crypto.randomUUID(), url: "" };
+          if (replace) next[next.findIndex((p) => p.id === replace)] = picture;
+          else next.push(picture);
+          change([...next]);
+          continue;
+        }
         change(
-          await uploadFile(
+          await uploadPrepared(
             id,
-            file,
+            prepared.file,
             (n) => setProgress((i * 100 + n) / files.length),
             replace,
           ),
@@ -54,7 +101,16 @@ export function PictureControls({
       }
     });
   }
-  function edit(data: object, method: string) {
+  function edit(data: { ids: string[] } | { remove: string }, method: string) {
+    if (!id) {
+      change(
+        "remove" in data
+          ? rows.filter((p) => p.id !== data.remove)
+          : data.ids.map((key) => rows.find((p) => p.id === key)!),
+      );
+      setError("");
+      return;
+    }
     void run(async () =>
       change(
         await send<Picture[]>("/api/products/" + id + "/images", data, method),
@@ -67,11 +123,12 @@ export function PictureControls({
     edit({ ids }, "PATCH");
   }
   return (
-    <fieldset className="picture-editor" disabled={busy}>
+    <fieldset className="picture-editor" disabled={busy || saving}>
       <legend>
-        {t.title} ({rows.length}/3)
+        {t.title} ({rows.length + 3 - remaining}/3)
       </legend>
       <p>{t.hint}</p>
+      {!id && <p>{t.onSave}</p>}
       <input
         hidden
         type="file"
@@ -84,7 +141,7 @@ export function PictureControls({
           e.target.value = "";
         }}
       />
-      {rows.length < 3 && (
+      {rows.length < remaining && (
         <button
           type="button"
           className="picture-drop secondary"
@@ -103,14 +160,7 @@ export function PictureControls({
       )}
       {rows.map((p, i) => (
         <div className="picture-item" key={p.id}>
-          {/* Direct Cloudinary thumbnails are already sized and negotiated. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            width="200"
-            height="140"
-            src={p.url}
-            alt={t.title + " " + (i + 1)}
-          />
+          <Thumbnail picture={p} index={i} />
           <bdi>
             {p.width} × {p.height}
           </bdi>
@@ -146,7 +196,8 @@ export function PictureControls({
               type="button"
               className="secondary"
               onClick={() => {
-                if (window.confirm(t.sure)) edit({ remove: p.id }, "DELETE");
+                if (!id || window.confirm(t.sure))
+                  edit({ remove: p.id }, "DELETE");
               }}
             >
               {t.remove}

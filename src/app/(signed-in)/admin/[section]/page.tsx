@@ -59,6 +59,7 @@ export default async function Catalog({
         <details className="add">
           <summary>{ar[add]}</summary>
           <CatalogForm
+            available={!!store}
             key={catalog}
             catalog={catalog}
             entity={entity}
@@ -69,6 +70,7 @@ export default async function Catalog({
           <details className="add">
             <summary>{ar.productSet.add}</summary>
             <CatalogForm
+              available={!!store}
               entity="product"
               key={catalog}
               catalog={catalog}

@@ -1,5 +1,6 @@
 "use client";
 import { AliasSuggestions, PictureControls } from "./pictures/controls";
+import { uploadPrepared, type SelectedPicture } from "./pictures/upload";
 import type { Picture } from "@/lib/images";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -10,7 +11,6 @@ export type Entity = "product" | "customer" | "user";
 type RecordFields = {
   id: string;
   defaultTemplate?: NoteTemplate;
-  pictureFileName?: string | null;
   nameEn?: string | null;
   needsPicture?: boolean;
   name?: string;
@@ -28,7 +28,10 @@ function useMutation() {
   const router = useRouter();
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  async function submit(command: object) {
+  async function submit(
+    command: object,
+    afterSave?: (id: string) => Promise<void>,
+  ) {
     setBusy(true);
     setMessage("");
     try {
@@ -40,6 +43,19 @@ function useMutation() {
       if (result.status === 401) {
         router.push("/login");
         return false;
+      }
+      if (result.ok && afterSave) {
+        const { id } = await result.json();
+        try {
+          await afterSave(id);
+        } catch (error) {
+          setMessage(
+            ar.images.retry +
+              " " +
+              (error instanceof Error ? error.message : ar.images.failure),
+          );
+          return false;
+        }
       }
       setMessage(
         result.ok
@@ -81,7 +97,30 @@ export function CatalogForm({
   requirePin?: boolean;
 }) {
   const { submit, busy, message } = useMutation();
-  const [pictures, setPictures] = useState(initialPictures);
+  const [pictures, setPictures] = useState<SelectedPicture[]>(initialPictures);
+  const [preparing, setPreparing] = useState(false);
+  const [progress, setProgress] = useState<number>();
+  const [partial, setPartial] = useState<{ id: string; uploaded: number }>();
+  const uploaded = partial?.uploaded ?? 0;
+  const hasImages = pictures.length + uploaded > 0;
+  async function savePictures(id: string) {
+    try {
+      for (const [i, picture] of pictures.entries()) {
+        setProgress(0);
+        try {
+          await uploadPrepared(id, picture.file!, setProgress);
+        } catch (error) {
+          setPartial({ id, uploaded: uploaded + i });
+          setPictures(pictures.slice(i));
+          throw error;
+        }
+      }
+      setPartial(undefined);
+      setPictures([]);
+    } finally {
+      setProgress(undefined);
+    }
+  }
   const english = entity === "product" && catalog === "ENGLISH_PICTURE";
   const [components, setComponents] = useState(
     row?.components?.length ? row.components : [{ pieceId: "", quantity: 1 }],
@@ -91,6 +130,7 @@ export function CatalogForm({
       className="fields"
       onSubmit={async (e) => {
         e.preventDefault();
+        if (busy || preparing) return;
         const form = e.currentTarget;
         const fields = Object.fromEntries(new FormData(form));
         const data =
@@ -100,7 +140,11 @@ export function CatalogForm({
                 ...fields,
                 ...(entity === "product" ? { catalog } : {}),
                 ...(english
-                  ? { needsPicture: fields.needsPicture === "on" }
+                  ? {
+                      needsPicture:
+                        fields.needsPicture === "on" ||
+                        (!row && !uploaded && pictures.length > 0),
+                    }
                   : {}),
                 aliases: String(fields.aliases)
                   .split(/[,،\n]/)
@@ -108,11 +152,14 @@ export function CatalogForm({
                   .filter(Boolean),
               };
         if (
-          (await submit({
-            kind: entity,
-            id: row?.id,
-            fields: pieces ? { ...data, components } : data,
-          })) &&
+          (await submit(
+            {
+              kind: entity,
+              id: row?.id ?? partial?.id,
+              fields: pieces ? { ...data, components } : data,
+            },
+            english && !row ? savePictures : undefined,
+          )) &&
           !row
         ) {
           form.reset();
@@ -187,36 +234,33 @@ export function CatalogForm({
                     />
                   </label>
                   <AliasSuggestions />
-                  <label>
-                    {ar.images.file}
-                    <input
-                      dir="ltr"
-                      name="pictureFileName"
-                      defaultValue={row?.pictureFileName ?? ""}
-                      maxLength={300}
+                  {available ? (
+                    <PictureControls
+                      id={row?.id}
+                      remaining={3 - uploaded}
+                      saving={busy}
+                      onBusy={setPreparing}
+                      rows={pictures}
+                      change={setPictures}
                     />
-                  </label>
-                  {row ? (
-                    available ? (
-                      <PictureControls
-                        id={row.id}
-                        rows={pictures}
-                        change={setPictures}
-                      />
-                    ) : (
-                      <p>{ar.images.disabled}</p>
-                    )
                   ) : (
-                    <p>{ar.images.saveFirst}</p>
+                    <p>{ar.images.disabled}</p>
+                  )}
+                  {progress !== undefined && (
+                    <progress
+                      max={100}
+                      value={progress}
+                      aria-label={ar.images.progress}
+                    />
                   )}
                   <label>
                     <input
-                      key={pictures.length}
-                      disabled={pictures.length > 0}
+                      key={Number(hasImages)}
+                      disabled={hasImages}
                       type="checkbox"
                       name="needsPicture"
                       defaultChecked={
-                        !pictures.length &&
+                        !hasImages &&
                         (initialPictures.length > 0 ||
                           row?.needsPicture !== false)
                       }
@@ -334,7 +378,7 @@ export function CatalogForm({
           </button>
         </fieldset>
       )}
-      <button disabled={busy}>{ar.save}</button>
+      <button disabled={busy || preparing}>{ar.save}</button>
       <output>{busy ? <PendingIndicator /> : message}</output>
     </form>
   );
