@@ -17,6 +17,7 @@ const picture = z
 export const englishPictureSchema = noteSchema
   .pick({ customerName: true, number: true, date: true })
   .extend({
+    number: noteSchema.shape.number.or(z.literal("0000")),
     lines: z
       .array(
         z.object({

@@ -5,7 +5,15 @@ import { ar } from "@/lib/i18n";
 import { ManualShareSender } from "@/server/sharing/manual";
 const sender = new ManualShareSender();
 const t = ar.notes;
-export function PdfPreview({ id, filename }: { id: string; filename: string }) {
+export function PdfPreview({
+  id,
+  filename,
+  preview,
+}: {
+  id?: string;
+  filename: string;
+  preview?: string;
+}) {
   const pages = useRef<HTMLDivElement>(null);
   const downloadLink = useRef<HTMLAnchorElement>(null);
   const [file, setFile] = useState<File | null>(null),
@@ -18,7 +26,16 @@ export function PdfPreview({ id, filename }: { id: string; filename: string }) {
     const abort = new AbortController();
     let task: import("pdfjs-dist").PDFDocumentLoadingTask | undefined;
     async function load() {
-      const res = await fetch(url, { signal: abort.signal });
+      const res = await fetch(preview ? "/api/warehouse" : url, {
+        signal: abort.signal,
+        ...(preview
+          ? {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: preview,
+            }
+          : {}),
+      });
       if (!res.ok) throw Error();
       const blob = await res.blob();
       if (abort.signal.aborted) return;
@@ -57,36 +74,39 @@ export function PdfPreview({ id, filename }: { id: string; filename: string }) {
       void task?.destroy();
       container.replaceChildren();
     };
-  }, [url, filename, attempt]);
+  }, [url, filename, attempt, preview]);
   return (
     <section>
-      <div className="tools issued-actions">
-        <button
-          disabled={!file}
-          onClick={() =>
-            file && void sender.share(file, () => downloadLink.current?.click())
-          }
-        >
-          {t.share}
-        </button>
-        <a
-          ref={downloadLink}
-          className="shortcut-link"
-          {...sender.download(url, filename)}
-        >
-          {t.download}
-        </a>
-        <button
-          className="secondary"
-          disabled={!ready}
-          onClick={() => sender.print()}
-        >
-          {t.print}
-        </button>
-        <a href={url} target="_blank" rel="noreferrer">
-          {t.open}
-        </a>
-      </div>
+      {!preview && (
+        <div className="tools issued-actions">
+          <button
+            disabled={!file}
+            onClick={() =>
+              file &&
+              void sender.share(file, () => downloadLink.current?.click())
+            }
+          >
+            {t.share}
+          </button>
+          <a
+            ref={downloadLink}
+            className="shortcut-link"
+            {...sender.download(url, filename)}
+          >
+            {t.download}
+          </a>
+          <button
+            className="secondary"
+            disabled={!ready}
+            onClick={() => sender.print()}
+          >
+            {t.print}
+          </button>
+          <a href={url} target="_blank" rel="noreferrer">
+            {t.open}
+          </a>
+        </div>
+      )}
       {!ready && (
         <p role="status">
           {error ? (

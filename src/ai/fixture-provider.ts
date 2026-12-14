@@ -1,14 +1,25 @@
+import { pictureFixture } from "./picture-fixture";
 import { FakeExtractor, FakeTranscriber } from "./fakes";
 import type { Catalog, Extraction } from "./contracts";
 import type { EditContext } from "./edits";
 
 export const fixtureSpeech = {
+  english: "كاربيتشر اتنين موناكو باسم منى، مارلي ٣ للعميل أحمد",
   green: "مينون كرسي نوبل اتنين",
   yellow: "مينون كرسي نوبيلا اتنين",
   red: "مينون منضدة مرجان واحدة",
   edit: "غير كرسي نوبل لعشرين",
 };
 export function fixtureProviders(catalog: Catalog) {
+  if (catalog.english)
+    return {
+      transcriber: new FakeTranscriber(fixtureSpeech.english),
+      extractor: {
+        async extract(text: string) {
+          return { draft: pictureFixture(text, catalog), tokens: 0 };
+        },
+      },
+    };
   const customer = catalog.customers.find((c) => c.nameAr === "مينون");
   const chair = catalog.products.find((p) => p.nameAr === "كرسي نوبل");
   const responses = new Map<string, Extraction>();

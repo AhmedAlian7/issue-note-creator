@@ -5,12 +5,13 @@ import { useEffect, useRef, useState } from "react";
 import { PendingIndicator } from "@/app/brand/pending-indicator";
 import { ar } from "@/lib/i18n";
 import type { VoiceResult } from "@/ai/pipeline";
-import { enqueue, sendVoice } from "@/app/pwa/drafts";
+import { enqueue, sendVoice, type Selection } from "@/app/pwa/drafts";
 import { useOnline } from "@/app/pwa/connectivity";
 import { capture } from "./capture";
 
 const labels = ar.voice;
 type Props = {
+  selection?: Selection;
   userId?: string;
   localOnly?: boolean;
   onResult: (result: VoiceResult) => void;
@@ -22,6 +23,7 @@ type Props = {
   };
 };
 export function VoiceRecorder({
+  selection,
   onResult,
   label,
   correction,
@@ -65,7 +67,7 @@ export function VoiceRecorder({
     async function store() {
       if (!userId) return fail(labels.failed);
       try {
-        await enqueue(userId, input);
+        await enqueue(userId, input, selection);
         if (!mounted.current) return;
         setText("");
         setStored(true);
@@ -86,10 +88,13 @@ export function VoiceRecorder({
       const response = correction
         ? await fetch("/api/voice/edit", {
             method: "POST",
+            headers: selection?.template
+              ? { "X-Note-Template": selection.template }
+              : undefined,
             body: form,
             signal: AbortSignal.timeout(115_000),
           })
-        : await sendVoice(input, userId);
+        : await sendVoice(input, userId, undefined, selection);
       const data = await response.json();
       if (!response.ok) {
         if (
@@ -103,7 +108,11 @@ export function VoiceRecorder({
       }
       if (mounted.current) {
         if (correction) correction.apply(data);
-        else onResult(data);
+        else {
+          if (selection?.customerId)
+            data.draft.customer.customerId = selection.customerId;
+          onResult(data);
+        }
         setText(data.transcript);
         setState("idle");
       }

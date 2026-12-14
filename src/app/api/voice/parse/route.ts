@@ -1,6 +1,6 @@
 import { log } from "@/server/log";
 import { apiRoute } from "@/server/http";
-import { id } from "@/lib/inputs";
+import { id, noteTemplate } from "@/lib/inputs";
 import { ar } from "@/lib/i18n";
 import { ProviderQuotaExhausted } from "@/ai/groq";
 import { currentUser } from "@/server/session";
@@ -14,6 +14,10 @@ export const POST = apiRoute("voice.parse", async (request: Request) => {
     if (!actor) return Response.json({ error: ar.login }, { status: 401 });
     if (!allowed(actor.role, "workspace"))
       return Response.json({ error: ar.denied }, { status: 403 });
+    const template = noteTemplate
+      .optional()
+      .safeParse(request.headers.get("x-note-template") ?? undefined);
+    if (!template.success) throw new InputFailure(400);
     const keeper = request.headers.get("x-draft-keeper");
     if (
       keeper !== null &&
@@ -36,6 +40,7 @@ export const POST = apiRoute("voice.parse", async (request: Request) => {
           tokens += n;
         },
         draftId ?? undefined,
+        template.data,
       ),
     );
   } catch (error) {

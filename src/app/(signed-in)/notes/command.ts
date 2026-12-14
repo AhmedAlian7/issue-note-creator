@@ -16,10 +16,14 @@ type CounterResult = { nextNumber: number };
 export function command(payload: {
   action: "nextNumber";
 }): Promise<CounterResult>;
+export function command(payload: {
+  action: "suggestPrintName";
+  spokenText: string;
+}): Promise<{ nameEn: string }>;
 export function command(payload: object): Promise<NoteResult>;
 export async function command(
   payload: object,
-): Promise<NoteResult | CounterResult> {
+): Promise<NoteResult | CounterResult | { nameEn: string }> {
   const res = await fetch("/api/warehouse", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

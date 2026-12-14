@@ -8,16 +8,18 @@ import { useEffect, useState } from "react";
 import { VoiceRecorder } from "./recorder";
 import { FirstHelp } from "./help";
 import { Editor } from "../notes/editor";
-import { fromSpeech, type Item } from "./review-model";
+import { fromSpeech, type Item, type Product } from "./review-model";
 export function VoiceFlow({
   products,
+  limits,
   customers,
   userId,
   children,
   header,
   canConfirm = true,
 }: {
-  products: (Item & { aliases: string[] })[];
+  products: Product[];
+  limits?: { green: number; yellow: number };
   customers: Item[];
   userId: string;
   header?: React.ReactNode;
@@ -28,6 +30,8 @@ export function VoiceFlow({
     (EditorDraft & { queueId?: string }) | null
   >(null);
   const online = useOnline();
+  const [customerId, setCustomerId] = useState("");
+  const selected = customers.find((c) => c.id === customerId);
   useEffect(() => {
     if (!canConfirm) return;
     try {
@@ -65,26 +69,69 @@ export function VoiceFlow({
           updatedAt={draft.updatedAt}
           initial={draft.data}
           products={products}
+          limits={limits}
           customers={customers}
           onBack={() => setDraft(null)}
         />
       ) : (
         <>
           {header}
-          <VoiceRecorder
-            userId={canConfirm ? userId : undefined}
-            alternative={canConfirm && (
-              <Link className="shortcut-link" href="/notes/new">{ar.navigation.manual}</Link>
+          <div className="capture-customer">
+            <label>
+              {ar.pictureNote.captureCustomer}
+              <select
+                value={customerId}
+                onChange={(e) => setCustomerId(e.target.value)}
+              >
+                <option value="">{ar.pictureNote.optionalCustomer}</option>
+                {customers
+                  .filter((c) => c.active)
+                  .map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.nameAr}
+                    </option>
+                  ))}
+              </select>
+            </label>
+            {selected?.defaultTemplate && (
+              <small className="template-badge">
+                {ar.templates[selected.defaultTemplate]}
+              </small>
             )}
+          </div>
+          <VoiceRecorder
+            selection={{ template: selected?.defaultTemplate, customerId }}
+            userId={canConfirm ? userId : undefined}
+            alternative={
+              canConfirm && (
+                <Link
+                  className="shortcut-link"
+                  href={
+                    customerId
+                      ? "/notes/new?customerId=" + customerId
+                      : "/notes/new"
+                  }
+                >
+                  {ar.navigation.manual}
+                </Link>
+              )
+            }
             onResult={(r) => {
               setDraft({ data: fromSpeech(r) });
               window.scrollTo(0, 0);
             }}
           />
           {canConfirm && (
-            <nav className="tools intake-links" aria-label={ar.navigation.dispatch}>
-              <a className="shortcut-link" href="#pending-drafts">{ar.pwa.waiting}</a>
-              <Link className="shortcut-link" href="/archive">{ar.notes.archive}</Link>
+            <nav
+              className="tools intake-links"
+              aria-label={ar.navigation.dispatch}
+            >
+              <a className="shortcut-link" href="#pending-drafts">
+                {ar.pwa.waiting}
+              </a>
+              <Link className="shortcut-link" href="/archive">
+                {ar.notes.archive}
+              </Link>
             </nav>
           )}
         </>

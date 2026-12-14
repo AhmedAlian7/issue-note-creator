@@ -24,6 +24,7 @@ export function IssueReview({
   setNumber: (number: number | undefined) => void;
   online: boolean;
 }) {
+  const english = draft.template === "ENGLISH_PICTURE";
   return (
     <section className="note-table" aria-labelledby="note-preview">
       <h2 id="note-preview">{t.preview}</h2>
@@ -49,21 +50,28 @@ export function IssueReview({
       <table>
         <thead>
           <tr>
-            {[...ar.notePdf.headings].reverse().map((h) => (
-              <th key={h} scope="col">
-                {h}
-              </th>
-            ))}
+            {[...ar.notePdf.headings]
+              .reverse()
+              .map((h, i) =>
+                english && i === 3 ? ar.pictureNote.recipient : h,
+              )
+              .map((h) => (
+                <th key={h} scope="col">
+                  {h}
+                </th>
+              ))}
           </tr>
         </thead>
         <tbody>
           {draft.lines.map((l, i) => (
             <tr key={l.key}>
               <td>{i + 1}</td>
-              <td>{name(l.productId) ?? l.spokenText}</td>
+              <td>
+                <bdi>{name(l.productId) ?? l.spokenText}</bdi>
+              </td>
               <td>{l.quantity}</td>
               <td className={l.redRemark ? "red-remark" : undefined}>
-                {l.remarks}
+                {english ? l.recipientName : l.remarks}
               </td>
             </tr>
           ))}

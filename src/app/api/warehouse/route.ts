@@ -6,6 +6,7 @@ import { currentUser } from "@/server/session";
 import { allowed, Denied } from "@/server/permissions";
 import { catalogCommand, changeCatalog, MissingPin } from "@/server/catalog";
 import {
+  previewPictureNote,
   updateDraft,
   confirmNote,
   voidNote,
@@ -32,12 +33,29 @@ import { ar } from "@/lib/i18n";
 import { hasPdf } from "@/server/pdf-storage";
 import { ProductSetConflict } from "@/server/product-sets";
 
+import {
+  suggestPrintName,
+  createPictureProduct,
+  spokenName,
+  printName,
+} from "@/server/picture-product";
+import { allowVoiceRequest } from "@/server/voice";
 import { saveSetting, settingInput } from "@/server/settings";
 const command = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("setting"), setting: settingInput }),
   z.strictObject({ action: z.literal("catalog"), command: catalogCommand }),
   z.strictObject({ action: z.literal("create"), fields: noteInput }),
   z.strictObject({ action: z.literal("nextNumber") }),
+  z.strictObject({ action: z.literal("previewPicture"), fields: noteInput }),
+  z.strictObject({
+    action: z.literal("suggestPrintName"),
+    spokenText: spokenName,
+  }),
+  z.strictObject({
+    action: z.literal("pictureProduct"),
+    spokenText: spokenName,
+    nameEn: printName,
+  }),
   z.strictObject({
     action: z.literal("edit"),
     id,
@@ -69,6 +87,24 @@ export const POST = apiRoute("warehouse", async (request: Request) => {
     return Response.json({ error: ar.invalid }, { status: 400 });
   const c = parsed.data;
   try {
+    if (c.action === "previewPicture") {
+      const pdf = await previewPictureNote(actor, c.fields);
+      return new Response(new Uint8Array(pdf), {
+        headers: {
+          "Content-Type": "application/pdf",
+          "Cache-Control": "private, no-store",
+        },
+      });
+    }
+    if (c.action === "pictureProduct")
+      return Response.json({
+        id: await createPictureProduct(actor, c.spokenText, c.nameEn),
+      });
+    if (c.action === "suggestPrintName") {
+      if (!allowVoiceRequest(actor.id))
+        return Response.json({ error: ar.voice.limited }, { status: 429 });
+      return Response.json(await suggestPrintName(actor, c.spokenText));
+    }
     if (c.action === "nextNumber")
       return Response.json({ nextNumber: await nextNoteNumber() });
     if (c.action === "setting") {

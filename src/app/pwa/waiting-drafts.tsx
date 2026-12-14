@@ -53,9 +53,16 @@ export function WaitingDrafts({
           if (!mounted || !navigator.onLine) break;
           if (!item.input || item.result || item.editor || item.error) continue;
           setSending(item.id);
-          const response = await sendVoice(item.input, userId, item.id);
+          const response = await sendVoice(
+            item.input,
+            userId,
+            item.id,
+            item.selection,
+          );
           if (response.ok) {
             const result: VoiceResult = await response.json();
+            if (item.selection?.customerId)
+              result.draft.customer.customerId = item.selection.customerId;
             // The server has the transcript and the raw recording can be removed.
             await putDraft({ ...item, result, input: undefined });
           } else if ([400, 413, 415, 422].includes(response.status)) {

@@ -1,6 +1,5 @@
 "use client";
 import {
-  useCallback,
   useEffect,
   useEffectEvent,
   useId,
@@ -15,6 +14,7 @@ import { ar } from "@/lib/i18n";
 import { noteInput } from "@/lib/inputs";
 import { parseNumericQuantity } from "@/lib/quantity";
 import { normalizeArabic } from "@/lib/note-filters";
+import { PdfPreview } from "./pdf-preview";
 import { useOnline } from "@/app/pwa/connectivity";
 import { deleteDraft, putDraft } from "@/app/pwa/drafts";
 import { SpeechTools } from "../voice/speech-tools";
@@ -24,16 +24,19 @@ import {
   type Draft,
   type Item,
   type Line,
-  type ReviewProduct,
+  type Product,
+  productSearchNames,
+  switchTemplate,
 } from "../voice/review-model";
 import { command, CommandError } from "./command";
 import { IssueReview } from "./issue-review";
 import { NoteLine } from "./note-line";
 const t = ar.notes,
   f = ar.flow;
-type Product = ReviewProduct & { aliases: string[] };
+
 function noteFields(value: Draft) {
   return {
+    template: value.template,
     customerId: value.customerId,
     lines: value.lines.map(
       ({ productId, quantity, recipientName, remarks, redRemark }) => ({
@@ -49,6 +52,7 @@ function noteFields(value: Draft) {
 type Props = {
   customers: Item[];
   products: Product[];
+  limits?: { green: number; yellow: number };
   initial: Draft;
   noteId?: string;
   updatedAt?: string;
@@ -62,6 +66,7 @@ type Props = {
 export function Editor({
   customers,
   products: catalog,
+  limits,
   initial,
   noteId,
   updatedAt,
@@ -75,9 +80,27 @@ export function Editor({
   const router = useRouter();
   const online = useOnline();
   const [navigating, startNavigation] = useTransition();
-  const [data, setData] = useState(initial),
-    [products, setProducts] = useState(catalog);
-  const [savedData, setSavedData] = useState(initial);
+  const [data, setData] = useState(() =>
+      initial.template
+        ? initial
+        : {
+            ...initial,
+            template:
+              customers.find((c) => c.id === initial.customerId)
+                ?.defaultTemplate ?? "ARABIC_STANDARD",
+          },
+    ),
+    [allProducts, setProducts] = useState(catalog);
+  const template = data.template ?? "ARABIC_STANDARD";
+  const english = template === "ENGLISH_PICTURE";
+  const products = allProducts.filter(
+    (p) => (p.catalog ?? "ARABIC_STANDARD") === template,
+  );
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [preview, setPreview] = useState<string>();
+
+  const [savedData, setSavedData] = useState(data);
+  const original = useRef(data);
   const [summary, setSummary] = useState(false),
     [working, setBusy] = useState(false),
     [message, setMessage] = useState("");
@@ -107,76 +130,73 @@ export function Editor({
   const customer = useRef<HTMLSelectElement>(null);
   const currentId = useRef(noteId),
     timestamp = useRef(updatedAt),
-    saved = useRef(noteId && !queueId ? initial : null),
+    saved = useRef(noteId && !queueId ? data : null),
     localId = useRef(queueId),
     queue = useRef(Promise.resolve());
-  const save = useCallback(
-    (value: Draft, allowDevice = false) => {
-      const task = queue.current.then(async () => {
-        if (amend || !canConfirm) return;
-        if (saved.current === value) {
-          setMessage(ar.saved);
-          return;
-        }
-        const fields = noteFields(value);
-        const canSaveToServer =
-          navigator.onLine &&
-          !value.lines.some((l) => l.level === "YELLOW" || l.level === "RED") &&
-          noteInput.safeParse(fields).success;
-        if (!canSaveToServer) {
-          if (!allowDevice || !userId) return;
-          const id = (localId.current ??= crypto.randomUUID());
-          await putDraft({
-            id,
-            userId,
-            createdAt: Date.now(),
-            editor: {
-              data: value,
-              noteId: currentId.current,
-              updatedAt: timestamp.current,
-            },
-          });
-          setSavedData(value);
-          setMessage(t.savedOnDevice);
-          return;
-        }
-        setMessage(t.waiting);
-        const result = await command({
-          action: currentId.current ? "edit" : "create",
-          id: currentId.current,
-          expected: timestamp.current,
-          fields,
-        });
-        currentId.current = result.id;
-        if (
-          mounted.current &&
-          window.location.pathname !== "/notes/" + result.id
-        ) {
-          window.history.replaceState(null, "", "/notes/" + result.id);
-          setHasDraftUrl(true);
-        }
-        saved.current = value;
-        setSavedData(value);
-        timestamp.current = result.updatedAt;
-        if (localId.current) {
-          await deleteDraft(localId.current);
-          localId.current = undefined;
-        }
+  function save(value: Draft, allowDevice = false) {
+    const task = queue.current.then(async () => {
+      if (amend || !canConfirm) return;
+      if (saved.current === value) {
         setMessage(ar.saved);
+        return;
+      }
+      const fields = noteFields(value);
+      const canSaveToServer =
+        navigator.onLine &&
+        !value.lines.some((l) => l.level === "YELLOW" || l.level === "RED") &&
+        noteInput.safeParse(fields).success;
+      if (!canSaveToServer) {
+        if (!allowDevice || !userId) return;
+        const id = (localId.current ??= crypto.randomUUID());
+        await putDraft({
+          id,
+          userId,
+          createdAt: Date.now(),
+          editor: {
+            data: value,
+            noteId: currentId.current,
+            updatedAt: timestamp.current,
+          },
+        });
+        setSavedData(value);
+        setMessage(t.savedOnDevice);
+        return;
+      }
+      setMessage(t.waiting);
+      const result = await command({
+        action: currentId.current ? "edit" : "create",
+        id: currentId.current,
+        expected: timestamp.current,
+        fields,
       });
-      queue.current = task.catch(() => {
-        setMessage(t.error);
-      });
-      return task;
-    },
-    [amend, canConfirm, userId],
-  );
+      currentId.current = result.id;
+      if (
+        mounted.current &&
+        window.location.pathname !== "/notes/" + result.id
+      ) {
+        window.history.replaceState(null, "", "/notes/" + result.id);
+        setHasDraftUrl(true);
+      }
+      saved.current = value;
+      setSavedData(value);
+      timestamp.current = result.updatedAt;
+      if (localId.current) {
+        await deleteDraft(localId.current);
+        localId.current = undefined;
+      }
+      setMessage(ar.saved);
+    });
+    queue.current = task.catch(() => {
+      setMessage(t.error);
+    });
+    return task;
+  }
   const autosave = useEffectEvent(() => {
     if (
       online &&
       !busy &&
       saved.current !== data &&
-      (voice || data !== initial)
+      (voice || data !== original.current)
     )
       void save(data).catch(() => {});
   });
@@ -193,6 +213,23 @@ export function Editor({
     const timer = setTimeout(() => setRemoved(undefined), 5000);
     return () => clearTimeout(timer);
   }, [removed]);
+  function chooseTemplate(next: typeof template, customerId = data.customerId) {
+    setData(
+      switchTemplate(
+        { ...data, customerId, template },
+        next,
+        allProducts,
+        limits,
+      ),
+    );
+    setRemoved(undefined);
+    setPendingSet(undefined);
+    setReplacing(null);
+    setQuery("");
+    setAdding(false);
+    closePicker();
+    setMessage("");
+  }
   function changeLine(key: string, patch: Partial<Line>) {
     setData((d) => ({
       ...d,
@@ -249,7 +286,7 @@ export function Editor({
         void fetch("/api/products/" + productId + "/aliases", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ alias: line.spokenText }),
+          body: JSON.stringify({ alias: line.spokenText, catalog: template }),
         })
           .then((res) => {
             if (!res.ok) setMessage(f.aliasFailed);
@@ -310,16 +347,17 @@ export function Editor({
   }
   const search = normalizeArabic(query);
   const matches = products.filter(
-    (p) =>
-      p.active &&
-      [p.nameAr, ...p.aliases].some((v) => normalizeArabic(v).includes(search)),
+    (p) => p.active && productSearchNames(p).some((v) => v.includes(search)),
   );
   const exactMatch = matches.some((p) =>
-    [p.nameAr, ...p.aliases].some((v) => normalizeArabic(v) === search),
+    productSearchNames(p).includes(search),
   );
   const showPicker = pickerOpen && !adding;
-  const name = (productId: string | null) =>
-    products.find((p) => p.id === productId)?.nameAr;
+  const byId = new Map(products.map((p) => [p.id, p]));
+  const name = (productId: string | null) => {
+    const product = byId.get(productId ?? "");
+    return (english && product?.nameEn) || product?.nameAr;
+  };
   const blocker = blockers(data);
   const rows = data.lines.map((line, index) => ({ line, index }));
   const needsAttention = (line: Line) =>
@@ -350,7 +388,11 @@ export function Editor({
                   ref={customer}
                   value={data.customerId ?? ""}
                   onChange={(e) =>
-                    setData({ ...data, customerId: e.target.value || null })
+                    chooseTemplate(
+                      customers.find((c) => c.id === e.target.value)
+                        ?.defaultTemplate ?? "ARABIC_STANDARD",
+                      e.target.value || null,
+                    )
                   }
                 >
                   <option value="">{t.choose}</option>
@@ -363,6 +405,22 @@ export function Editor({
                     ))}
                 </select>
               </label>
+              <div className="template-choice">
+                <span className="template-badge" aria-live="polite">
+                  {ar.templates[template]}
+                </span>
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() =>
+                    chooseTemplate(
+                      english ? "ARABIC_STANDARD" : "ENGLISH_PICTURE",
+                    )
+                  }
+                >
+                  {ar.pictureNote.change}
+                </button>
+              </div>
             </div>
             <div className="editor-content">
               {[...flagged, ...verified].map(({ line, index: i }, position) => (
@@ -381,6 +439,8 @@ export function Editor({
                   )}
                   <NoteLine
                     line={line}
+                    english={english}
+                    thumbnail={byId.get(line.productId ?? "")?.thumbnail}
                     name={name(line.productId)}
                     index={i}
                     length={data.lines.length}
@@ -397,7 +457,7 @@ export function Editor({
                     onCreate={() => {
                       setReplacing(line.key);
                       setQuery(line.spokenText ?? "");
-                      setNewName(line.spokenText ?? "");
+                      setNewName(english ? "" : (line.spokenText ?? ""));
                       setAdding(true);
                       requestAnimationFrame(() =>
                         productNameInput.current?.focus(),
@@ -504,7 +564,7 @@ export function Editor({
                               onMouseDown={(e) => e.preventDefault()}
                               onClick={() => select(p.id)}
                             >
-                              {p.nameAr}
+                              <bdi>{name(p.id)}</bdi>
                               {p.kind === "SET" && <> · {ar.productSet.name}</>}
                             </button>
                           ))
@@ -521,7 +581,7 @@ export function Editor({
                       {search && !exactMatch && (
                         <button
                           onClick={() => {
-                            setNewName(query.trim());
+                            setNewName(english ? "" : query.trim());
                             setAdding(true);
                             closePicker();
                             requestAnimationFrame(() =>
@@ -574,29 +634,76 @@ export function Editor({
                 {adding && (
                   <div className="fields">
                     <label>
-                      {ar.name}
+                      {english ? ar.printName : ar.name}
                       <input
+                        dir={english ? "ltr" : undefined}
                         ref={productNameInput}
                         maxLength={180}
                         value={newName}
                         onChange={(e) => setNewName(e.target.value)}
                       />
                     </label>
+                    {english && (
+                      <button
+                        className="secondary"
+                        disabled={!online || !query.trim()}
+                        onClick={() =>
+                          run(async () => {
+                            try {
+                              const { nameEn } = await command({
+                                action: "suggestPrintName",
+                                spokenText: query.trim(),
+                              });
+                              setNewName(nameEn);
+                            } catch {
+                              setMessage(ar.pictureNote.manual);
+                            }
+                          })
+                        }
+                      >
+                        {ar.pictureNote.suggest}
+                      </button>
+                    )}
                     <button
-                      disabled={!online || !newName.trim()}
+                      disabled={
+                        !online ||
+                        !newName.trim() ||
+                        (english &&
+                          (!/[a-z]/i.test(newName) ||
+                            !query.trim() ||
+                            query.trim().length > 180))
+                      }
                       onClick={() =>
                         run(async () => {
-                          const nameAr = newName.trim();
-                          const { id } = await command({
-                            action: "catalog",
-                            command: {
-                              kind: "product",
-                              fields: { nameAr, aliases: [] },
-                            },
-                          });
+                          const nameAr = english
+                            ? query.trim()
+                            : newName.trim();
+                          const nameEn = english ? newName.trim() : null;
+                          const { id } = await command(
+                            english
+                              ? {
+                                  action: "pictureProduct",
+                                  spokenText: nameAr,
+                                  nameEn,
+                                }
+                              : {
+                                  action: "catalog",
+                                  command: {
+                                    kind: "product",
+                                    fields: { nameAr, aliases: [] },
+                                  },
+                                },
+                          );
                           setProducts((p) => [
                             ...p,
-                            { id, nameAr, active: true, aliases: [] },
+                            {
+                              id,
+                              nameAr,
+                              nameEn,
+                              catalog: template,
+                              active: true,
+                              aliases: english ? [nameAr] : [],
+                            },
                           ]);
                           select(id, replacing, false);
                         })
@@ -620,7 +727,7 @@ export function Editor({
                   </button>
                 )}
               </section>
-              {voice && (
+              {(voice || english) && (
                 <SpeechTools
                   draft={data}
                   update={(next) => {
@@ -676,6 +783,23 @@ export function Editor({
               onChange={(e) => setReason(e.target.value)}
             />
           </label>
+        )}
+        {english && (
+          <button
+            className="secondary"
+            disabled={!online || !!blocker}
+            onClick={() => {
+              setPreview(
+                JSON.stringify({
+                  action: "previewPicture",
+                  fields: { ...noteFields(data), template },
+                }),
+              );
+              dialog.current?.showModal();
+            }}
+          >
+            {ar.pictureNote.preview}
+          </button>
         )}
         <div className="note-actions">
           {summary ? (
@@ -761,6 +885,20 @@ export function Editor({
           )}
         </div>
       </fieldset>
+      {english && (
+        <dialog
+          ref={dialog}
+          className="draft-preview"
+          aria-label={ar.pictureNote.preview}
+          onClose={() => setPreview(undefined)}
+        >
+          <div className="tools">
+            <button onClick={() => dialog.current?.close()}>{ar.back}</button>
+            <small>{ar.pictureNote.previewHint}</small>
+          </div>
+          {preview && <PdfPreview preview={preview} filename="preview.pdf" />}
+        </dialog>
+      )}
       <p role="status" className={busy ? "navigation-progress" : undefined}>
         {busy || message === t.waiting ? (
           <PendingIndicator>{t.waiting}</PendingIndicator>

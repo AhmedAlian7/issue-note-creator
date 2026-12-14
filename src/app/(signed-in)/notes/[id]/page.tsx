@@ -59,16 +59,20 @@ export default async function NotePage(props: PageProps<"/notes/[id]">) {
       return redirectToApp("/workspace");
     return (
       <Editor
-        {...await noteCatalog(user, note?.template)}
+        {...await noteCatalog(user, "all")}
         noteId={note?.id}
         updatedAt={note?.updatedAt.toISOString()}
         amend={!!amend}
         userId={allowed(user.role, "note.create") ? user.id : undefined}
         initial={{
+          template: note?.template,
           customerId: note?.customerId ?? query.data.customerId ?? "",
           lines:
             note?.lines.map((l) => ({
               key: l.id,
+              ...(l.product.catalog !== note?.template
+                ? { level: "RED" as const, spokenText: l.product.nameAr }
+                : {}),
               productId: l.productId,
               quantity: l.quantity,
               recipientName: l.recipientName,

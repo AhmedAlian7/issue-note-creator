@@ -12,6 +12,8 @@ const t = ar.notes;
 export function NoteLine({
   line,
   name,
+  english,
+  thumbnail,
   index,
   length,
   onChange,
@@ -23,6 +25,8 @@ export function NoteLine({
 }: {
   line: Line;
   name?: string;
+  english?: boolean;
+  thumbnail?: string;
   index: number;
   length: number;
   onChange: (patch: Partial<Line>) => void;
@@ -32,6 +36,7 @@ export function NoteLine({
   onMove: (direction: number) => void;
   onRemove: () => void;
 }) {
+  const [failedThumbnail, setFailedThumbnail] = useState<string>();
   const [quantityEntry, setQuantityEntry] = useState<string>();
   return (
     <section
@@ -50,6 +55,26 @@ export function NoteLine({
           {ar.edit}
         </button>
       </div>
+      {english && (
+        <div className="product-picture">
+          {thumbnail && failedThumbnail !== thumbnail ? (
+            // eslint-disable-next-line @next/next/no-img-element -- Already transformed by the Cloudinary thumbnail preset.
+            <img
+              src={thumbnail}
+              onError={() => setFailedThumbnail(thumbnail)}
+              alt=""
+              loading="lazy"
+              width={100}
+              height={70}
+            />
+          ) : (
+            <>
+              <span aria-hidden="true">—</span>
+              <small>{ar.pictureNote.noPicture}</small>
+            </>
+          )}
+        </div>
+      )}
       <MatchOptions line={line} choose={onMatch} create={onCreate} />
       <label className="line-quantity">
         {t.quantity}
@@ -87,11 +112,22 @@ export function NoteLine({
           </button>
         </span>
       </label>
-      <RemarkFields
-        remarks={line.remarks}
-        redRemark={line.redRemark}
-        onChange={onChange}
-      />
+      {english ? (
+        <label>
+          {ar.pictureNote.recipient}
+          <input
+            maxLength={300}
+            value={line.recipientName ?? ""}
+            onChange={(e) => onChange({ recipientName: e.target.value })}
+          />
+        </label>
+      ) : (
+        <RemarkFields
+          remarks={line.remarks}
+          redRemark={line.redRemark}
+          onChange={onChange}
+        />
+      )}
       <div className="tools">
         <button
           className="secondary"

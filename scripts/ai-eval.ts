@@ -2,6 +2,49 @@ import "dotenv/config";
 import { fixtures, catalog } from "../tests/fixtures/voice/load";
 import { groqTranscriber, groqExtractor } from "../src/ai/groq";
 import { parseVoice } from "../src/ai/pipeline";
+import { extractPicture } from "../src/ai/groq";
+import {
+  voiceCases,
+  catalog as english,
+} from "../tests/fixtures/voice/picture";
+import { textCases } from "../tests/fixtures/text/picture";
+if (process.env.OPENAI_API_KEY) {
+  let total = 0,
+    correct = 0;
+  for (const [i, example] of [...voiceCases, ...textCases].entries()) {
+    const { transcript, lines } = example;
+    try {
+      const { draft } = await parseVoice(transcript, english, {
+        transcriber: groqTranscriber,
+        extractor: {
+          extract: (text, catalog) => extractPicture(text, catalog, true),
+        },
+      });
+      for (let j = 0; j < Math.max(lines.length, draft.lines.length); j++) {
+        const expected = lines[j],
+          actual = draft.lines[j];
+        const ok =
+          expected &&
+          actual &&
+          expected.productId === actual.productId &&
+          expected.quantity === actual.quantity &&
+          expected.recipientName === actual.recipientName;
+        total++;
+        if (ok) correct++;
+        console.log(ok ? "PASS" : "FAIL", "English case", i + 1, "line", j + 1);
+      }
+    } catch {
+      total += lines.length;
+      console.error("Provider or validation failure for case", i + 1);
+      process.exitCode = 1;
+    }
+  }
+  console.log(
+    "English per-line accuracy:",
+    correct + "/" + total,
+    ((correct / total) * 100).toFixed(1) + "%",
+  );
+} else console.log("Skipped English evaluation: OPENAI_API_KEY is unset.");
 if (!process.env.GROQ_API_KEY) {
   console.log("Skipped voice evaluation: GROQ_API_KEY is unset.");
 } else {

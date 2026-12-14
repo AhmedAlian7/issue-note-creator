@@ -42,11 +42,13 @@ export function match(
 ) {
   const spoken = normalize(text);
   const candidates = entries
-    .map(({ id, nameAr, aliases }) => ({
+    .map(({ id, nameAr, nameEn, aliases }) => ({
       id,
-      nameAr,
+      nameAr: nameEn ?? nameAr,
       score: Math.max(
-        ...[nameAr, ...aliases].map((n) => similarity(spoken, normalize(n))),
+        ...[nameAr, ...(nameEn ? [nameEn] : []), ...aliases].map((n) =>
+          similarity(spoken, normalize(n)),
+        ),
       ),
     }))
     .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))

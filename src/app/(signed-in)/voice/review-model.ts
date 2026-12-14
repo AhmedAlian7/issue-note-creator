@@ -1,3 +1,7 @@
+import type { NoteTemplate } from "@/generated/prisma/enums";
+import { match } from "@/ai/matching";
+import { normalizeArabic } from "@/lib/note-filters";
+import { defaults } from "@/ai/contracts";
 import type { VoiceResult } from "@/ai/pipeline";
 import { ar } from "@/lib/i18n";
 import { expandSet, type SetComponent } from "@/lib/product-sets";
@@ -6,17 +10,27 @@ export type Line = Pick<ParsedLine, "productId" | "quantity"> &
   Partial<Pick<ParsedLine, "candidates" | "spokenText">> & {
     key: string;
     level?: "RED" | "GREEN" | "YELLOW";
+    selections?: Partial<Record<NoteTemplate, string>>;
     recipientName?: string | null;
     remarks: string;
     redRemark: boolean;
   };
 export type Draft = {
+  template?: NoteTemplate;
   customerId: string | null;
   lines: Line[];
   transcript?: string;
 };
-export type Item = { id: string; nameAr: string; active: boolean };
+export type Item = {
+  defaultTemplate?: NoteTemplate;
+  id: string;
+  nameAr: string;
+  active: boolean;
+};
 export type ReviewProduct = Item & {
+  catalog?: NoteTemplate;
+  nameEn?: string | null;
+  thumbnail?: string;
   kind?: "PIECE" | "SET";
   components?: SetComponent[];
 };
@@ -58,6 +72,7 @@ export function reviewLine(l: ParsedLine): Line {
 }
 export function fromSpeech(r: VoiceResult): Draft {
   return {
+    template: r.draft.template,
     customerId: r.draft.customer.customerId,
     lines: r.draft.lines.map(reviewLine),
     transcript: r.transcript,
@@ -80,4 +95,49 @@ export function blockers(d: Draft) {
   ]
     .filter(Boolean)
     .join(" · ");
+}
+
+export type Product = ReviewProduct & { aliases: string[] };
+export function switchTemplate(
+  draft: Draft,
+  template: NoteTemplate,
+  products: Product[],
+  limits = defaults,
+): Draft {
+  const current = draft.template ?? "ARABIC_STANDARD";
+  if (template === current) return { ...draft, template };
+  const choices = products.filter((p) => p.active && p.catalog === template);
+  const lines = draft.lines.map((line) => {
+    const previous = products.find((p) => p.id === line.productId);
+    const spokenText = line.spokenText || previous?.nameAr || "";
+    const selections = { ...line.selections };
+    if (
+      previous &&
+      previous.catalog === current &&
+      (!line.level || line.level === "GREEN")
+    )
+      selections[current] = previous.id;
+    const restored = choices.find((p) => p.id === selections[template]);
+    const result = match(spokenText, undefined, choices, limits);
+    const product = restored ?? choices.find((p) => p.id === result.id);
+    return {
+      ...line,
+      selections,
+      spokenText,
+      productId: product?.id ?? null,
+      candidates: result.candidates,
+      level:
+        product?.kind === "SET"
+          ? ("YELLOW" as const)
+          : restored
+            ? ("GREEN" as const)
+            : result.level,
+    };
+  });
+  return { ...draft, template, lines };
+}
+export function productSearchNames(p: Product) {
+  return [p.nameAr, ...p.aliases, ...(p.nameEn ? [p.nameEn] : [])].map(
+    normalizeArabic,
+  );
 }

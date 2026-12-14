@@ -1,7 +1,16 @@
 import { z } from "zod";
 
-export type Entry = { id: string; nameAr: string; aliases: string[] };
-export type Catalog = { products: Entry[]; customers: Entry[] };
+export type Entry = {
+  id: string;
+  nameAr: string;
+  nameEn?: string | null;
+  aliases: string[];
+};
+export type Catalog = {
+  english?: boolean;
+  products: Entry[];
+  customers: Entry[];
+};
 const score = z.number().min(0).max(1);
 const phrase = z.string().max(300);
 export const extraction = z.strictObject({
@@ -20,7 +29,16 @@ export const extraction = z.strictObject({
     )
     .max(100),
 });
-export type Extraction = z.infer<typeof extraction>;
+export const pictureExtraction = extraction.extend({
+  lines: extraction.shape.lines.element
+    .extend({
+      recipientName: phrase.nullable(),
+    })
+    .array()
+    .max(100),
+});
+export type Extraction =
+  z.infer<typeof extraction> | z.infer<typeof pictureExtraction>;
 export const thresholds = z
   .object({ green: score, yellow: score })
   .refine((v) => v.green > v.yellow && v.yellow > 0);

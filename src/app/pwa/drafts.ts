@@ -1,3 +1,5 @@
+import type { NoteTemplate } from "@/generated/prisma/enums";
+export type Selection = { template?: NoteTemplate; customerId?: string | null };
 import type { VoiceResult } from "@/ai/pipeline";
 import type { Draft } from "@/app/(signed-in)/voice/review-model";
 
@@ -12,6 +14,7 @@ export type QueuedDraft = {
   userId: string;
   createdAt: number;
   input?: string | Blob;
+  selection?: Selection;
   result?: VoiceResult;
   editor?: EditorDraft;
   error?: string;
@@ -67,12 +70,17 @@ export async function deleteDraft(id: string) {
   window.dispatchEvent(new Event(queueEvent));
 }
 
-export function enqueue(userId: string, input: Blob | string) {
+export function enqueue(
+  userId: string,
+  input: Blob | string,
+  selection?: Selection,
+) {
   return putDraft({
     id: crypto.randomUUID(),
     userId,
     createdAt: Date.now(),
     input,
+    selection,
   });
 }
 
@@ -80,11 +88,13 @@ export function sendVoice(
   input: Blob | string,
   userId?: string,
   draftId?: string,
+  selection?: Selection,
 ) {
   const typed = typeof input === "string";
   return fetch("/api/voice/parse", {
     method: "POST",
     headers: {
+      ...(selection?.template ? { "X-Note-Template": selection.template } : {}),
       "Content-Type": typed ? "application/json" : input.type,
       ...(userId ? { "X-Draft-Keeper": userId } : {}),
       ...(draftId ? { "X-Draft-Id": draftId } : {}),

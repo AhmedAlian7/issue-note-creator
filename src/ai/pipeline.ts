@@ -1,5 +1,6 @@
 import {
   extraction,
+  pictureExtraction,
   transcriptInput,
   defaults,
   type Catalog,
@@ -26,6 +27,12 @@ export function verifyLine(
     line.quantity === 1 && !line.quantityText?.trim() ? null : line.quantity;
   return {
     spokenText: line.spokenText,
+    ...(catalog.english
+      ? {
+          recipientName:
+            ("recipientName" in line && line.recipientName?.trim()) || null,
+        }
+      : {}),
     productId,
     quantity:
       quantity ??
@@ -52,7 +59,9 @@ export async function parseVoice(
   const transcript = transcriptInput.parse(text);
   const result = await providers.extractor.extract(transcript, catalog);
   usage?.(result.tokens);
-  const raw = extraction.parse(result.draft);
+  const raw = (catalog.english ? pictureExtraction : extraction).parse(
+    result.draft,
+  );
   const { id: customerId, ...customer } = match(
     raw.customerText,
     raw.customerId,
@@ -70,4 +79,7 @@ export async function parseVoice(
     },
   };
 }
-export type VoiceResult = Awaited<ReturnType<typeof parseVoice>>;
+type Parsed = Awaited<ReturnType<typeof parseVoice>>;
+export type VoiceResult = Parsed & {
+  draft: { template?: import("@/generated/prisma/enums").NoteTemplate };
+};

@@ -88,6 +88,7 @@ export function SpeechTools({
           const replacement = {
             ...reviewLine(op.line),
             key: line.key,
+            recipientName: line.recipientName,
             quantity: line.quantity,
             remarks: line.remarks,
             redRemark: line.redRemark,
@@ -119,6 +120,7 @@ export function SpeechTools({
       return;
     }
     const after = {
+      ...draft,
       lines,
       customerId,
       transcript: [draft.transcript, result.transcript]
@@ -184,6 +186,10 @@ export function SpeechTools({
           <div className="fields">
             <h2 id="speech-tool-heading">{labels[mode]}</h2>
             <VoiceRecorder
+              selection={{
+                template: draft.template,
+                customerId: draft.customerId,
+              }}
               label={mode === "correct" ? f.editVoice : undefined}
               correction={
                 mode === "correct"

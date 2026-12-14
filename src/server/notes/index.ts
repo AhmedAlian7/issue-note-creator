@@ -1,3 +1,4 @@
+import { defaults, thresholds } from "@/ai/contracts";
 import type { NoteTemplate } from "@/generated/prisma/enums";
 import { saveConfirmationJob } from "@/server/reports/confirmation";
 import { randomUUID } from "node:crypto";
@@ -13,7 +14,7 @@ import { filters } from "@/lib/note-filters";
 import { renderNotePdf } from "@/pdf/render-note-pdf";
 import { db, type Prisma } from "../db";
 import { company } from "@/lib/report-config";
-import { productPicturesForPdf } from "../images";
+import { pictures, productPicturesForPdf } from "../images";
 import { allocateNumber } from "../counter";
 import { audit } from "../audit";
 import { authorize, type Actor } from "../permissions";
@@ -203,11 +204,22 @@ function pictureUri(bytes: Buffer | null) {
   return "data:image/" + format + ";base64," + bytes.toString("base64");
 }
 
-async function englishLines(tx: Tx, note: Note) {
+type PictureLine = Pick<
+  Note["lines"][number],
+  "productId" | "quantity" | "recipientName"
+>;
+async function englishLines(tx: Tx, lines: PictureLine[]) {
   const products = await tx.product.findMany({
-    where: { id: { in: note.lines.map((line) => line.productId) } },
-    select: { id: true, images: true },
+    where: {
+      id: { in: lines.map((line) => line.productId) },
+      catalog: "ENGLISH_PICTURE",
+      kind: "PIECE",
+    },
+    select: { id: true, nameEn: true, images: true },
   });
+  const names = new Map(products.map((p) => [p.id, p.nameEn]));
+  if (!lines.length || lines.some((l) => !names.get(l.productId)))
+    throw new NoteConflict();
   const results = await productPicturesForPdf(products, undefined, tx);
   const byProduct = new Map(
     results.map(({ productId, pictures }) => [
@@ -215,14 +227,37 @@ async function englishLines(tx: Tx, note: Note) {
       pictures.map(pictureUri),
     ]),
   );
-  return note.lines.map((line) => ({
-    productNameEn: line.product.nameEn!,
+  return lines.map((line) => ({
+    productNameEn: names.get(line.productId)!,
     quantity: line.quantity,
     recipientName: line.recipientName,
     pictures: byProduct.get(line.productId) ?? [],
   }));
 }
 
+export async function previewPictureNote(actor: Actor, input: unknown) {
+  authorize(actor, "note.read");
+  const data = noteInput.parse(input);
+  if (data.template !== "ENGLISH_PICTURE") throw new NoteConflict();
+  const customer = await db.customer.findUniqueOrThrow({
+    where: { id: data.customerId },
+    select: { nameAr: true },
+  });
+  const lines = await englishLines(
+    db,
+    data.lines.map((l) => ({ ...l, recipientName: l.recipientName ?? null })),
+  );
+  return renderNotePdf({
+    template: data.template,
+    customerName: customer.nameAr,
+    number: "0000",
+    date: printDate(today()),
+    lines,
+  });
+}
+function printDate(date: Date) {
+  return date.toISOString().slice(0, 10).split("-").reverse().join("/");
+}
 async function issue(
   tx: Tx,
   note: Note,
@@ -234,12 +269,14 @@ async function issue(
     throw new NoteConflict();
   // Finish any remote downloads before locking the shared note counter.
   const lines =
-    note.template === "ENGLISH_PICTURE" ? await englishLines(tx, note) : null;
+    note.template === "ENGLISH_PICTURE"
+      ? await englishLines(tx, note.lines)
+      : null;
   const number = existingNumber ?? (await allocateNumber(tx, requestedNumber));
   const date = today();
   const common = {
     number,
-    date: date.toISOString().slice(0, 10).split("-").reverse().join("/"),
+    date: printDate(date),
     customerName: note.customer.nameAr,
   };
   const pdf = await renderNotePdf(
@@ -513,34 +550,47 @@ export async function listNotes(actor: Actor, input: unknown = {}) {
 }
 export async function noteCatalog(
   actor: Actor,
-  catalog: NoteTemplate = "ARABIC_STANDARD",
+  catalog: NoteTemplate | "all" = "ARABIC_STANDARD",
   piecesOnly = false,
 ) {
   authorize(actor, "note.read");
-  const [customers, products] = await Promise.all([
+  const [customers, products, setting] = await Promise.all([
     db.customer.findMany({
       orderBy: { nameAr: "asc" },
-      select: { id: true, nameAr: true, active: true },
+      select: { id: true, nameAr: true, active: true, defaultTemplate: true },
     }),
     db.product.findMany({
-      where: { catalog, kind: piecesOnly ? "PIECE" : undefined },
+      where: {
+        catalog: catalog === "all" ? undefined : catalog,
+        kind: piecesOnly ? "PIECE" : undefined,
+      },
       orderBy: { nameAr: "asc" },
       select: {
         id: true,
         nameAr: true,
         nameEn: true,
+        catalog: true,
+        images: { orderBy: { position: "asc" }, take: 1 },
         aliases: true,
         active: true,
         kind: true,
         components: componentSelect,
       },
     }),
+    catalog === "all"
+      ? db.setting.findUnique({
+          where: { key: "voiceThresholds" },
+          select: { value: true },
+        })
+      : null,
   ]);
   return {
+    limits: thresholds.parse(setting?.value ?? defaults),
     customers,
-    products: products.map((p) =>
-      p.nameEn ? { ...p, aliases: [...p.aliases, p.nameEn] } : p,
-    ),
+    products: products.map(({ images, ...p }) => ({
+      ...p,
+      thumbnail: images.length ? pictures(images)[0]?.url : undefined,
+    })),
   };
 }
 export async function recentNotes(actor: Actor) {
@@ -558,8 +608,10 @@ export async function recentNotes(actor: Actor) {
         pdf: { select: { byteSize: true } },
       },
     });
-    const customers = await tx.$queryRaw<{ id: string; nameAr: string }[]>`
-      SELECT c.id, c."nameAr" FROM "IssueNote" n JOIN "Customer" c ON c.id=n."customerId"
+    const customers = await tx.$queryRaw<
+      { id: string; nameAr: string; defaultTemplate: NoteTemplate }[]
+    >`
+      SELECT c.id, c."nameAr", c."defaultTemplate" FROM "IssueNote" n JOIN "Customer" c ON c.id=n."customerId"
       WHERE n."createdById"=${actor.id} AND c.active GROUP BY c.id
       ORDER BY max(n."updatedAt") DESC, c.id LIMIT 4`;
     await audit(tx, actor.id, "recent", "IssueNote", "workspace");

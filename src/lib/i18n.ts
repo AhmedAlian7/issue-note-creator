@@ -51,6 +51,17 @@ export const ar = {
     more: "عرض الكل",
   },
   template: "نموذج الإذن",
+  pictureNote: {
+    recipient: "اسم المستلم",
+    noPicture: "سيُطبع الصنف بدون صورة",
+    preview: "معاينة PDF",
+    suggest: "اقتراح اسم بالإنجليزية",
+    manual: "تعذّر الاقتراح. اكتب الاسم الإنجليزي للطباعة.",
+    captureCustomer: "العميل قبل التسجيل أو الكتابة",
+    optionalCustomer: "اختر العميل أو اذكره في الإذن",
+    change: "تغيير النموذج",
+    previewHint: "معاينة فقط · رقم الإذن يُحدّد عند التأكيد",
+  },
   defaultTemplate: "نموذج الإذن الافتراضي",
   templates: {
     ARABIC_STANDARD: "عربي قياسي",

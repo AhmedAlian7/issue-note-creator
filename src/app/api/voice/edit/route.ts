@@ -1,5 +1,6 @@
 import { apiRoute } from "@/server/http";
 import { z } from "zod";
+import { noteTemplate } from "@/lib/inputs";
 import { editContext } from "@/ai/edits";
 import { audioLimit, transcriptInput } from "@/ai/contracts";
 import { ar } from "@/lib/i18n";
@@ -47,7 +48,16 @@ export const POST = apiRoute("voice.edit", async (request: Request) => {
           ),
       ])
       .parse(form.get("input"));
-    return Response.json(await processEdit(actor, current, input));
+    return Response.json(
+      await processEdit(
+        actor,
+        current,
+        input,
+        noteTemplate.parse(
+          request.headers.get("x-note-template") ?? "ARABIC_STANDARD",
+        ),
+      ),
+    );
   } catch (e) {
     const status =
       e instanceof InputFailure

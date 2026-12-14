@@ -1,3 +1,4 @@
+import { normalize } from "@/ai/matching";
 import { Prisma } from "@/generated/prisma/client";
 import type { VoiceResult } from "@/ai/pipeline";
 import { db } from "./db";
@@ -32,14 +33,47 @@ export async function processVoice(
   input: string | Blob,
   usage: (n: number) => void,
   draftId?: string,
-  template: NoteTemplate = "ARABIC_STANDARD",
+  template?: NoteTemplate,
 ) {
   authorize(actor, "workspace");
   const saved = draftId
     ? await storedRecording(actor.id, draftId, template)
     : null;
   if (saved) return saved;
-  const { catalog, limits, sets } = await loadAiContext(db, template);
+  // Without a selection, identify a named picture customer before sending any catalog to extraction.
+  if (!template) {
+    const customers = await db.customer.findMany({
+      where: { active: true, defaultTemplate: "ENGLISH_PICTURE" },
+      select: { nameAr: true, aliases: true },
+    });
+    if (
+      customers.length &&
+      typeof input !== "string" &&
+      process.env.AI_PROVIDER !== "fake"
+    ) {
+      const { catalog } = await loadAiContext(db, "ARABIC_STANDARD", true);
+      const speech = await groqTranscriber.transcribe(input, catalog);
+      usage(speech.tokens);
+      input = speech.text;
+    }
+    const first =
+      typeof input === "string"
+        ? input
+            .trim()
+            .replace(/^[اإ]ذن\s+(?:صرف\s+)?/u, "")
+            .split(/[،,\n]/)[0]
+            .split(/\s+/)
+        : [];
+    const matches = customers.filter((c) =>
+      [c.nameAr, ...c.aliases].some(
+        (name) =>
+          normalize(name) ===
+          normalize(first.slice(0, name.trim().split(/\s+/).length).join(" ")),
+      ),
+    );
+    template = matches.length === 1 ? "ENGLISH_PICTURE" : "ARABIC_STANDARD";
+  }
+  const { catalog, limits, sets } = await loadAiContext(db, template, true);
   const providers =
     process.env.AI_PROVIDER === "fake"
       ? fixtureProviders(catalog)
@@ -61,7 +95,7 @@ export async function processVoice(
       },
       select: { id: true },
     });
-    return { ...result, recordingId };
+    return { ...result, draft: { ...result.draft, template }, recordingId };
   } catch (error) {
     if (
       draftId &&
@@ -78,7 +112,7 @@ export async function processVoice(
 async function storedRecording(
   userId: string,
   id: string,
-  template: NoteTemplate,
+  template?: NoteTemplate,
 ) {
   const row = await db.recording.findUnique({
     where: { id, createdById: userId },
@@ -87,11 +121,12 @@ async function storedRecording(
   if (!row) return null;
   const { template: recorded = "ARABIC_STANDARD", ...draft } =
     row.parsedJson as VoiceResult["draft"] & { template?: NoteTemplate };
-  if (recorded !== template) throw new Error("Recording template mismatch");
+  if (template && recorded !== template)
+    throw new Error("Recording template mismatch");
   return {
     recordingId: row.id,
     transcript: row.transcript,
-    draft,
+    draft: { ...draft, template: recorded },
   };
 }
 
@@ -102,7 +137,7 @@ export async function processEdit(
   template: NoteTemplate = "ARABIC_STANDARD",
 ) {
   authorize(actor, "note.create");
-  const { catalog, limits } = await loadAiContext(db, template);
+  const { catalog, limits } = await loadAiContext(db, template, true);
   const fake = process.env.AI_PROVIDER === "fake";
   const transcriber = fake
     ? new FakeTranscriber(fixtureSpeech.edit)
