@@ -1,6 +1,6 @@
 import type { NoteTemplate } from "@/generated/prisma/enums";
 import { daysIn, shift, type Range } from "./period";
-type Item = { id: string; nameAr: string };
+type Item = { id: string; nameAr: string; nameEn?: string | null };
 export type ReportNote = {
   id: string;
   template?: NoteTemplate;
@@ -11,6 +11,7 @@ export type ReportNote = {
   successor: { status: string } | null;
   lines: {
     product: Item;
+    recipientName?: string | null;
     quantity: number;
     remarks: string | null;
   }[];
@@ -29,7 +30,7 @@ export function summarize(range: Range, rows: ReportNote[], catalog: Item[]) {
     }
     return b;
   }
-  for (const p of catalog) bucket(products, p.id, p.nameAr);
+  for (const p of catalog) bucket(products, p.id, p.nameEn ?? p.nameAr);
   const split = new Map<
     string,
     Record<NoteTemplate, { notes: number; units: number }>
@@ -42,6 +43,18 @@ export function summarize(range: Range, rows: ReportNote[], catalog: Item[]) {
       ENGLISH_PICTURE: { notes: 0, units: 0 },
     });
   }
+  const byTemplate = {
+    ARABIC_STANDARD: {
+      notes: 0,
+      units: 0,
+      products: new Map<string, Bucket>(),
+    },
+    ENGLISH_PICTURE: {
+      notes: 0,
+      units: 0,
+      products: new Map<string, Bucket>(),
+    },
+  };
   let units = 0;
   const notes = rows
     .filter(
@@ -54,13 +67,22 @@ export function summarize(range: Range, rows: ReportNote[], catalog: Item[]) {
       const day = n.date.toISOString().slice(0, 10),
         daily = days.get(day)!,
         customer = bucket(customers, n.customer.id, n.customer.nameAr);
+      const template = n.template ?? "ARABIC_STANDARD";
+      const catalogTotals = byTemplate[template];
       daily.notes++;
       customer.notes++;
       let count = 0;
       const touched = new Set<Bucket>();
       for (const line of n.lines) {
         count += line.quantity;
-        const groups = [bucket(products, line.product.id, line.product.nameAr)];
+        const labelName =
+          template === "ENGLISH_PICTURE"
+            ? (line.product.nameEn ?? line.product.nameAr)
+            : line.product.nameAr;
+        const groups = [
+          bucket(products, line.product.id, labelName),
+          bucket(catalogTotals.products, line.product.id, labelName),
+        ];
         const label = line.remarks?.trim() ?? "";
         groups.push(bucket(remarks, label, label));
         for (const group of groups) {
@@ -69,7 +91,9 @@ export function summarize(range: Range, rows: ReportNote[], catalog: Item[]) {
         }
       }
       for (const group of touched) group.notes++;
-      const totals = split.get(day)![n.template ?? "ARABIC_STANDARD"];
+      catalogTotals.notes++;
+      catalogTotals.units += count;
+      const totals = split.get(day)![template];
       totals.notes++;
       totals.units += count;
       daily.units += count;
@@ -77,12 +101,19 @@ export function summarize(range: Range, rows: ReportNote[], catalog: Item[]) {
       units += count;
       return {
         id: n.id,
+        template,
         number: n.number,
         day,
         customer: n.customer.nameAr,
         units: count,
-        lines: n.lines.map(({ product, quantity, remarks }) => ({
-          name: product.nameAr,
+        lines: n.lines.map(({ product, quantity, remarks, recipientName }) => ({
+          nameAr: product.nameAr,
+          name:
+            template === "ENGLISH_PICTURE"
+              ? (product.nameEn ?? product.nameAr)
+              : product.nameAr,
+          nameEn: product.nameEn ?? null,
+          recipientName: recipientName ?? null,
           quantity,
           remarks,
         })),
@@ -103,6 +134,12 @@ export function summarize(range: Range, rows: ReportNote[], catalog: Item[]) {
       ...day,
       byTemplate: split.get(day.name)!,
     })),
+    byTemplate: (["ARABIC_STANDARD", "ENGLISH_PICTURE"] as const).map(
+      (template) => {
+        const { notes, units, products } = byTemplate[template];
+        return { template, notes, units, top: ranked(products).slice(0, 10) };
+      },
+    ),
     products: byProduct,
     top: byProduct.filter((p) => p.units > 0).slice(0, 10),
     slow: [...byProduct].reverse().slice(0, 10),

@@ -20,6 +20,7 @@ export async function loadReport(range: Range, prior = previous(range)) {
     orderBy: [{ date: "asc" }, { number: "asc" }],
     select: {
       id: true,
+      template: true,
       number: true,
       date: true,
       status: true,
@@ -30,6 +31,7 @@ export async function loadReport(range: Range, prior = previous(range)) {
         select: {
           productId: true,
           remarks: true,
+          recipientName: true,
           quantity: true,
         },
       },
@@ -46,7 +48,7 @@ export async function loadReport(range: Range, prior = previous(range)) {
     }),
     db.product.findMany({
       where: { OR: [{ id: { in: productIds } }, { active: true }] },
-      select: { id: true, nameAr: true, active: true },
+      select: { id: true, nameAr: true, nameEn: true, active: true },
     }),
   ]);
   const customersById = new Map(

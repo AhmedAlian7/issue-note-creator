@@ -57,6 +57,19 @@ export function emailHtml(type: Frequency, r: Report) {
       "</tbody></table>"
     );
   }
+  const split = table(
+    [ar.template, t.total, t.units],
+    r.byTemplate.map(({ template, notes, units }) => [
+      ar.templates[template],
+      number.format(notes),
+      number.format(units),
+    ]),
+  );
+  const topProducts = r.byTemplate
+    .map(({ template, top }) =>
+      top.length ? ranking(t.top + " · " + ar.templates[template], top) : "",
+    )
+    .join("");
   if (type === "daily") {
     return (
       start +
@@ -66,6 +79,7 @@ export function emailHtml(type: Frequency, r: Report) {
       " " +
       number.format(r.total) +
       "</p>" +
+      split +
       (r.notes.length
         ? r.notes
             .map(
@@ -78,16 +92,27 @@ export function emailHtml(type: Frequency, r: Report) {
                     name(note.customer),
                 ) +
                 table(
-                  [t.item, ar.notes.quantity, ar.notes.remarks],
+                  [
+                    t.item,
+                    ar.notes.quantity,
+                    note.template === "ENGLISH_PICTURE"
+                      ? ar.pictureNote.recipient
+                      : ar.notes.remarks,
+                  ],
                   note.lines.map((line) => [
                     name(line.name),
                     number.format(line.quantity),
-                    name(line.remarks ?? ""),
+                    name(
+                      (note.template === "ENGLISH_PICTURE"
+                        ? line.recipientName
+                        : line.remarks) ?? "",
+                    ),
                   ]),
                 ),
             )
             .join("")
         : "<p>" + t.noNotesToday + "</p>") +
+      topProducts +
       "</div>"
     );
   }
@@ -129,6 +154,7 @@ export function emailHtml(type: Frequency, r: Report) {
     (r.total
       ? "<p>" + t.busiest + " " + ltr(busiest.name) + "</p>"
       : "<p>" + t.none + "</p>") +
+    split +
     heading(t.notes) +
     table(
       [ar.notePdf.number, ar.notePdf.date, ar.notes.customer, t.units],
@@ -139,7 +165,7 @@ export function emailHtml(type: Frequency, r: Report) {
         String(n.units),
       ]),
     ) +
-    ranking(t.top, r.top) +
+    topProducts +
     ranking(t.customers, r.customers) +
     (type === "monthly"
       ? ranking(t.slow, r.slow) + ranking(t.days, r.days)

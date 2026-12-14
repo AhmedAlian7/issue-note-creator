@@ -4,8 +4,28 @@ import type { Report } from "./index";
 const t = ar.reports;
 function notes(r: Report) {
   return [
-    [ar.notePdf.number, ar.notePdf.date, ar.notes.customer, t.units],
-    ...r.notes.map((n) => [n.number, n.day, n.customer, n.units]),
+    [
+      ar.notePdf.number,
+      ar.notePdf.date,
+      ar.notes.customer,
+      ar.notes.quantity,
+      ar.template,
+      t.item,
+      ar.printName,
+      ar.pictureNote.recipient,
+    ],
+    ...r.notes.flatMap((n) =>
+      n.lines.map((l) => [
+        n.number,
+        n.day,
+        n.customer,
+        l.quantity,
+        ar.templates[n.template],
+        l.nameAr,
+        l.nameEn,
+        l.recipientName,
+      ]),
+    ),
   ];
 }
 export function csv(r: Report) {

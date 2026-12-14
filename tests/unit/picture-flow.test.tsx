@@ -1,3 +1,7 @@
+import { summarize } from "@/server/reports/aggregate";
+import { csv, workbook } from "@/server/reports/export";
+import { emailHtml } from "@/server/reports/email";
+import ExcelJS from "exceljs";
 import { it, expect, vi, afterEach } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { catalog, voiceCases } from "../fixtures/voice/picture";
@@ -246,5 +250,58 @@ it("creates the flagged product in the correct catalog and previews without issu
   expect(allocate).not.toHaveBeenCalled();
   expect(await db.issueNote.count({ where: { createdById: keeper.id } })).toBe(
     0,
+  );
+});
+it("splits every report and exports each recipient beside their product", async () => {
+  const range = { from: "2026-10-10", to: "2026-10-10" };
+  const note = {
+    id: "n",
+    number: 3,
+    date: new Date(range.from),
+    customer: { id: "c", nameAr: "Buyer" },
+    status: "CONFIRMED",
+    successor: null,
+    lines: [
+      { product: { id: "a", nameAr: "كرسي" }, quantity: 2, remarks: null },
+    ],
+  };
+  const summary = summarize(
+    range,
+    [
+      note,
+      {
+        ...note,
+        id: "e",
+        template: en,
+        lines: ["منى", "عمرو"].map((recipientName) => ({
+          quantity: 3,
+          product: { id: "e", nameAr: "موناكو", nameEn: "Monaco" },
+          remarks: null,
+          recipientName,
+        })),
+      },
+    ],
+    [],
+  );
+  expect(summary.byTemplate).toMatchObject([
+    { notes: 1, units: 2, top: [{ name: "كرسي" }] },
+    { notes: 1, units: 6, top: [{ name: "Monaco", notes: 1 }] },
+  ]);
+  vi.stubEnv("APP_BASE_URL", "https://example.test");
+  const report = {
+    ...summary,
+    previous: { range, total: 0, units: 0 },
+    delta: { total: 2, units: 8 },
+  };
+  for (const type of ["daily", "weekly", "monthly"] as const) {
+    const html = emailHtml(type, report);
+    for (const label of Object.values(ar.templates))
+      expect(html).toContain(ar.reports.top + " · " + label);
+  }
+  expect(csv(report)).toContain('"Monaco","منى"');
+  const book = new ExcelJS.Workbook();
+  await book.xlsx.load(new Uint8Array(await workbook(report)).buffer);
+  expect(book.getWorksheet(ar.reports.notes)?.getRow(4).values).toEqual(
+    expect.arrayContaining(["Monaco", "عمرو", ar.templates[en]]),
   );
 });
