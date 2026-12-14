@@ -8,7 +8,7 @@ export function MatchOptions({
   create,
 }: {
   line: Line;
-  choose: (id: string) => void;
+  choose: (id: string, sourceSetId?: string) => void;
   create: () => void;
 }) {
   if (!line.level) return null;
@@ -29,9 +29,9 @@ export function MatchOptions({
           <div className="choices">
             {line.candidates?.slice(0, 3).map((c) => (
               <button
-                key={c.id}
+                key={c.id + (c.sourceSetId ?? "")}
                 className="secondary"
-                onClick={() => choose(c.id)}
+                onClick={() => choose(c.id, c.sourceSetId)}
               >
                 {c.nameAr}
               </button>

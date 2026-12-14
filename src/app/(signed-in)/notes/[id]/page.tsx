@@ -74,6 +74,8 @@ export default async function NotePage(props: PageProps<"/notes/[id]">) {
                 ? { level: "RED" as const, spokenText: l.product.nameAr }
                 : {}),
               productId: l.productId,
+              sourceSetId: l.sourceSetId,
+              setGroupId: l.setGroupId,
               quantity: l.quantity,
               recipientName: l.recipientName,
               remarks: l.remarks ?? "",

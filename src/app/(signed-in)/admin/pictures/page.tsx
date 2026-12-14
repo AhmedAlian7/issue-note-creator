@@ -8,11 +8,18 @@ export default async function Pictures() {
   const actor = await guard("product.manage");
   const rows = await listCatalog(actor, "product", "", "ENGLISH_PICTURE");
   const products = rows.flatMap((p) =>
-    "nameEn" in p && p.nameEn
+    "nameEn" in p && p.nameEn && p.kind === "PIECE"
       ? [
           {
             id: p.id,
             nameEn: p.nameEn,
+            printedNames: rows.flatMap((s) =>
+              "components" in s &&
+              s.active &&
+              s.components.some((c) => c.pieceId === p.id)
+                ? [s.nameEn + " – " + p.nameEn]
+                : [],
+            ),
             pictureFileName: p.pictureFileName,
             count: p.images.length,
           },

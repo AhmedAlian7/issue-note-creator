@@ -120,6 +120,8 @@ export async function changeCatalog(
           (await tx.productImage.count({ where: { productId: before.id } }))
         )
           fields.needsPicture = false;
+        if (components && catalog === "ENGLISH_PICTURE")
+          fields.needsPicture = false;
         const kind = components ? "SET" : "PIECE";
         if (before && before.kind !== kind) throw new ProductSetConflict();
         if (before?.active !== false)
@@ -127,8 +129,23 @@ export async function changeCatalog(
             fields.nameAr,
             ...fields.aliases,
           ]);
+        if (
+          catalog === "ENGLISH_PICTURE" &&
+          before?.kind === "PIECE" &&
+          before.nameEn !== fields.nameEn
+        ) {
+          const sibling = await tx.productComponent.findFirst({
+            where: {
+              pieceId: { not: before.id },
+              piece: { nameEn: { equals: fields.nameEn, mode: "insensitive" } },
+              set: { components: { some: { pieceId: before.id } } },
+            },
+          });
+          if (sibling) throw new ProductSetConflict();
+        }
         if (components) {
-          const count = await tx.product.count({
+          const selected = await tx.product.findMany({
+            select: { nameEn: true },
             where: {
               id: { in: components.map((c) => c.pieceId) },
               catalog,
@@ -136,7 +153,13 @@ export async function changeCatalog(
               active: true,
             },
           });
-          if (count !== components.length) throw new ProductSetConflict();
+          if (
+            selected.length !== components.length ||
+            (catalog === "ENGLISH_PICTURE" &&
+              new Set(selected.map((p) => p.nameEn?.toLowerCase())).size !==
+                components.length)
+          )
+            throw new ProductSetConflict();
         }
         const create = components?.map((c, position) => ({ ...c, position }));
         if (before && create)

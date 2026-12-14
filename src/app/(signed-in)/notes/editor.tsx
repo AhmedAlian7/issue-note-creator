@@ -14,6 +14,8 @@ import { ar } from "@/lib/i18n";
 import { noteInput } from "@/lib/inputs";
 import { parseNumericQuantity } from "@/lib/quantity";
 import { normalizeArabic } from "@/lib/note-filters";
+import { SetHeader } from "./set-header";
+import { formatItemText } from "@/lib/item-text";
 import { PdfPreview } from "./pdf-preview";
 import { useOnline } from "@/app/pwa/connectivity";
 import { deleteDraft, putDraft } from "@/app/pwa/drafts";
@@ -39,7 +41,18 @@ function noteFields(value: Draft) {
     template: value.template,
     customerId: value.customerId,
     lines: value.lines.map(
-      ({ productId, quantity, recipientName, remarks, redRemark }) => ({
+      ({
+        productId,
+        quantity,
+        recipientName,
+        remarks,
+        redRemark,
+        sourceSetId,
+        setGroupId,
+      }) => ({
+        ...(value.template === "ENGLISH_PICTURE" && sourceSetId
+          ? { sourceSetId, setGroupId }
+          : {}),
         productId,
         quantity,
         recipientName,
@@ -241,6 +254,7 @@ export function Editor({
     key = replacing,
     learn = true,
     quantity?: number,
+    source?: string,
   ) {
     const product = products.find((item) => item.id === productId);
     const line = key ? data.lines.find((l) => l.key === key) : undefined;
@@ -249,7 +263,14 @@ export function Editor({
       closePicker();
       return;
     }
-    const selected = line
+    const parents = english
+      ? products.filter(
+          (p) =>
+            p.active && p.components?.some((c) => c.piece.id === productId),
+        )
+      : [];
+    const origin = source ?? (parents.length === 1 ? parents[0].id : undefined);
+    const selected: Line = line
       ? {
           ...line,
           productId,
@@ -262,6 +283,24 @@ export function Editor({
           remarks: t.defaultRemarks,
           redRemark: false,
         };
+    if (english) {
+      selected.sourceSetId = origin;
+      selected.setGroupId = origin
+        ? origin === line?.sourceSetId
+          ? line.setGroupId
+          : crypto.randomUUID()
+        : null;
+      if (!origin && parents.length > 1) {
+        selected.level = "YELLOW";
+        selected.spokenText = product?.nameAr;
+        selected.candidates = parents.map((s) => ({
+          id: productId,
+          nameAr: formatItemText(s.nameEn!, product?.nameEn ?? null, null),
+          sourceSetId: s.id,
+          score: 1,
+        }));
+      }
+    }
     const expanded = expandReviewLine(
       selected,
       product,
@@ -354,8 +393,11 @@ export function Editor({
   );
   const showPicker = pickerOpen && !adding;
   const byId = new Map(products.map((p) => [p.id, p]));
-  const name = (productId: string | null) => {
+  const name = (productId: string | null, sourceSetId?: string | null) => {
     const product = byId.get(productId ?? "");
+    const set = english && sourceSetId ? byId.get(sourceSetId) : undefined;
+    if (set?.nameEn && product?.nameEn)
+      return formatItemText(set.nameEn, product.nameEn, null);
     return (english && product?.nameEn) || product?.nameAr;
   };
   const blocker = blockers(data);
@@ -437,11 +479,27 @@ export function Editor({
                       </bdi>
                     </h2>
                   )}
+                  {english &&
+                    line.setGroupId &&
+                    line.sourceSetId &&
+                    data.lines.find((l) => l.setGroupId === line.setGroupId) ===
+                      line && (
+                      <SetHeader
+                        lines={data.lines}
+                        group={line.setGroupId}
+                        set={byId.get(line.sourceSetId)!}
+                        products={byId}
+                        update={(lines) => {
+                          setRemoved(undefined);
+                          setData({ ...data, lines });
+                        }}
+                      />
+                    )}
                   <NoteLine
                     line={line}
                     english={english}
                     thumbnail={byId.get(line.productId ?? "")?.thumbnail}
-                    name={name(line.productId)}
+                    name={name(line.productId, line.sourceSetId)}
                     index={i}
                     length={data.lines.length}
                     onChange={(patch) => changeLine(line.key, patch)}
@@ -453,7 +511,9 @@ export function Editor({
                       setPickerOpen(true);
                       picker.current?.focus();
                     }}
-                    onMatch={(id) => select(id, line.key)}
+                    onMatch={(id, source) =>
+                      select(id, line.key, true, undefined, source)
+                    }
                     onCreate={() => {
                       setReplacing(line.key);
                       setQuery(line.spokenText ?? "");

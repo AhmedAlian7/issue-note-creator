@@ -18,7 +18,10 @@ export function IssueReview({
 }: {
   draft: Draft;
   customerName?: string;
-  name: (productId: string | null) => string | undefined;
+  name: (
+    productId: string | null,
+    sourceSetId?: string | null,
+  ) => string | undefined;
   nextNumber?: number;
   number?: number;
   setNumber: (number: number | undefined) => void;
@@ -67,7 +70,7 @@ export function IssueReview({
             <tr key={l.key}>
               <td>{i + 1}</td>
               <td>
-                <bdi>{name(l.productId) ?? l.spokenText}</bdi>
+                <bdi>{name(l.productId, l.sourceSetId) ?? l.spokenText}</bdi>
               </td>
               <td>{l.quantity}</td>
               <td className={l.redRemark ? "red-remark" : undefined}>

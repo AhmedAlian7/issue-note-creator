@@ -8,18 +8,27 @@ import {
   catalog as english,
 } from "../tests/fixtures/voice/picture";
 import { textCases } from "../tests/fixtures/text/picture";
+import { setCases, setCatalog } from "../tests/fixtures/voice/sets";
 if (process.env.OPENAI_API_KEY) {
   let total = 0,
     correct = 0;
-  for (const [i, example] of [...voiceCases, ...textCases].entries()) {
+  for (const [i, example] of [
+    ...voiceCases,
+    ...textCases,
+    ...setCases,
+  ].entries()) {
     const { transcript, lines } = example;
     try {
-      const { draft } = await parseVoice(transcript, english, {
-        transcriber: groqTranscriber,
-        extractor: {
-          extract: (text, catalog) => extractPicture(text, catalog, true),
+      const { draft } = await parseVoice(
+        transcript,
+        "sourceSetId" in lines[0] ? setCatalog() : english,
+        {
+          transcriber: groqTranscriber,
+          extractor: {
+            extract: (text, catalog) => extractPicture(text, catalog, true),
+          },
         },
-      });
+      );
       for (let j = 0; j < Math.max(lines.length, draft.lines.length); j++) {
         const expected = lines[j],
           actual = draft.lines[j];
@@ -28,6 +37,10 @@ if (process.env.OPENAI_API_KEY) {
           actual &&
           expected.productId === actual.productId &&
           expected.quantity === actual.quantity &&
+          (!("sourceSetId" in expected) ||
+            (expected.sourceSetId === actual.sourceSetId &&
+              "level" in expected &&
+              expected.level === actual.level)) &&
           expected.recipientName === actual.recipientName;
         total++;
         if (ok) correct++;

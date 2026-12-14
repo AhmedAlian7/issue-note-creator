@@ -9,12 +9,23 @@ export type SetCatalogue = ReadonlyMap<string, readonly SetComponent[]>;
 export function expandSet(
   components: readonly SetComponent[],
   quantity: number,
+  selection?: { include?: readonly string[]; exclude?: readonly string[] },
 ) {
   if (!components.length || !Number.isInteger(quantity) || quantity <= 0)
     return null;
-  const pieces = components.map(({ piece, quantity: perSet }) => ({
+  const selected = selection?.include
+    ? selection.include.flatMap((id) =>
+        components.filter((c) => c.piece.id === id),
+      )
+    : components.filter((c) => !selection?.exclude?.includes(c.piece.id));
+  if (
+    !selected.length ||
+    (selection?.include && selected.length !== selection.include.length)
+  )
+    return null;
+  const pieces = selected.map(({ piece, quantity: perSet }) => ({
     ...piece,
-    quantity: perSet * quantity,
+    quantity: selection?.include ? quantity : perSet * quantity,
   }));
   return pieces.every((piece) => piece.active && piece.quantity <= maxQuantity)
     ? pieces

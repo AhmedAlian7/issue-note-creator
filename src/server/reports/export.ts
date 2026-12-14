@@ -13,6 +13,8 @@ function notes(r: Report) {
       t.item,
       ar.printName,
       ar.pictureNote.recipient,
+      ar.productSet.main,
+      ar.productSet.part,
     ],
     ...r.notes.flatMap((n) =>
       n.lines.map((l) => [
@@ -24,6 +26,8 @@ function notes(r: Report) {
         l.nameAr,
         l.nameEn,
         l.recipientName,
+        l.mainSet,
+        l.piece,
       ]),
     ),
   ];

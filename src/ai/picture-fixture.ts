@@ -1,9 +1,12 @@
+import { fallbackSelections } from "./set-selection";
 import { match, normalize } from "./matching";
 import { parseQuantity } from "./quantity";
 import type { Catalog, Extraction } from "./contracts";
 
 // Deterministic provider for the website's Arabic transcripts and typed examples.
 export function pictureFixture(text: string, catalog: Catalog): Extraction {
+  if (catalog.products.some((p) => p.kind === "SET"))
+    return fallbackSelections(text, catalog);
   const customer = catalog.customers.find((c) =>
     [c.nameAr, ...c.aliases].some(
       (name) => normalize(text.split(/[\s،,]/)[0]) === normalize(name),

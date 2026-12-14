@@ -9,6 +9,8 @@ export type ParsedLine = VoiceResult["draft"]["lines"][number];
 export type Line = Pick<ParsedLine, "productId" | "quantity"> &
   Partial<Pick<ParsedLine, "candidates" | "spokenText">> & {
     key: string;
+    sourceSetId?: string | null;
+    setGroupId?: string | null;
     level?: "RED" | "GREEN" | "YELLOW";
     selections?: Partial<Record<NoteTemplate, string>>;
     recipientName?: string | null;
@@ -38,7 +40,35 @@ export function expandReviewLine(
   line: Line,
   product: ReviewProduct | undefined,
   available: number,
+  catalog?: ReviewProduct[],
 ): Line[] | null {
+  if (
+    catalog &&
+    product?.catalog === "ENGLISH_PICTURE" &&
+    product.kind === "PIECE" &&
+    line.level === "GREEN"
+  ) {
+    const parents = catalog.filter(
+      (p) => p.active && p.components?.some((c) => c.piece.id === product.id),
+    );
+    if (parents.length === 1)
+      return [{ ...line, sourceSetId: parents[0].id, setGroupId: line.key }];
+    if (parents.length > 1)
+      return [
+        {
+          ...line,
+          level: "YELLOW",
+          candidates: parents
+            .slice(0, 3)
+            .map((s) => ({
+              sourceSetId: s.id,
+              id: product.id,
+              nameAr: s.nameEn + " – " + product.nameEn,
+              score: 1,
+            })),
+        },
+      ];
+  }
   if (
     product?.kind !== "SET" ||
     line.level === "RED" ||
@@ -53,6 +83,9 @@ export function expandReviewLine(
     ? pieces.map(({ id, nameAr, quantity }, index) => ({
         ...line,
         key: index === 0 ? line.key : crypto.randomUUID(),
+        ...(product.catalog === "ENGLISH_PICTURE"
+          ? { sourceSetId: product.id, setGroupId: line.key }
+          : {}),
         productId: id,
         quantity,
         spokenText: nameAr,
@@ -120,14 +153,44 @@ export function switchTemplate(
     const restored = choices.find((p) => p.id === selections[template]);
     const result = match(spokenText, undefined, choices, limits);
     const product = restored ?? choices.find((p) => p.id === result.id);
+    const parents =
+      template === "ENGLISH_PICTURE" && product
+        ? choices.filter((p) =>
+            p.components?.some((c) => c.piece.id === product.id),
+          )
+        : [];
+    const origin =
+      restored && line.sourceSetId
+        ? line.sourceSetId
+        : parents.length === 1
+          ? parents[0].id
+          : undefined;
+    const ambiguous = parents.length > 1 && !origin;
     return {
       ...line,
       selections,
       spokenText,
       productId: product?.id ?? null,
-      candidates: result.candidates,
+      ...(template === "ENGLISH_PICTURE"
+        ? {
+            sourceSetId: origin,
+            setGroupId: origin
+              ? (line.setGroupId ?? crypto.randomUUID())
+              : undefined,
+          }
+        : {}),
+      candidates: ambiguous
+        ? parents
+            .slice(0, 3)
+            .map((s) => ({
+              id: product!.id,
+              sourceSetId: s.id,
+              nameAr: s.nameEn + " – " + product!.nameEn,
+              score: result.confidence,
+            }))
+        : result.candidates,
       level:
-        product?.kind === "SET"
+        product?.kind === "SET" || ambiguous
           ? ("YELLOW" as const)
           : restored
             ? ("GREEN" as const)

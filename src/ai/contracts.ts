@@ -5,6 +5,8 @@ export type Entry = {
   nameAr: string;
   nameEn?: string | null;
   aliases: string[];
+  kind?: "SET" | "PIECE";
+  components?: import("@/lib/product-sets").SetComponent[];
 };
 export type Catalog = {
   english?: boolean;
@@ -37,6 +39,17 @@ export const pictureExtraction = extraction.extend({
     .array()
     .max(100),
 });
+export const selections = pictureExtraction.extend({
+  lines: pictureExtraction.shape.lines.element
+    .extend({
+      mode: z.enum(["SINGLE", "WHOLE_SET", "COMPONENTS"]),
+      componentIds: z.array(z.string()).max(100),
+      excludedComponentIds: z.array(z.string()).max(100),
+    })
+    .array()
+    .max(100),
+});
+export type Selection = z.infer<typeof selections>["lines"][number];
 export type Extraction =
   z.infer<typeof extraction> | z.infer<typeof pictureExtraction>;
 export const thresholds = z

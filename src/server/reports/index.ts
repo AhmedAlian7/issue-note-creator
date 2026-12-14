@@ -30,6 +30,9 @@ export async function loadReport(range: Range, prior = previous(range)) {
         orderBy: { position: "asc" },
         select: {
           productId: true,
+          sourceSetId: true,
+          printedMainName: true,
+          printedPieceName: true,
           remarks: true,
           recipientName: true,
           quantity: true,

@@ -34,11 +34,16 @@ export async function loadAiContext(
       ...(catalog === "ENGLISH_PICTURE" ? { english: true } : {}),
       products: products
         .filter((p) => p.active)
-        .map(({ id, nameAr, aliases, nameEn }) => ({
+        .map(({ id, nameAr, aliases, nameEn, kind, components }) => ({
           id,
           nameAr,
           ...(catalog === "ENGLISH_PICTURE"
-            ? { nameEn, aliases: [...new Set([nameAr, ...aliases])] }
+            ? {
+                kind,
+                ...(kind === "SET" ? { components } : {}),
+                nameEn,
+                aliases: [...new Set([nameAr, ...aliases])],
+              }
             : { aliases: nameEn ? [...aliases, nameEn] : aliases }),
         })),
       customers,

@@ -89,7 +89,8 @@ model Product {
   active          Boolean    @default(true)
   createdByKeeper Boolean    @default(false)
   needsReview     Boolean    @default(false)
-  lines           NoteLine[]
+  lines           NoteLine[] @relation("LineProduct")
+  sourcedLines    NoteLine[] @relation("LineSourceSet")
   kind            ProductKind @default(PIECE)
   components      ProductComponent[] @relation("SetComponents")
   usedInSets      ProductComponent[] @relation("ComponentPiece")
@@ -220,12 +221,19 @@ model PdfDocument {
 }
 
 model NoteLine {
+  sourceSetId String?
+  sourceSet Product? @relation("LineSourceSet", fields: [sourceSetId], references: [id], onDelete: Restrict)
+  setGroupId String? @db.Uuid
+  printedMainName String?
+  printedPieceName String?
+
+  @@index([sourceSetId])
   recipientName String?
   id        String    @id @default(uuid())
   noteId    String
   note      IssueNote @relation(fields: [noteId], references: [id], onDelete: Restrict)
   productId String
-  product   Product   @relation(fields: [productId], references: [id])
+  product   Product   @relation("LineProduct", fields: [productId], references: [id])
   quantity  Float
   remarks   String?   @db.Text
   redRemark Boolean   @default(false)

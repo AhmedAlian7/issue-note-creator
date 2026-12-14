@@ -4,6 +4,7 @@ import { ar } from "@/lib/i18n";
 import { z } from "zod";
 import {
   extraction,
+  selections,
   pictureExtraction,
   transcriptInput,
   type Transcriber,
@@ -32,11 +33,31 @@ function catalogData(catalog: Catalog) {
   if (!catalog.english) return catalog;
   return {
     customers: catalog.customers,
-    products: catalog.products.map(({ id, nameEn, aliases }) => ({
-      id,
-      nameEn,
-      aliases,
-    })),
+    products: catalog.products.map(
+      ({ id, nameEn, aliases, kind, components }) => ({
+        ...(kind ? { type: kind === "SET" ? "SET" : "SINGLE" } : {}),
+        ...(components
+          ? {
+              components: components.flatMap(({ piece, quantity }) => {
+                const p = catalog.products.find((item) => item.id === piece.id);
+                return p
+                  ? [
+                      {
+                        id: p.id,
+                        nameEn: p.nameEn,
+                        aliases: p.aliases,
+                        defaultQuantity: quantity,
+                      },
+                    ]
+                  : [];
+              }),
+            }
+          : {}),
+        id,
+        nameEn,
+        aliases,
+      }),
+    ),
   };
 }
 export class HttpFailure extends Error {
@@ -219,9 +240,13 @@ export function extractPicture(
   catalog: Catalog,
   openAI = false,
 ) {
+  const sets = catalog.products.some((p) => p.kind === "SET");
   return structured(
-    pictureExtraction,
-    pictureInstructions,
+    sets ? selections : pictureExtraction,
+    pictureInstructions +
+      (sets
+        ? " Return selections, NEVER expanded rows. Preserve all product and exclusion words in spokenText, including من غير, بدون and ما عدا. SINGLE uses a piece productId. WHOLE_SET uses a set productId for the set alone, excludedComponentIds only for explicit من غير, ما عدا, بدون. COMPONENTS uses the set productId and exactly the requested piece IDs, in speech order. Keep both piece and set words in spokenText. Account for attached ب و ل ال. بشازلونج ركنة برلين وكرسي برلين requests only Chaise and Chair. Use separate selections for different quantities or recipients. Use empty arrays for unused ID lists."
+        : ""),
     { transcript, ...catalogData(catalog) },
     undefined,
     openAI,

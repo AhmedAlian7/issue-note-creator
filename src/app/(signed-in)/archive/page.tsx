@@ -22,7 +22,7 @@ export default async function Archive({ searchParams }: PageProps<"/archive">) {
     parsed.success
       ? listNotes(user, { ...f, status: f.status ?? "CONFIRMED" })
       : [],
-    noteCatalog(user, f.template, true),
+    noteCatalog(user, f.template ?? "all", false),
   ]);
   const page = rows.slice(0, archivePageSize);
   const last = page.at(-1);
@@ -78,11 +78,16 @@ export default async function Archive({ searchParams }: PageProps<"/archive">) {
               {ar.products}
               <select name="productId" defaultValue={f.productId}>
                 <option value="">{t.all}</option>
-                {products.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.nameAr}
-                  </option>
-                ))}
+                {products
+                  .filter(
+                    (p) =>
+                      p.kind === "PIECE" || p.catalog === "ENGLISH_PICTURE",
+                  )
+                  .map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.catalog === "ENGLISH_PICTURE" ? p.nameEn : p.nameAr}
+                    </option>
+                  ))}
               </select>
             </label>
           </div>

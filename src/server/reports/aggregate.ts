@@ -11,6 +11,9 @@ export type ReportNote = {
   successor: { status: string } | null;
   lines: {
     product: Item;
+    sourceSetId?: string | null;
+    printedMainName?: string | null;
+    printedPieceName?: string | null;
     recipientName?: string | null;
     quantity: number;
     remarks: string | null;
@@ -30,7 +33,11 @@ export function summarize(range: Range, rows: ReportNote[], catalog: Item[]) {
     }
     return b;
   }
-  for (const p of catalog) bucket(products, p.id, p.nameEn ?? p.nameAr);
+  const usedSets = new Set(
+    rows.flatMap((n) => n.lines.map((l) => l.sourceSetId)),
+  );
+  for (const p of catalog)
+    if (!usedSets.has(p.id)) bucket(products, p.id, p.nameEn ?? p.nameAr);
   const split = new Map<
     string,
     Record<NoteTemplate, { notes: number; units: number }>
@@ -77,11 +84,17 @@ export function summarize(range: Range, rows: ReportNote[], catalog: Item[]) {
         count += line.quantity;
         const labelName =
           template === "ENGLISH_PICTURE"
-            ? (line.product.nameEn ?? line.product.nameAr)
+            ? (line.printedMainName ??
+              line.product.nameEn ??
+              line.product.nameAr)
             : line.product.nameAr;
         const groups = [
-          bucket(products, line.product.id, labelName),
-          bucket(catalogTotals.products, line.product.id, labelName),
+          bucket(products, line.sourceSetId ?? line.product.id, labelName),
+          bucket(
+            catalogTotals.products,
+            line.sourceSetId ?? line.product.id,
+            labelName,
+          ),
         ];
         const label = line.remarks?.trim() ?? "";
         groups.push(bucket(remarks, label, label));
@@ -106,17 +119,32 @@ export function summarize(range: Range, rows: ReportNote[], catalog: Item[]) {
         day,
         customer: n.customer.nameAr,
         units: count,
-        lines: n.lines.map(({ product, quantity, remarks, recipientName }) => ({
-          nameAr: product.nameAr,
-          name:
-            template === "ENGLISH_PICTURE"
-              ? (product.nameEn ?? product.nameAr)
-              : product.nameAr,
-          nameEn: product.nameEn ?? null,
-          recipientName: recipientName ?? null,
-          quantity,
-          remarks,
-        })),
+        lines: n.lines.map(
+          ({
+            product,
+            quantity,
+            remarks,
+            recipientName,
+            sourceSetId,
+            printedMainName,
+            printedPieceName,
+          }) => ({
+            productId: sourceSetId ?? product.id,
+            mainSet: sourceSetId ? (printedMainName ?? null) : null,
+            piece: printedPieceName ?? null,
+            pieceId: product.id,
+            nameAr: product.nameAr,
+            name:
+              template === "ENGLISH_PICTURE"
+                ? (printedMainName ?? product.nameEn ?? product.nameAr)
+                : product.nameAr,
+            nameEn:
+              printedPieceName ?? printedMainName ?? product.nameEn ?? null,
+            recipientName: recipientName ?? null,
+            quantity,
+            remarks,
+          }),
+        ),
       };
     });
   const ranked = (map: Map<string, Bucket>) =>

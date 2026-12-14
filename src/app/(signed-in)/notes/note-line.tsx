@@ -31,7 +31,7 @@ export function NoteLine({
   length: number;
   onChange: (patch: Partial<Line>) => void;
   onEdit: () => void;
-  onMatch: (id: string) => void;
+  onMatch: (id: string, sourceSetId?: string) => void;
   onCreate: () => void;
   onMove: (direction: number) => void;
   onRemove: () => void;

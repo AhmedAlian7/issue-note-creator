@@ -79,12 +79,13 @@ export async function processVoice(
       ? fixtureProviders(catalog)
       : { extractor: groqExtractor, transcriber: groqTranscriber };
   const result = await parseVoice(input, catalog, providers, limits, usage);
-  result.draft.lines = expandMatchedSets(result.draft.lines, sets, 500).map(
-    (line) =>
-      line.level === "GREEN" && line.productId && sets.has(line.productId)
-        ? { ...line, level: "YELLOW" }
-        : line,
-  );
+  if (!catalog.english)
+    result.draft.lines = expandMatchedSets(result.draft.lines, sets, 500).map(
+      (line) =>
+        line.level === "GREEN" && line.productId && sets.has(line.productId)
+          ? { ...line, level: "YELLOW" }
+          : line,
+    );
   try {
     const { id: recordingId } = await db.recording.create({
       data: {

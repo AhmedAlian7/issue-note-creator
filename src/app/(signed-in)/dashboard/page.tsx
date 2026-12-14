@@ -1,3 +1,4 @@
+import { SetBreakdown } from "./set-breakdown";
 import Link from "@/app/brand/pending-link";
 import { SearchForm } from "@/app/brand/search-form";
 import { ar } from "@/lib/i18n";
@@ -164,6 +165,7 @@ export default async function Dashboard({
           </p>
         </>
       )}
+      {r && <SetBreakdown notes={r.notes} />}
       <nav className="tools report-exports" aria-label={t.exports}>
         {(["csv", "xlsx"] as const).map((f) => (
           <a

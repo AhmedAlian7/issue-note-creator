@@ -29,7 +29,7 @@ export function pictures(
 async function locked(tx: Tx, productId: string) {
   await tx.$queryRaw`SELECT id FROM "Product" WHERE id=${productId} FOR UPDATE`;
   const product = await tx.product.findFirst({
-    where: { id: productId, catalog: "ENGLISH_PICTURE" },
+    where: { id: productId, catalog: "ENGLISH_PICTURE", kind: "PIECE" },
     select: { images: { orderBy: { position: "asc" } } },
   });
   if (!product) throw new PictureError(t.conflict, 404);
@@ -255,14 +255,28 @@ export async function productPicturesForPdf(
   );
 }
 export const withoutPictures = {
+  kind: "PIECE",
   catalog: "ENGLISH_PICTURE",
   OR: [{ needsPicture: true }, { images: { none: {} } }],
 } satisfies Prisma.ProductWhereInput;
 export async function missingProducts(actor: Actor) {
   authorize(actor, "product.manage");
-  return db.product.findMany({
+  const rows = await db.product.findMany({
     where: withoutPictures,
     orderBy: { nameEn: "asc" },
-    select: { id: true, nameEn: true },
+    select: {
+      id: true,
+      nameEn: true,
+      usedInSets: {
+        where: { set: { active: true } },
+        select: { set: { select: { nameEn: true } } },
+      },
+    },
   });
+  return rows.map(({ usedInSets, ...p }) => ({
+    ...p,
+    nameEn: usedInSets.length
+      ? usedInSets.map(({ set }) => set.nameEn + " – " + p.nameEn).join(" / ")
+      : p.nameEn,
+  }));
 }

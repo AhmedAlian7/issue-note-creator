@@ -1,3 +1,5 @@
+import { formatItemText } from "@/lib/item-text";
+export { formatItemText } from "@/lib/item-text";
 import { z } from "zod";
 import {
   asset,
@@ -22,6 +24,7 @@ export const englishPictureSchema = noteSchema
       .array(
         z.object({
           productNameEn: z.string().trim().min(1),
+          printedPieceName: z.string().trim().min(1).nullish(),
           quantity: z.number().positive(),
           recipientName: z.string().trim().nullish(),
           pictures: z.array(picture.nullable()).max(3).nullable(),
@@ -86,8 +89,13 @@ function row(line: Line | undefined, i: number, g: Grid) {
   if (!line) return serial;
   const pictures = (line.pictures ?? []).filter((uri): uri is string => !!uri);
   const pair = pictures.length > 1;
-  const recipient = line.recipientName;
-  const label = escape(line.productNameEn) + (recipient ? " –" : "");
+  const [item, ...rest] = formatItemText(
+    line.productNameEn,
+    line.printedPieceName ?? null,
+    line.recipientName ?? null,
+  ).split("\n");
+  const recipient = rest.join(" ");
+  const label = escape(item);
   const width = g.divider - 72.14 - 10.8;
   return `${serial}
   <g class="item" data-width="${width}" data-y="${cy}" text-anchor="middle">

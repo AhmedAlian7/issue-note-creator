@@ -72,6 +72,59 @@ function reviewed(note: Note) {
     ),
   };
 }
+type Origin = {
+  productId: string;
+  sourceSetId?: string | null;
+  setGroupId?: string | null;
+};
+async function validateOrigins(
+  tx: Tx,
+  template: NoteTemplate,
+  lines: Origin[],
+) {
+  const groups = new Map<string, string>();
+  for (const { sourceSetId, setGroupId } of lines) {
+    if (!sourceSetId && !setGroupId) continue;
+    if (
+      template !== "ENGLISH_PICTURE" ||
+      !sourceSetId ||
+      !setGroupId ||
+      (groups.has(setGroupId) && groups.get(setGroupId) !== sourceSetId)
+    )
+      throw new NoteConflict();
+    groups.set(setGroupId, sourceSetId);
+  }
+  if (!groups.size) return new Map<string, string>();
+  const sets = await tx.product.findMany({
+    where: {
+      id: { in: [...groups.values()] },
+      catalog: "ENGLISH_PICTURE",
+      kind: "SET",
+      active: true,
+    },
+    select: {
+      id: true,
+      nameEn: true,
+      components: {
+        where: {
+          piece: { catalog: "ENGLISH_PICTURE", active: true, kind: "PIECE" },
+        },
+        select: { pieceId: true },
+      },
+    },
+  });
+  const names = new Map<string, string>();
+  for (const set of sets) if (set.nameEn) names.set(set.id, set.nameEn);
+  for (const line of lines)
+    if (
+      line.sourceSetId &&
+      !sets
+        .find((s) => s.id === line.sourceSetId)
+        ?.components.some((c) => c.pieceId === line.productId)
+    )
+      throw new NoteConflict();
+  return names;
+}
 async function fields(tx: Tx, input: unknown, fallback?: NoteTemplate) {
   const data = noteInput.parse(input);
   const template =
@@ -91,6 +144,7 @@ async function fields(tx: Tx, input: unknown, fallback?: NoteTemplate) {
     select: { id: true },
   });
   if (set) throw new NoteConflict();
+  await validateOrigins(tx, template, data.lines);
   return {
     template,
     customerId: data.customerId,
@@ -127,7 +181,17 @@ export async function duplicateNote(actor: Actor, key: string) {
       template: source.template,
       customerId: source.customerId,
       lines: source.lines.map(
-        ({ productId, quantity, recipientName, remarks, redRemark }) => ({
+        ({
+          productId,
+          sourceSetId,
+          setGroupId,
+          quantity,
+          recipientName,
+          remarks,
+          redRemark,
+        }) => ({
+          sourceSetId,
+          setGroupId,
           productId,
           quantity,
           recipientName,
@@ -208,7 +272,8 @@ type PictureLine = Pick<
   Note["lines"][number],
   "productId" | "quantity" | "recipientName"
 >;
-async function englishLines(tx: Tx, lines: PictureLine[]) {
+export async function englishLines(tx: Tx, lines: (PictureLine & Origin)[]) {
+  const sets = await validateOrigins(tx, "ENGLISH_PICTURE", lines);
   const products = await tx.product.findMany({
     where: {
       id: { in: lines.map((line) => line.productId) },
@@ -228,7 +293,12 @@ async function englishLines(tx: Tx, lines: PictureLine[]) {
     ]),
   );
   return lines.map((line) => ({
-    productNameEn: names.get(line.productId)!,
+    productNameEn: line.sourceSetId
+      ? sets.get(line.sourceSetId)!
+      : names.get(line.productId)!,
+    ...(line.sourceSetId
+      ? { printedPieceName: names.get(line.productId)! }
+      : {}),
     quantity: line.quantity,
     recipientName: line.recipientName,
     pictures: byProduct.get(line.productId) ?? [],
@@ -272,6 +342,16 @@ async function issue(
     note.template === "ENGLISH_PICTURE"
       ? await englishLines(tx, note.lines)
       : null;
+  if (lines) {
+    const snapshots = lines.map((line, i) => ({
+      id: note.lines[i].id,
+      main: line.productNameEn,
+      piece: line.printedPieceName ?? null,
+    }));
+    await tx.$executeRaw`UPDATE "NoteLine" l SET "printedMainName" = s.main, "printedPieceName" = s.piece
+      FROM jsonb_to_recordset(${JSON.stringify(snapshots)}::jsonb) AS s(id text, main text, piece text)
+      WHERE l.id = s.id AND l."noteId" = ${note.id}`;
+  }
   const number = existingNumber ?? (await allocateNumber(tx, requestedNumber));
   const date = today();
   const common = {
@@ -489,7 +569,13 @@ export async function listNotes(actor: Actor, input: unknown = {}) {
           lte: f.to ? new Date(f.to) : undefined,
         },
         template: f.template,
-        lines: f.productId ? { some: { productId: f.productId } } : undefined,
+        lines: f.productId
+          ? {
+              some: {
+                OR: [{ productId: f.productId }, { sourceSetId: f.productId }],
+              },
+            }
+          : undefined,
         AND: before
           ? [
               {
@@ -505,7 +591,31 @@ export async function listNotes(actor: Actor, input: unknown = {}) {
               { customer: { nameAr: { contains: f.q, mode: "insensitive" } } },
               {
                 lines: {
-                  some: { remarks: { contains: f.q, mode: "insensitive" } },
+                  some: {
+                    OR: [
+                      { remarks: { contains: f.q, mode: "insensitive" } },
+                      {
+                        printedMainName: { contains: f.q, mode: "insensitive" },
+                      },
+                      {
+                        printedPieceName: {
+                          contains: f.q,
+                          mode: "insensitive",
+                        },
+                      },
+                      {
+                        product: {
+                          catalog: "ENGLISH_PICTURE",
+                          nameEn: { contains: f.q, mode: "insensitive" },
+                        },
+                      },
+                      {
+                        sourceSet: {
+                          nameEn: { contains: f.q, mode: "insensitive" },
+                        },
+                      },
+                    ],
+                  },
                 },
               },
               ...(Number.isInteger(number) && number > 0 && number <= 2147483647

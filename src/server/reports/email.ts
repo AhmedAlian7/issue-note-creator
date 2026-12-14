@@ -100,7 +100,9 @@ export function emailHtml(type: Frequency, r: Report) {
                       : ar.notes.remarks,
                   ],
                   note.lines.map((line) => [
-                    name(line.name),
+                    name(
+                      line.piece ? line.name + " – " + line.piece : line.name,
+                    ),
                     number.format(line.quantity),
                     name(
                       (note.template === "ENGLISH_PICTURE"

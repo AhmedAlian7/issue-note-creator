@@ -38,6 +38,7 @@ export function normalizedFile(value: string) {
     .replace(/[\s_\p{Pd}]+/gu, "");
 }
 export type ImportProduct = {
+  printedNames?: string[];
   id: string;
   nameEn: string;
   pictureFileName: string | null;
@@ -48,7 +49,9 @@ export function matchFile(file: string, products: ImportProduct[]) {
   return products.filter(
     (p) =>
       key &&
-      [p.nameEn, p.pictureFileName].some((n) => n && normalizedFile(n) === key),
+      [p.nameEn, p.pictureFileName, ...(p.printedNames ?? [])].some(
+        (n) => n && normalizedFile(n) === key,
+      ),
   );
 }
 export type CsvRow = {

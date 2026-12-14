@@ -1,0 +1,67 @@
+import { it, expect } from "vitest";
+import { setCases, setCatalog } from "../fixtures/voice/sets";
+import { parseVoice } from "@/ai/pipeline";
+import { fixtureProviders } from "@/ai/fixture-provider";
+import { verifySelections, fallbackSelections } from "@/ai/set-selection";
+import { formatItemText } from "@/lib/item-text";
+import { expandSet } from "@/lib/product-sets";
+it.each(setCases)("resolves $transcript", async ({ transcript, lines }) => {
+  const catalog = setCatalog();
+  const fake = fixtureProviders(catalog);
+  for (const extractor of [
+    fake.extractor,
+    {
+      async extract(): Promise<never> {
+        throw Error("offline");
+      },
+    },
+  ]) {
+    const { draft } = await parseVoice(transcript, catalog, {
+      ...fake,
+      extractor,
+    });
+    expect(
+      draft.lines.map(
+        ({ productId, quantity, recipientName, level, sourceSetId }) => ({
+          productId,
+          quantity,
+          recipientName,
+          level,
+          sourceSetId,
+        }),
+      ),
+    ).toEqual(lines);
+  }
+});
+it("checks selection IDs and offers set-qualified alternatives", () => {
+  const c = setCatalog();
+  const raw = fallbackSelections("كرسي", c);
+  const line = verifySelections(raw, c).lines[0];
+  expect(line.candidates.slice(0, 2).map((p) => p.nameAr)).toEqual([
+    "New Berlin Corner Set – Chair",
+    "Rome – Chair",
+  ]);
+  raw.lines[0].productId = "invented";
+  expect(() => verifySelections(raw, c)).toThrow();
+  c.products.push({
+    id: "other",
+    nameAr: "شازلونج",
+    nameEn: "Standalone",
+    aliases: [],
+  });
+  expect(
+    verifySelections(fallbackSelections("شازلونج", c), c).lines[0].level,
+  ).toBe("YELLOW");
+});
+it("expands from defaults only for whole sets and formats snapshot names", () => {
+  const components = setCatalog().products.find(
+    (p) => p.id === "B",
+  )!.components!;
+  components[0].quantity = 3;
+  expect(expandSet(components, 2)?.[0].quantity).toBe(6);
+  expect(expandSet(components, 2, { include: ["0"] })?.[0].quantity).toBe(2);
+  expect(formatItemText("Berlin", "Chair", "منى")).toBe(
+    "Berlin – Chair –\nمنى",
+  );
+  expect(formatItemText("Berlin", null, null)).toBe("Berlin");
+});

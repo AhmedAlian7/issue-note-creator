@@ -61,6 +61,7 @@ export function SpeechTools({
           line,
           products.find((p) => p.id === line.productId),
           500 - lines.length,
+          products,
         );
         if (!expanded) {
           invalidSet = true;
@@ -97,6 +98,7 @@ export function SpeechTools({
             replacement,
             products.find((p) => p.id === replacement.productId),
             501 - lines.length,
+            products,
           );
           if (!expanded) {
             invalidSet = true;

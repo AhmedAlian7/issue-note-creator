@@ -73,6 +73,8 @@ export const noteInput = z.strictObject({
       z
         .strictObject({
           productId: id,
+          sourceSetId: id.nullish(),
+          setGroupId: id.nullish(),
           recipientName: optionalText.optional(),
           quantity: z.number().positive().max(2147483647),
           remarks: optionalText,

@@ -23,7 +23,13 @@ type RecordFields = {
   whatsappGroupName?: string | null;
   components?: { pieceId: string; quantity: number }[];
 };
-type Piece = { id: string; nameAr: string };
+type Piece = {
+  id: string;
+  nameAr: string;
+  nameEn?: string | null;
+  aliases?: string[];
+  missing?: boolean;
+};
 function useMutation() {
   const router = useRouter();
   const [message, setMessage] = useState("");
@@ -82,6 +88,8 @@ export function CatalogForm({
   row,
   catalog = "ARABIC_STANDARD",
   initialName,
+  copy,
+  onCreated,
   pieces,
   initialPictures = [],
   available = false,
@@ -91,6 +99,8 @@ export function CatalogForm({
   row?: RecordFields;
   catalog?: NoteTemplate;
   initialName?: string;
+  copy?: Piece;
+  onCreated?: (piece: Piece) => void;
   pieces?: Piece[];
   initialPictures?: Picture[];
   available?: boolean;
@@ -122,265 +132,407 @@ export function CatalogForm({
     }
   }
   const english = entity === "product" && catalog === "ENGLISH_PICTURE";
+  const [inline, setInline] = useState<{ index: number; copy?: Piece }>();
+  const [created, setCreated] = useState<Piece[]>([]);
+  const availablePieces = [
+    ...(pieces ?? []),
+    ...created.filter((c) => !pieces?.some((p) => p.id === c.id)),
+  ];
+  const [drag, setDrag] = useState<number>();
   const [components, setComponents] = useState(
     row?.components?.length ? row.components : [{ pieceId: "", quantity: 1 }],
   );
+  function move(from: number, to: number) {
+    const next = [...components];
+    next.splice(to, 0, ...next.splice(from, 1));
+    setComponents(next);
+  }
   return (
-    <form
-      className="fields"
-      onSubmit={async (e) => {
-        e.preventDefault();
-        if (busy || preparing) return;
-        const form = e.currentTarget;
-        const fields = Object.fromEntries(new FormData(form));
-        const data =
-          entity === "user"
-            ? { ...fields, pin: fields.pin || undefined }
-            : {
-                ...fields,
-                ...(entity === "product" ? { catalog } : {}),
-                ...(english
+    <>
+      <form
+        className="fields"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (busy || preparing) return;
+          const form = e.currentTarget;
+          const fields = Object.fromEntries(new FormData(form));
+          const data =
+            entity === "user"
+              ? { ...fields, pin: fields.pin || undefined }
+              : {
+                  ...fields,
+                  ...(entity === "product" ? { catalog } : {}),
+                  ...(english
+                    ? {
+                        needsPicture:
+                          fields.needsPicture === "on" ||
+                          (!row && !uploaded && pictures.length > 0),
+                      }
+                    : {}),
+                  aliases: String(fields.aliases)
+                    .split(/[,،\n]/)
+                    .map((v) => v.trim())
+                    .filter(Boolean),
+                };
+          if (
+            (await submit(
+              {
+                kind: entity,
+                id: row?.id ?? partial?.id,
+                fields: pieces
                   ? {
-                      needsPicture:
-                        fields.needsPicture === "on" ||
-                        (!row && !uploaded && pictures.length > 0),
+                      ...data,
+                      components: components.map(({ pieceId, quantity }) => ({
+                        pieceId,
+                        quantity,
+                      })),
                     }
-                  : {}),
-                aliases: String(fields.aliases)
-                  .split(/[,،\n]/)
-                  .map((v) => v.trim())
-                  .filter(Boolean),
-              };
-        if (
-          (await submit(
-            {
-              kind: entity,
-              id: row?.id ?? partial?.id,
-              fields: pieces ? { ...data, components } : data,
-            },
-            english && !row ? savePictures : undefined,
-          )) &&
-          !row
-        ) {
-          form.reset();
-          setComponents([{ pieceId: "", quantity: 1 }]);
-        }
-      }}
-    >
-      <label>
-        {ar.name}
-        <input
-          name={entity === "user" ? "name" : "nameAr"}
-          required
-          maxLength={180}
-          defaultValue={row?.name ?? row?.nameAr ?? initialName}
-        />
-      </label>
-      {entity === "user" ? (
-        <>
-          <label>
-            {ar.username}
-            <input
-              name="username"
-              autoComplete="off"
-              dir="ltr"
-              required
-              defaultValue={row?.username}
-            />
-          </label>
-          {(row || requirePin) && (
+                  : data,
+              },
+              english && !row && !pieces
+                ? async (id) => {
+                    await savePictures(id);
+                    onCreated?.({
+                      id,
+                      nameAr: String(fields.nameAr),
+                      nameEn: String(fields.nameEn),
+                      aliases: String(fields.aliases).split(/[,،]/),
+                    });
+                  }
+                : undefined,
+            )) &&
+            !row
+          ) {
+            form.reset();
+            setComponents([{ pieceId: "", quantity: 1 }]);
+          }
+        }}
+      >
+        <label>
+          {ar.name}
+          <input
+            name={entity === "user" ? "name" : "nameAr"}
+            required
+            maxLength={180}
+            defaultValue={
+              row?.name ?? row?.nameAr ?? copy?.nameAr ?? initialName
+            }
+          />
+        </label>
+        {entity === "user" ? (
+          <>
             <label>
-              {requirePin && !row ? ar.pin : ar.pinOptional}
+              {ar.username}
               <input
-                type="password"
-                name="pin"
-                inputMode="numeric"
-                autoComplete="new-password"
-                required={requirePin && !row}
-                minLength={4}
-                maxLength={6}
+                name="username"
+                autoComplete="off"
+                dir="ltr"
+                required
+                defaultValue={row?.username}
               />
             </label>
-          )}
-          <label>
-            {ar.role}
-            <select name="role" defaultValue={row?.role ?? "KEEPER"}>
-              {(["KEEPER", "ADMIN", "OWNER"] as const).map((role) => (
-                <option key={role} value={role}>
-                  {ar[role]}
-                </option>
-              ))}
-            </select>
-          </label>
-        </>
-      ) : (
-        <>
-          <label>
-            {english ? ar.spokenNames : ar.aliases}
-            <input name="aliases" defaultValue={row?.aliases?.join("، ")} />
-          </label>
-          {entity === "product" ? (
-            <>
-              {english && (
-                <>
-                  <label>
-                    {ar.printName}
-                    <input
-                      dir="ltr"
-                      required
-                      maxLength={180}
-                      name="nameEn"
-                      defaultValue={row?.nameEn ?? ""}
-                    />
-                  </label>
-                  <AliasSuggestions />
-                  {available ? (
-                    <PictureControls
-                      id={row?.id}
-                      remaining={3 - uploaded}
-                      saving={busy}
-                      onBusy={setPreparing}
-                      rows={pictures}
-                      change={setPictures}
-                    />
-                  ) : (
-                    <p>{ar.images.disabled}</p>
-                  )}
-                  {progress !== undefined && (
-                    <progress
-                      max={100}
-                      value={progress}
-                      aria-label={ar.images.progress}
-                    />
-                  )}
-                  <label>
-                    <input
-                      key={Number(hasImages)}
-                      disabled={hasImages}
-                      type="checkbox"
-                      name="needsPicture"
-                      defaultChecked={
-                        !hasImages &&
-                        (initialPictures.length > 0 ||
-                          row?.needsPicture !== false)
-                      }
-                    />
-                    {ar.needsPicture}
-                  </label>
-                </>
-              )}
+            {(row || requirePin) && (
               <label>
-                {ar.category}
-                <input name="category" defaultValue={row?.category ?? ""} />
-              </label>
-            </>
-          ) : (
-            <>
-              <label>
-                {ar.defaultTemplate}
-                <select
-                  name="defaultTemplate"
-                  defaultValue={row?.defaultTemplate ?? "ARABIC_STANDARD"}
-                >
-                  {Object.entries(ar.templates).map(([key, label]) => (
-                    <option key={key} value={key}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                {ar.destination}
+                {requirePin && !row ? ar.pin : ar.pinOptional}
                 <input
-                  name="defaultDestination"
-                  defaultValue={row?.defaultDestination ?? ""}
+                  type="password"
+                  name="pin"
+                  inputMode="numeric"
+                  autoComplete="new-password"
+                  required={requirePin && !row}
+                  minLength={4}
+                  maxLength={6}
                 />
               </label>
-              <label>
-                {ar.whatsapp}
-                <input
-                  name="whatsappGroupName"
-                  defaultValue={row?.whatsappGroupName ?? ""}
-                />
-              </label>
-            </>
-          )}
-        </>
-      )}
-      {pieces && (
-        <fieldset className="fields">
-          <legend>{ar.productSet.components}</legend>
-          {components.map((component, index) => (
-            <div className="tools" key={index}>
-              <label>
-                {ar.productSet.piece}
-                <select
-                  required
-                  value={component.pieceId}
-                  onChange={(e) =>
-                    setComponents(
-                      components.map((item, i) =>
-                        i === index
-                          ? { ...item, pieceId: e.target.value }
-                          : item,
-                      ),
-                    )
-                  }
-                >
-                  <option value="">{ar.productSet.piece}</option>
-                  {pieces.map((piece) => (
-                    <option key={piece.id} value={piece.id}>
-                      {piece.nameAr}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                {ar.productSet.perSet}
-                <input
-                  type="number"
-                  required
-                  min={1}
-                  max={2147483647}
-                  value={component.quantity || ""}
-                  onChange={(e) =>
-                    setComponents(
-                      components.map((item, i) =>
-                        i === index
-                          ? { ...item, quantity: Number(e.target.value) }
-                          : item,
-                      ),
-                    )
-                  }
-                />
-              </label>
-              <button
-                type="button"
-                className="secondary"
-                disabled={components.length === 1}
-                onClick={() =>
-                  setComponents(components.filter((_, i) => i !== index))
-                }
+            )}
+            <label>
+              {ar.role}
+              <select name="role" defaultValue={row?.role ?? "KEEPER"}>
+                {(["KEEPER", "ADMIN", "OWNER"] as const).map((role) => (
+                  <option key={role} value={role}>
+                    {ar[role]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </>
+        ) : (
+          <>
+            <label>
+              {english ? ar.spokenNames : ar.aliases}
+              <input
+                name="aliases"
+                defaultValue={(row?.aliases ?? copy?.aliases)?.join("، ")}
+              />
+            </label>
+            {entity === "product" ? (
+              <>
+                {english && (
+                  <>
+                    <label>
+                      {ar.printName}
+                      <input
+                        dir="ltr"
+                        required
+                        maxLength={180}
+                        name="nameEn"
+                        defaultValue={row?.nameEn ?? copy?.nameEn ?? ""}
+                      />
+                    </label>
+                    <AliasSuggestions />
+                    {pieces ? (
+                      <small>{ar.productSet.hint}</small>
+                    ) : (
+                      <>
+                        {" "}
+                        {available ? (
+                          <PictureControls
+                            id={row?.id}
+                            remaining={3 - uploaded}
+                            saving={busy}
+                            onBusy={setPreparing}
+                            rows={pictures}
+                            change={setPictures}
+                          />
+                        ) : (
+                          <p>{ar.images.disabled}</p>
+                        )}
+                        {progress !== undefined && (
+                          <progress
+                            max={100}
+                            value={progress}
+                            aria-label={ar.images.progress}
+                          />
+                        )}
+                        <label>
+                          <input
+                            key={Number(hasImages)}
+                            disabled={hasImages}
+                            type="checkbox"
+                            name="needsPicture"
+                            defaultChecked={
+                              !hasImages &&
+                              (initialPictures.length > 0 ||
+                                row?.needsPicture !== false)
+                            }
+                          />
+                          {ar.needsPicture}
+                        </label>
+                      </>
+                    )}
+                  </>
+                )}
+                <label>
+                  {ar.category}
+                  <input name="category" defaultValue={row?.category ?? ""} />
+                </label>
+              </>
+            ) : (
+              <>
+                <label>
+                  {ar.defaultTemplate}
+                  <select
+                    name="defaultTemplate"
+                    defaultValue={row?.defaultTemplate ?? "ARABIC_STANDARD"}
+                  >
+                    {Object.entries(ar.templates).map(([key, label]) => (
+                      <option key={key} value={key}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  {ar.destination}
+                  <input
+                    name="defaultDestination"
+                    defaultValue={row?.defaultDestination ?? ""}
+                  />
+                </label>
+                <label>
+                  {ar.whatsapp}
+                  <input
+                    name="whatsappGroupName"
+                    defaultValue={row?.whatsappGroupName ?? ""}
+                  />
+                </label>
+              </>
+            )}
+          </>
+        )}
+        {pieces && (
+          <fieldset className="fields">
+            <legend>{ar.productSet.components}</legend>
+            {components.map((component, index) => (
+              <div
+                className={english ? "tools set-piece" : "tools"}
+                key={index}
+                draggable={english}
+                onDragStart={() => setDrag(index)}
+                onDragOver={(e) => {
+                  if (drag !== undefined) e.preventDefault();
+                }}
+                onDragEnd={() => setDrag(undefined)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  if (drag !== undefined) move(drag, index);
+                  setDrag(undefined);
+                }}
               >
-                {ar.notes.remove}
-              </button>
-            </div>
-          ))}
+                {english && (
+                  <>
+                    <button
+                      type="button"
+                      className="secondary"
+                      onClick={() => setInline({ index })}
+                    >
+                      {ar.productSet.newPiece}
+                    </button>
+                    <button
+                      type="button"
+                      className="secondary"
+                      disabled={!component.pieceId || components.length >= 100}
+                      onClick={() =>
+                        setInline({
+                          index,
+                          copy: availablePieces.find(
+                            (p) => p.id === component.pieceId,
+                          ),
+                        })
+                      }
+                    >
+                      {ar.productSet.duplicate}
+                    </button>
+                    <button
+                      type="button"
+                      className="secondary"
+                      disabled={!index}
+                      onClick={() => move(index, index - 1)}
+                    >
+                      {ar.notes.up}
+                    </button>
+                    <button
+                      type="button"
+                      className="secondary"
+                      disabled={index === components.length - 1}
+                      onClick={() => move(index, index + 1)}
+                    >
+                      {ar.notes.down}
+                    </button>
+                  </>
+                )}
+                <label>
+                  {ar.productSet.piece}
+                  <select
+                    required
+                    value={component.pieceId}
+                    onChange={(e) =>
+                      setComponents(
+                        components.map((item, i) =>
+                          i === index
+                            ? { ...item, pieceId: e.target.value }
+                            : item,
+                        ),
+                      )
+                    }
+                  >
+                    <option value="">{ar.productSet.piece}</option>
+                    {availablePieces.map((piece) => (
+                      <option key={piece.id} value={piece.id}>
+                        {english ? piece.nameEn : piece.nameAr}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  {ar.productSet.perSet}
+                  <input
+                    type="number"
+                    required
+                    min={1}
+                    max={2147483647}
+                    value={component.quantity || ""}
+                    onChange={(e) =>
+                      setComponents(
+                        components.map((item, i) =>
+                          i === index
+                            ? { ...item, quantity: Number(e.target.value) }
+                            : item,
+                        ),
+                      )
+                    }
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="secondary"
+                  disabled={components.length === 1}
+                  onClick={() =>
+                    setComponents(components.filter((_, i) => i !== index))
+                  }
+                >
+                  {ar.notes.remove}
+                </button>
+              </div>
+            ))}
+            <button
+              type="button"
+              className="secondary"
+              disabled={components.length >= 100}
+              onClick={() =>
+                setComponents([...components, { pieceId: "", quantity: 1 }])
+              }
+            >
+              {ar.productSet.addPiece}
+            </button>
+          </fieldset>
+        )}
+        <button disabled={busy || preparing}>
+          {onCreated ? ar.productSet.savePiece : ar.save}
+        </button>
+        <output>{busy ? <PendingIndicator /> : message}</output>
+      </form>
+      {inline && (
+        <dialog
+          className="piece-dialog"
+          aria-label={ar.productSet.newPiece}
+          ref={(d) => {
+            if (d && !d.open) d.showModal();
+          }}
+          onCancel={() => setInline(undefined)}
+        >
+          <h2>{ar.productSet.newPiece}</h2>
+          <p>{ar.productSet.independent}</p>
+          <CatalogForm
+            entity="product"
+            catalog="ENGLISH_PICTURE"
+            copy={inline.copy}
+            available={available}
+            onCreated={(piece) => {
+              setCreated((items) => [...items, piece]);
+              const next = [...components];
+              next.splice(
+                inline.index + (inline.copy ? 1 : 0),
+                inline.copy ? 0 : 1,
+                {
+                  pieceId: piece.id,
+                  quantity: components[inline.index].quantity,
+                },
+              );
+              setComponents(next);
+              setInline(undefined);
+            }}
+          />
           <button
-            type="button"
             className="secondary"
-            disabled={components.length >= 100}
-            onClick={() =>
-              setComponents([...components, { pieceId: "", quantity: 1 }])
-            }
+            type="button"
+            onClick={() => setInline(undefined)}
           >
-            {ar.productSet.addPiece}
+            {ar.flow.cancel}
           </button>
-        </fieldset>
+        </dialog>
       )}
-      <button disabled={busy || preparing}>{ar.save}</button>
-      <output>{busy ? <PendingIndicator /> : message}</output>
-    </form>
+    </>
   );
 }
 export function StateButton({

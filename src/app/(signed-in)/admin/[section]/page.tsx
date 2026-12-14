@@ -47,7 +47,15 @@ export default async function Catalog({
       ? await listCatalog(actor, entity, "", catalog).then((rows) =>
           rows.flatMap((row) =>
             "kind" in row && row.kind === "PIECE" && row.active
-              ? [{ id: row.id, nameAr: row.nameAr }]
+              ? [
+                  {
+                    id: row.id,
+                    nameAr: row.nameAr,
+                    nameEn: row.nameEn,
+                    aliases: row.aliases,
+                    missing: row.needsPicture || !row.images.length,
+                  },
+                ]
               : [],
           ),
         )
@@ -158,7 +166,22 @@ export default async function Catalog({
               <bdi>{"nameAr" in row ? row.nameAr : row.name}</bdi>
               {"nameEn" in row && row.nameEn && <bdi> · {row.nameEn}</bdi>}
               {"kind" in row && row.kind === "SET" && (
-                <> · {ar.productSet.name}</>
+                <span className="template-badge">
+                  {" "}
+                  {ar.productSet.name}
+                  {catalog === "ENGLISH_PICTURE" && (
+                    <>
+                      {" "}
+                      · {ar.productSet.pieces(row.components.length)} ·{" "}
+                      {ar.productSet.missing(
+                        row.components.filter(
+                          (c) =>
+                            pieces?.find((p) => p.id === c.pieceId)?.missing,
+                        ).length,
+                      )}
+                    </>
+                  )}
+                </span>
               )}
             </h2>
             {"role" in row && (

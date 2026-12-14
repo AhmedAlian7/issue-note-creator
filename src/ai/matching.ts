@@ -39,15 +39,16 @@ export function match(
   proposed: string | null | undefined,
   entries: Entry[],
   limits = defaults,
+  variants: string[] = [],
 ) {
-  const spoken = normalize(text);
+  const spoken = [normalize(text), ...variants.map(normalize)];
   const candidates = entries
     .map(({ id, nameAr, nameEn, aliases }) => ({
       id,
       nameAr: nameEn ?? nameAr,
       score: Math.max(
         ...[nameAr, ...(nameEn ? [nameEn] : []), ...aliases].map((n) =>
-          similarity(spoken, normalize(n)),
+          Math.max(...spoken.map((s) => similarity(s, normalize(n)))),
         ),
       ),
     }))
