@@ -65,3 +65,25 @@ it("expands from defaults only for whole sets and formats snapshot names", () =>
   );
   expect(formatItemText("Berlin", null, null)).toBe("Berlin");
 });
+
+it("checks a model's combined selection against each piece in the named set", async () => {
+  const catalog = setCatalog();
+  const spokenText = "بشازلونج ركنة برلين وكرسي برلين";
+  const request = fallbackSelections(spokenText, catalog);
+  request.lines = [
+    { ...request.lines[0], spokenText, componentIds: ["4", "5"] },
+  ];
+  const { draft } = await parseVoice(spokenText, catalog, {
+    ...fixtureProviders(catalog),
+    extractor: {
+      async extract() {
+        return { draft: request, tokens: 1 };
+      },
+    },
+  });
+  expect(draft.lines.map((line) => line.productId)).toEqual(["4", "5"]);
+  expect(draft.lines[0].setGroupId).toBeTruthy();
+  expect(draft.lines[1].setGroupId).toEqual(draft.lines[0].setGroupId);
+  request.lines[0].componentIds = ["7"];
+  expect(() => verifySelections(request, catalog)).toThrow();
+});

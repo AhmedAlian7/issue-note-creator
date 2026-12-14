@@ -1,22 +1,28 @@
+import type { NoteTemplate } from "@/generated/prisma/enums";
 import { db } from "../db";
 import { previous, type Range } from "./period";
 import { summarize } from "./aggregate";
 
-function currentIssued(range: Range) {
+function currentIssued(range: Range, template?: NoteTemplate) {
   return {
+    template,
     date: { gte: new Date(range.from), lte: new Date(range.to) },
     status: "CONFIRMED" as const,
     OR: [{ successor: null }, { successor: { status: "DRAFT" as const } }],
   };
 }
 
-export function countIssued(range: Range) {
-  return db.issueNote.count({ where: currentIssued(range) });
+export function countIssued(range: Range, template?: NoteTemplate) {
+  return db.issueNote.count({ where: currentIssued(range, template) });
 }
 
-export async function loadReport(range: Range, prior = previous(range)) {
+export async function loadReportPeriods(
+  range: Range,
+  prior: Range,
+  template?: NoteTemplate,
+) {
   const rows = await db.issueNote.findMany({
-    where: currentIssued({ from: prior.from, to: range.to }),
+    where: currentIssued({ from: prior.from, to: range.to }, template),
     orderBy: [{ date: "asc" }, { number: "asc" }],
     select: {
       id: true,
@@ -50,7 +56,10 @@ export async function loadReport(range: Range, prior = previous(range)) {
       select: { id: true, nameAr: true },
     }),
     db.product.findMany({
-      where: { OR: [{ id: { in: productIds } }, { active: true }] },
+      where: {
+        catalog: template,
+        OR: [{ id: { in: productIds } }, { active: true }],
+      },
       select: { id: true, nameAr: true, nameEn: true, active: true },
     }),
   ]);
@@ -71,6 +80,15 @@ export async function loadReport(range: Range, prior = previous(range)) {
   const catalog = products.filter((product) => product.active);
   const report = summarize(range, notes, catalog),
     last = summarize(prior, notes, []);
+  return { report, last };
+}
+
+export async function loadReport(
+  range: Range,
+  prior = previous(range),
+  template?: NoteTemplate,
+) {
+  const { report, last } = await loadReportPeriods(range, prior, template);
   return {
     ...report,
     previous: { range: prior, units: last.units, total: last.total },

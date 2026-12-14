@@ -12,7 +12,7 @@ test("owner saves a Cairo schedule and sends a report to MailHog", async ({
   test.setTimeout(120000);
   const username = "09000000991",
     recipient = randomUUID() + "@example.test";
-  await db.user.create({
+  const owner = await db.user.create({
     data: {
       username,
       name: "مالك",
@@ -68,11 +68,124 @@ test("owner saves a Cairo schedule and sends a report to MailHog", async ({
     .toBeGreaterThan(0);
   await page.getByRole("main").getByRole("link", { name: t.dashboard }).click();
   await page.waitForURL("**/dashboard", { timeout: 30000 });
-  await expect(page.getByRole("heading", { name: t.overview })).toBeVisible();
-  await expect(page.getByRole("heading", { name: t.feed })).toBeVisible();
-  await page.getByRole("link", { name: t.trends }).click();
-  await expect(page.getByRole("heading", { name: t.dashboard })).toBeVisible();
-  await expect(page.getByRole("heading", { name: t.feed })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: t.summary })).toBeVisible();
+  await expect(page.getByRole("heading", { name: t.ledger })).toBeVisible();
+  await expect(page.getByText(t.slow, { exact: true })).toHaveCount(0);
+  const customer = await db.customer.create({
+    data: { nameAr: "عميل اختبار لوحة الصرف" },
+  });
+  const product = await db.product.create({
+    data: { nameAr: "كرسي اختبار لوحة الصرف" },
+  });
+  // PostgreSQL locks the lines as soon as a note is confirmed.
+  async function issued(
+    date: Date,
+    number: number,
+    quantity: number,
+    supersedesId?: string,
+  ) {
+    const draft = await db.issueNote.create({
+      data: {
+        status: "DRAFT",
+        date,
+        createdById: owner.id,
+        customerId: customer.id,
+        ...(supersedesId ? { version: 2, supersedesId } : {}),
+        lines: { create: { quantity, position: 1, productId: product.id } },
+      },
+    });
+    return db.issueNote.update({
+      where: { id: draft.id },
+      data: { status: "CONFIRMED", number },
+    });
+  }
+  const note = await issued(new Date("2018-04-12"), 800001, 7);
+  await page.goto("/dashboard?from=2018-04-12&to=2018-04-12");
+  await expect(page.locator(".metric-strip strong")).toHaveText([
+    "٧",
+    "١",
+    "١",
+    "٧",
+  ]);
+  await page
+    .locator(".owner-insights")
+    .getByRole("link", { name: new RegExp(customer.nameAr) })
+    .click();
+  await expect(page).toHaveURL(new RegExp("customerId=" + customer.id));
+  await page.locator(".note-row").filter({ hasText: customer.nameAr }).click();
+  await expect(page).toHaveURL(new RegExp(note.id));
+  await page.goBack();
+  await page.goBack();
+  await expect(page).toHaveURL(/from=2018-04-12/);
+  await page
+    .locator(".owner-insights")
+    .getByRole("link", { name: new RegExp(product.nameAr) })
+    .click();
+  await expect(page).toHaveURL(new RegExp("productId=" + product.id));
+  await expect(page.locator(".note-row")).toHaveCount(1);
+  await page.goBack();
+  await expect(page).toHaveURL(/dashboard\?from=2018-04-12/);
+  await page.getByRole("button", { name: t.total, exact: true }).click();
+  await page.getByText(t.viewData, { exact: true }).click();
+  await expect(page.locator(".trend tbody tr").first()).toContainText("١");
+  await expect(page.locator("main")).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBeTruthy();
+  await page.goto("/dashboard?from=2018-04-13&to=2018-04-13");
+  await expect(page.locator(".metric-strip strong")).toHaveText([
+    "٠",
+    "٠",
+    "٠",
+    "٠",
+  ]);
+  await expect(page.locator(".owner-insights a").first()).toHaveAttribute(
+    "href",
+    /from=2018-04-12/,
+  );
+  const base = {
+    customerId: customer.id,
+    createdById: owner.id,
+    date: new Date("2018-04-20"),
+  };
+  const revised = await issued(base.date, note.number!, 9, note.id);
+  await db.issueNote.create({
+    data: {
+      ...base,
+      status: "VOIDED",
+      number: 800002,
+      voidReason: "إذن تجريبي ملغى",
+    },
+  });
+  await db.issueNote.create({ data: { ...base, status: "DRAFT" } });
+  for (let day = 1; day <= 10; day++) {
+    await issued(new Date(Date.UTC(2018, 3, day)), 800010 + day, day);
+  }
+  await page.goto("/dashboard?from=2018-04-01&to=2018-04-30");
+  await expect(page.locator(".metric-strip strong")).toHaveText([
+    "٦٤",
+    "١١",
+    "١",
+    "٥٫٨٢",
+  ]);
+  await expect(page.locator(".follow-up")).toContainText("إذن تجريبي ملغى");
+  await page.locator(".trend-plot .recharts-surface").first().waitFor();
+  await page.screenshot({
+    path: test.info().outputPath("owner-dashboard.png"),
+    fullPage: true,
+  });
+  await page
+    .locator(".follow-up")
+    .getByRole("link")
+    .filter({ hasText: ar.notes.version })
+    .click();
+  await expect(page).toHaveURL(new RegExp(revised.id));
+  await page.getByRole("link", { name: t.history }).click();
+  await expect(page).toHaveURL(new RegExp(note.id));
+  await page.goBack();
+  await page.goBack();
   await expect(page.getByRole("link", { name: t.excel })).toBeVisible();
   for (const label of [t.csv, t.excel]) {
     const href = await page

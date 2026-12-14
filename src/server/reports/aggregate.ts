@@ -117,6 +117,7 @@ export function summarize(range: Range, rows: ReportNote[], catalog: Item[]) {
         template,
         number: n.number,
         day,
+        customerId: n.customer.id,
         customer: n.customer.nameAr,
         units: count,
         lines: n.lines.map(

@@ -107,6 +107,11 @@ export default async function NotePage(props: PageProps<"/notes/[id]">) {
       {note.number && !hasPdf(note) && (
         <p role="status">{ar.issueUi.missingPdf}</p>
       )}
+      {note.supersedesId && user.role === "OWNER" && (
+        <Link className="shortcut-link" href={"/notes/" + note.supersedesId}>
+          {ar.reports.history}
+        </Link>
+      )}
       {note.successor && note.successor.status !== "DRAFT" && (
         <Link className="shortcut-link" href={"/notes/" + note.successor.id}>
           {ar.issueUi.replacement}

@@ -568,7 +568,9 @@ export async function listNotes(actor: Actor, input: unknown = {}) {
           gte: f.from ? new Date(f.from) : undefined,
           lte: f.to ? new Date(f.to) : undefined,
         },
+        version: f.amended ? { gt: 1 } : undefined,
         template: f.template,
+        customerId: f.customerId,
         lines: f.productId
           ? {
               some: {

@@ -251,7 +251,7 @@ it("registers reusable pieces, compares Word 1004 and preserves issued names aft
       revised.id,
     );
   const day = revised.date.toISOString().slice(0, 10);
-  const report = await loadReport({ from: day, to: day }, undefined, catalog);
+  const report = await loadReport({ from: day, to: day });
   expect(report.products).toContainEqual(
     expect.objectContaining({ units: 7, notes: 1 }),
   );

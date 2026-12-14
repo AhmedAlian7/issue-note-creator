@@ -14,11 +14,18 @@ export default async function Archive({ searchParams }: PageProps<"/archive">) {
     ),
   );
   const f = parsed.data ?? {};
-  const hasFilters = !!(f.template || f.from || f.to || f.productId);
+  const hasFilters = !!(
+    f.template ||
+    f.from ||
+    f.to ||
+    f.amended ||
+    f.customerId ||
+    f.productId
+  );
   const query = parsed.success
     ? new URLSearchParams(Object.entries(f)).toString()
     : "";
-  const [rows, { products }] = await Promise.all([
+  const [rows, { customers, products }] = await Promise.all([
     parsed.success
       ? listNotes(user, { ...f, status: f.status ?? "CONFIRMED" })
       : [],
@@ -73,6 +80,24 @@ export default async function Archive({ searchParams }: PageProps<"/archive">) {
             <label>
               {t.to}
               <input type="date" name="to" defaultValue={f.to} />
+            </label>
+            <label>
+              {t.version}
+              <select name="amended" defaultValue={f.amended}>
+                <option value="">{t.all}</option>
+                <option value="1">{ar.reports.revised}</option>
+              </select>
+            </label>
+            <label>
+              {t.customer}
+              <select name="customerId" defaultValue={f.customerId}>
+                <option value="">{t.all}</option>
+                {customers.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.nameAr}
+                  </option>
+                ))}
+              </select>
             </label>
             <label>
               {ar.products}

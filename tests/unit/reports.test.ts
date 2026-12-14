@@ -3,11 +3,13 @@ import { afterEach, expect, it, vi } from "vitest";
 import { defaultSchedule } from "@/lib/report-config";
 import { summarize, type ReportNote } from "@/server/reports/aggregate";
 import {
+  dashboardComparison,
   preset,
   reportPeriod,
   previous,
   scheduledDay,
 } from "@/server/reports/period";
+import { dashboardRanks } from "@/server/reports/dashboard";
 import { emailHtml, emailSubject } from "@/server/reports/email";
 import { signedPdf, validPdf, lifetime } from "@/server/reports/links";
 import { csv, workbook } from "@/server/reports/export";
@@ -60,6 +62,29 @@ it("counts current issued versions and distinct notes in each group, including z
     top: [],
   });
   expect(previous(range)).toEqual({ from: "2026-01-30", to: "2026-01-31" });
+});
+it("attributes changes by ID and includes prior-only customers and products", () => {
+  const oldProduct = { ...product, id: "other" };
+  const priorOnly = {
+    ...note,
+    customer: { ...customer, id: "other" },
+    lines: [{ ...note.lines[0], product: oldProduct, quantity: 12 }],
+  };
+  const ranks = dashboardRanks(
+    summarize(range, [note], []),
+    summarize(range, [priorOnly], []),
+  );
+  expect(ranks.customers).toMatchObject([
+    { id: "c", units: 5, change: 5, notes: 1, leading: product.nameAr },
+    { id: "other", units: 0, change: -12 },
+  ]);
+  expect(ranks.products).toMatchObject([
+    { id: "p", customers: 1, notes: 1, change: 5 },
+    { id: "other", customers: 0, change: -12 },
+  ]);
+  expect(
+    dashboardComparison({ from: "2026-12-05", to: "2026-12-07" }, true),
+  ).toEqual({ from: "2026-11-28", to: "2026-11-30" });
 });
 it("schedules by Cairo civil dates including month rollover, delayed jobs and summer time", () => {
   vi.useFakeTimers();

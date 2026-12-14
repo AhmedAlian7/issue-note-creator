@@ -6,6 +6,8 @@ export const filters = z
     q: z.string().trim().max(180).optional(),
     from: z.iso.date().optional(),
     to: z.iso.date().optional(),
+    amended: z.literal("1").optional(),
+    customerId: id.optional(),
     productId: id.optional(),
     before: z
       .string()

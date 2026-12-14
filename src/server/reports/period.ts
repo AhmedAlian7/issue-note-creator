@@ -59,3 +59,9 @@ export function scheduledDay(type: Frequency, s: Schedule, instant: Date) {
     day = shift(day, -1);
   return day;
 }
+
+export function dashboardComparison(range: Range, weekly: boolean) {
+  return weekly
+    ? { from: shift(range.from, -7), to: shift(range.to, -7) }
+    : previous(range);
+}

@@ -9,6 +9,7 @@ type NoteRow = Pick<
   "id" | "number" | "status" | "successor" | "pdfPath" | "pdf" | "date"
 > &
   Partial<Pick<ArchiveRow, "template" | "_count" | "source" | "version">> & {
+    dispatch?: { keeper: string; units: number };
     customer: Pick<ArchiveRow["customer"], "nameAr">;
   };
 
@@ -51,6 +52,16 @@ export function NoteList({
               </time>
               {(n._count || n.version || n.source === "TELEGRAM") && (
                 <span className="note-row-meta">
+                  {n.dispatch && (
+                    <>
+                      <span>{n.dispatch.keeper}</span>
+                      <span>
+                        {ar.reports.unitsShort}{" "}
+                        {n.dispatch.units.toLocaleString("ar-EG")}
+                      </span>
+                      {n.source === "WEB" && <span>{ar.reports.web}</span>}
+                    </>
+                  )}
                   {n._count && (
                     <span>
                       {t.items} {n._count.lines}
