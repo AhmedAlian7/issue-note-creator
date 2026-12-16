@@ -26,7 +26,7 @@
     "db:migrate-pdfs": "tsx scripts/migrate-pdfs.ts",
     "postinstall": "prisma generate",
     "dev": "next dev",
-    "build": "prisma generate && next build --webpack",
+    "build": "prisma generate && next build --webpack && node scripts/check-client-secrets.mjs",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "tsx tests/run-isolated.ts unit",

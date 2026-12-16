@@ -13,6 +13,7 @@ COPY prisma ./prisma
 COPY src ./src
 COPY public ./public
 COPY deploy/bootstrap-owner.ts ./deploy/bootstrap-owner.ts
+COPY scripts/check-client-secrets.mjs ./scripts/
 RUN pnpm build
 RUN mkdir -p /tmp/playwright-runtime/node_modules \
     && cp -RL node_modules/playwright /tmp/playwright-runtime/node_modules/playwright \
