@@ -21,6 +21,7 @@
     "pdf:diff": "tsx scripts/pdf-diff.ts",
     "pdf:sample": "tsx scripts/pdf-sample.ts",
     "images:cleanup": "tsx scripts/clean-pictures.ts",
+    "images:audit": "tsx scripts/audit-pictures.ts",
     "db:seed": "tsx prisma/seed.ts",
     "db:backfill-product-sets": "tsx scripts/backfill-product-sets.ts",
     "db:migrate-pdfs": "tsx scripts/migrate-pdfs.ts",

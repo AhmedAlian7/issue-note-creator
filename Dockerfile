@@ -20,7 +20,7 @@ RUN mkdir -p /tmp/playwright-runtime/node_modules \
     && cp -RL "$(dirname "$(realpath node_modules/playwright)")/playwright-core" /tmp/playwright-runtime/node_modules/playwright-core
 
 FROM build AS maintenance
-COPY scripts/backfill-product-sets.ts scripts/clean-pictures.ts ./scripts/
+COPY scripts/backfill-product-sets.ts scripts/clean-pictures.ts scripts/audit-pictures.ts ./scripts/
 CMD ["pnpm", "exec", "prisma", "migrate", "deploy"]
 
 FROM node:24-bookworm-slim AS app-base
@@ -30,8 +30,8 @@ ENV PLAYWRIGHT_BROWSERS_PATH=/opt/playwright
 COPY --from=build /tmp/playwright-runtime /opt/playwright-runtime
 RUN node /opt/playwright-runtime/node_modules/playwright/cli.js install --with-deps --only-shell chromium \
     && rm -rf /var/lib/apt/lists/* \
-    && mkdir -p /data/pdfs \
-    && chown node:node /data/pdfs
+    && mkdir -p /data/pdfs /data/pictures \
+    && chown node:node /data/pdfs /data/pictures
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public

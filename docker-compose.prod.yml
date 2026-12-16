@@ -6,6 +6,7 @@ x-runtime: &runtime
     DATABASE_URL: postgresql://issue_notes:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.prod}@db:5432/issue_notes?schema=public
     APP_BASE_URL: https://${APP_DOMAIN:?set APP_DOMAIN in .env.prod}
     PDF_STORAGE_DIR: /data/pdfs
+    IMAGE_CACHE_DIR: /data/pictures
     PDF_RENDERER: playwright
     REQUIRE_PROVISIONED_PIN: "true"
     TZ: Africa/Cairo
@@ -53,6 +54,7 @@ services:
     shm_size: 256m
     volumes:
       - pdfs:/data/pdfs
+      - pictures:/data/pictures
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -134,6 +136,7 @@ services:
 volumes:
   database:
   pdfs:
+  pictures:
   backups:
   caddy-data:
   caddy-config:
