@@ -60,6 +60,7 @@ model ImageUpload {
 }
 
 model ProductImage {
+  downloadFailed Boolean @default(false)
   hasAlpha Boolean @default(false)
   id String @id @default(uuid())
   productId String
@@ -188,6 +189,7 @@ model TelegramDraftLog {
 }
 
 model IssueNote {
+  pictureIncomplete Boolean @default(false)
   template NoteTemplate @default(ARABIC_STANDARD)
   source NoteSource @default(WEB)
   id           String      @id @default(uuid())

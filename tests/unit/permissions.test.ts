@@ -13,6 +13,7 @@ const expected = {
   "note.create": [false, true, true],
   "note.edit": [false, true, true],
   "note.confirm": [false, true, true],
+  "picture.retry": [false, false, true],
   "note.void": [true, false, true],
   "note.supersede": [true, true, true],
   "note.read": [true, true, true],

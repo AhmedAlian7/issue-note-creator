@@ -3,7 +3,13 @@ import { readFile, readdir, rm } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { db } from "@/server/db";
 import { Denied } from "@/server/permissions";
-import { delivery, FakeImageStore, PictureError } from "@/server/images/store";
+import {
+  delivery,
+  FakeImageStore,
+  CloudinaryStore,
+  PictureError,
+} from "@/server/images/store";
+import { v2 as cloudinary } from "cloudinary";
 import {
   signUpload,
   confirmUpload,
@@ -65,6 +71,31 @@ it("limits signatures by role, product, file type, bytes and rate, and sniffs th
   const ticket = await db.imageUpload.findUniqueOrThrow({
     where: { publicId: signed.publicId },
   });
+  const config = {
+    cloud_name: "fixture",
+    api_key: "fixture",
+    api_secret: randomUUID(),
+  };
+  const { signature, api_key, ...params } = new CloudinaryStore(
+    config,
+  ).signUpload(ticket).fields;
+  expect(api_key).toBe(config.api_key);
+  expect(signature).toBe(
+    cloudinary.utils.api_sign_request(params, config.api_secret),
+  );
+  expect(signature).not.toBe(
+    cloudinary.utils.api_sign_request(
+      { ...params, folder: "other/product" },
+      config.api_secret,
+    ),
+  );
+  await expect(
+    store.upload({ ...ticket, mime: "image/jpeg" }, bytes),
+  ).rejects.toBeInstanceOf(PictureError);
+  const truncated = bytes.subarray(0, Math.floor(bytes.length / 2));
+  await expect(
+    store.upload({ ...ticket, bytes: truncated.length }, truncated),
+  ).rejects.toBeInstanceOf(PictureError);
   await expect(
     store.upload(ticket, Buffer.alloc(bytes.length)),
   ).rejects.toBeInstanceOf(PictureError);
@@ -138,8 +169,10 @@ it("uses versioned transformations, caches a single download, cleans stale versi
       where: { productId: product.id },
     });
     const id = image.cloudinaryPublicId;
-    expect(store.deliveryUrl(id,1,"thumb")).toMatch(/^data:image\/png;base64,/);
-    expect(delivery("fixture",id,8,"thumb")).toContain(
+    expect(store.deliveryUrl(id, 1, "thumb")).toMatch(
+      /^data:image\/png;base64,/,
+    );
+    expect(delivery("fixture", id, 8, "thumb")).toContain(
       "c_fit,w_200,h_140,f_auto,q_auto/v8/",
     );
     expect(store.deliveryUrl(id, 8, "original")).toContain("/upload/v8/" + id);

@@ -7,6 +7,8 @@ import { allowed, Denied } from "@/server/permissions";
 import { catalogCommand, changeCatalog, MissingPin } from "@/server/catalog";
 import {
   previewPictureNote,
+  retryNotePictures,
+  PicturesUnavailable,
   updateDraft,
   confirmNote,
   voidNote,
@@ -69,6 +71,11 @@ const command = z.discriminatedUnion("action", [
     number: customNoteNumber.optional(),
   }),
   z.strictObject({ action: z.literal("duplicate"), id }),
+  z.strictObject({
+    action: z.literal("retryPictures"),
+    id,
+    approved: z.literal(true),
+  }),
   z.strictObject({ action: z.literal("void"), id, reason: reasonInput }),
   z.strictObject({
     action: z.literal("supersede"),
@@ -119,6 +126,8 @@ export const POST = apiRoute("warehouse", async (request: Request) => {
           return createDraft(actor, c.fields);
         case "duplicate":
           return duplicateNote(actor, c.id);
+        case "retryPictures":
+          return retryNotePictures(actor, c.id);
         case "edit":
           return updateDraft(actor, c.id, c.fields, c.expected);
         case "confirm":
@@ -129,18 +138,29 @@ export const POST = apiRoute("warehouse", async (request: Request) => {
           return voidNote(actor, c.id, c.reason);
       }
     })();
-    if (c.action === "confirm" || c.action === "supersede")
+    if (
+      c.action === "confirm" ||
+      c.action === "supersede" ||
+      c.action === "retryPictures"
+    )
       after(() => sendConfirmation(note.id));
     const { pdfPath, pdf, ...result } = note;
     return Response.json(
       { ...result, hasPdf: hasPdf({ pdfPath, pdf }) },
       {
-        status: ["duplicate", "create", "supersede"].includes(c.action)
+        status: ["duplicate", "create", "supersede", "retryPictures"].includes(
+          c.action,
+        )
           ? 201
           : 200,
       },
     );
   } catch (err) {
+    if (err instanceof PicturesUnavailable)
+      return Response.json(
+        { error: ar.pictureNote.unavailable },
+        { status: 409 },
+      );
     if (err instanceof MissingPin)
       return Response.json({ error: ar.errors.provisionPin }, { status: 400 });
     if (err instanceof Denied)

@@ -14,6 +14,7 @@ import { getNote, noteCatalog, archiveStatus } from "@/server/notes";
 import { Editor } from "../editor";
 import { PdfPreview } from "../pdf-preview";
 import { VoidForm } from "../void-form";
+import { RetryPictures } from "../retry-pictures";
 const t = ar.notes;
 export default async function NotePage(props: PageProps<"/notes/[id]">) {
   const user = await guard("note.read");
@@ -130,6 +131,9 @@ export default async function NotePage(props: PageProps<"/notes/[id]">) {
         {canAmend && (
           <Link href={"/notes/" + key + "?amend=1"}>{t.editConfirmed}</Link>
         )}
+        {confirmed &&
+          note.pictureIncomplete &&
+          allowed(user.role, "picture.retry") && <RetryPictures id={key} />}
         {confirmed && allowed(user.role, "note.void") && <VoidForm id={key} />}
       </nav>
     </main>

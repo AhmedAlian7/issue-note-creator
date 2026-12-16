@@ -13,6 +13,7 @@ const grants = {
   "note.create": ["KEEPER"],
   "note.edit": ["KEEPER"],
   "note.confirm": ["KEEPER"],
+  "picture.retry": [],
   "note.void": ["ADMIN"],
   "note.supersede": ["ADMIN", "KEEPER"],
   "note.read": ["ADMIN", "KEEPER"],

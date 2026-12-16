@@ -61,16 +61,18 @@ async function inspectBytes(data: Buffer, ticket: ImageUpload) {
       ticket.mime !== "image/" + meta.format
     )
       throw Error();
-    const hasAlpha = meta.hasAlpha && !(await image.stats()).isOpaque;
+    // Metadata alone can accept a truncated file. Decode the pixels before saving it.
+    const stats = await image.stats();
+    const hasAlpha = meta.hasAlpha && !stats.isOpaque;
     return { width: meta.width, height: meta.height, hasAlpha };
   } catch {
     throw new PictureError(t.invalid);
   }
 }
-async function download(url: string) {
+async function download(url: string, timeout = 15000) {
   const response = await fetch(url, {
     cache: "no-store",
-    signal: AbortSignal.timeout(15000),
+    signal: AbortSignal.timeout(timeout),
     redirect: "error",
   });
   if (!response.ok || !response.body) throw Error();
@@ -203,7 +205,7 @@ export class CloudinaryStore implements ImageStore {
   }
   async fetchForPdf(image: Asset, size?: Size) {
     const box = size ?? (await pdfSize());
-    return cached(image, box, async () => {
+    return cached(image, box, async (timeout) => {
       const bytes = await download(
         this.deliveryUrl(
           image.cloudinaryPublicId,
@@ -212,6 +214,7 @@ export class CloudinaryStore implements ImageStore {
           image.hasAlpha,
           box,
         ),
+        timeout,
       );
       const meta = await sharp(bytes).metadata();
       if (!["png", "jpeg"].includes(meta.format)) throw Error();
@@ -220,6 +223,7 @@ export class CloudinaryStore implements ImageStore {
   }
 }
 export class FakeImageStore implements ImageStore {
+  outage?: "timeout" | 404 | 429;
   files = new Map<string, Buffer>();
   downloads = 0;
   failures = 0;
@@ -272,6 +276,9 @@ export class FakeImageStore implements ImageStore {
       size,
       async () => {
         this.downloads++;
+        if (this.outage === "timeout")
+          throw new DOMException("Timed out", "TimeoutError");
+        if (this.outage) throw new Error("HTTP " + this.outage);
         const data = this.files.get(asset.cloudinaryPublicId);
         if (this.failures > 0) {
           this.failures--;

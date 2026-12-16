@@ -272,8 +272,14 @@ type PictureLine = Pick<
   Note["lines"][number],
   "productId" | "quantity" | "recipientName"
 >;
-export async function englishLines(tx: Tx, lines: (PictureLine & Origin)[]) {
-  const sets = await validateOrigins(tx, "ENGLISH_PICTURE", lines);
+export async function englishLines(
+  tx: Tx,
+  lines: (PictureLine & Origin)[],
+  original?: Note,
+) {
+  const sets = original
+    ? null
+    : await validateOrigins(tx, "ENGLISH_PICTURE", lines);
   const products = await tx.product.findMany({
     where: {
       id: { in: lines.map((line) => line.productId) },
@@ -292,12 +298,17 @@ export async function englishLines(tx: Tx, lines: (PictureLine & Origin)[]) {
       pictures.map(pictureUri),
     ]),
   );
-  return lines.map((line) => ({
-    productNameEn: line.sourceSetId
-      ? sets.get(line.sourceSetId)!
-      : names.get(line.productId)!,
+  return lines.map((line, i) => ({
+    productNameEn:
+      original?.lines[i].printedMainName ??
+      (line.sourceSetId
+        ? (sets?.get(line.sourceSetId) ?? names.get(line.productId)!)
+        : names.get(line.productId)!),
     ...(line.sourceSetId
-      ? { printedPieceName: names.get(line.productId)! }
+      ? {
+          printedPieceName:
+            original?.lines[i].printedPieceName ?? names.get(line.productId)!,
+        }
       : {}),
     quantity: line.quantity,
     recipientName: line.recipientName,
@@ -334,14 +345,20 @@ async function issue(
   existingNumber: number | null | undefined,
   pdfPath: string,
   requestedNumber?: number,
+  original?: Note,
 ) {
   if (!note.lines.length || reviewed(note).unmatchedLines.length)
     throw new NoteConflict();
   // Finish any remote downloads before locking the shared note counter.
   const lines =
     note.template === "ENGLISH_PICTURE"
-      ? await englishLines(tx, note.lines)
+      ? await englishLines(tx, note.lines, original)
       : null;
+  const pictureIncomplete =
+    lines?.some(
+      (line) => !line.pictures.length || line.pictures.includes(null),
+    ) ?? false;
+  if (original && pictureIncomplete) throw new PicturesUnavailable();
   if (lines) {
     const snapshots = lines.map((line, i) => ({
       id: note.lines[i].id,
@@ -353,7 +370,7 @@ async function issue(
       WHERE l.id = s.id AND l."noteId" = ${note.id}`;
   }
   const number = existingNumber ?? (await allocateNumber(tx, requestedNumber));
-  const date = today();
+  const date = original?.date ?? today();
   const common = {
     number,
     date: printDate(date),
@@ -377,7 +394,13 @@ async function issue(
   const stored = await savePdf(tx, note.id, pdf, pdfPath);
   const confirmed = await tx.issueNote.update({
     where: { id: note.id },
-    data: { status: "CONFIRMED", date, number, pdfPath: stored.pdfPath },
+    data: {
+      status: "CONFIRMED",
+      date,
+      number,
+      pictureIncomplete,
+      pdfPath: stored.pdfPath,
+    },
     include: detail,
   });
   await saveConfirmationJob(tx, note.id, note.source);
@@ -510,6 +533,70 @@ export async function supersedeNote(
     await audit(tx, actor.id, "supersede", "IssueNote", note.id, before, {
       ...note,
       reason: why,
+    });
+    return note;
+  });
+}
+export class PicturesUnavailable extends Error {}
+
+export async function retryNotePictures(actor: Actor, key: string) {
+  authorize(actor, "picture.retry");
+  return issueTransaction(async (tx, pdfPath) => {
+    const before = await find(tx, actor, key, true);
+    if (
+      before.template !== "ENGLISH_PICTURE" ||
+      before.status !== "CONFIRMED" ||
+      !before.number ||
+      before.successor ||
+      !before.pictureIncomplete
+    )
+      throw new NoteConflict();
+    // Copy issued lines directly. A set may have been renamed or relinked since issue.
+    const revision = await tx.issueNote.create({
+      data: {
+        customerId: before.customerId,
+        template: before.template,
+        date: before.date,
+        createdById: before.createdById,
+        supersedesId: before.id,
+        version: before.version + 1,
+        lines: {
+          create: before.lines.map(
+            ({
+              productId,
+              position,
+              sourceSetId,
+              setGroupId,
+              quantity,
+              recipientName,
+              remarks,
+              redRemark,
+            }) => ({
+              productId,
+              position,
+              sourceSetId,
+              setGroupId,
+              quantity,
+              recipientName,
+              remarks,
+              redRemark,
+            }),
+          ),
+        },
+      },
+      include: detail,
+    });
+    const note = await issue(
+      tx,
+      revision,
+      before.number,
+      pdfPath,
+      undefined,
+      before,
+    );
+    await audit(tx, actor.id, "supersede", "IssueNote", note.id, before, {
+      ...note,
+      reason: "picture.retry",
     });
     return note;
   });

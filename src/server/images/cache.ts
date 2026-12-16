@@ -61,12 +61,14 @@ async function limited<T>(work: () => Promise<T>) {
 export function cached(
   asset: Asset,
   size: Size,
-  download: () => Promise<Buffer>,
+  download: (timeout: number) => Promise<Buffer>,
   dir = root(),
 ) {
   const path = join(dir, key(asset, size));
   const current = pending.get(path);
   if (current) return current;
+  // Include queue time so an outage cannot exhaust the issue transaction.
+  const deadline = Date.now() + 12000;
   const work = limited(async () => {
     try {
       const data = await readFile(path);
@@ -75,11 +77,13 @@ export function cached(
     let bytes: Buffer | undefined;
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
-        bytes = await download();
+        const remaining = deadline - Date.now();
+        if (remaining <= 0) throw new Error("Picture deadline exceeded");
+        bytes = await download(Math.min(3500, remaining));
+        if (!bytes.length) throw new Error("Empty picture");
         break;
       } catch {
-        if (attempt === 2) {
-          log.warn({ attempts: 3 }, "Picture download failed");
+        if (attempt === 2 || Date.now() >= deadline) {
           throw new Error("Picture unavailable");
         }
         await wait(100 * 2 ** attempt);

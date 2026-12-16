@@ -5,6 +5,7 @@ import { confirmation, signing, ordering, type Picture } from "@/lib/images";
 import { db, type Prisma } from "../db";
 import { authorize, type Actor } from "../permissions";
 import { audit } from "../audit";
+import { log } from "../log";
 import { folder, imageStore, PictureError, type ImageStore } from "./store";
 import { pdfSize, cleanupImageCache } from "./cache";
 export { imageStore, PictureError, type ImageStore } from "./store";
@@ -229,18 +230,28 @@ export async function cleanupImages(store = requireStore()) {
 export async function productPicturesForPdf(
   products: { id: string; images: ProductImage[] }[],
   store: ImageStore | null = imageStore(),
-  client: Pick<typeof db, "setting"> = db,
+  client: Pick<Tx, "setting" | "productImage"> = db,
 ) {
   const size = await pdfSize(client);
-  return Promise.all(
+  const failed: string[] = [],
+    recovered: string[] = [];
+  const results = await Promise.all(
     products.map(async (product) => {
       const pictures = await Promise.all(
         [...product.images]
           .sort((a, b) => a.position - b.position)
           .map(async (image) => {
             try {
-              return store ? await store.fetchForPdf(image, size) : null;
+              if (!store) throw new Error("No picture store");
+              const bytes = await store.fetchForPdf(image, size);
+              if (image.downloadFailed) recovered.push(image.id);
+              return bytes;
             } catch {
+              log.warn(
+                { productId: product.id, imageId: image.id },
+                "Picture download failed",
+              );
+              if (!image.downloadFailed) failed.push(image.id);
               return null;
             }
           }),
@@ -253,11 +264,38 @@ export async function productPicturesForPdf(
       };
     }),
   );
+  // Replacements have new IDs, so stale results cannot flag a new upload.
+  for (const [ids, downloadFailed] of [
+    [failed, true],
+    [recovered, false],
+  ] as const) {
+    if (ids.length)
+      await client.productImage.updateMany({
+        where: { id: { in: ids } },
+        data: { downloadFailed },
+      });
+  }
+  return results;
+}
+export async function warmPicture(publicId: string) {
+  try {
+    const image = await db.productImage.findUnique({
+      where: { cloudinaryPublicId: publicId },
+    });
+    if (image)
+      await productPicturesForPdf([{ id: image.productId, images: [image] }]);
+  } catch {
+    log.warn("Picture cache warm-up failed");
+  }
 }
 export const withoutPictures = {
   kind: "PIECE",
   catalog: "ENGLISH_PICTURE",
-  OR: [{ needsPicture: true }, { images: { none: {} } }],
+  OR: [
+    { needsPicture: true },
+    { images: { none: {} } },
+    { images: { some: { downloadFailed: true } } },
+  ],
 } satisfies Prisma.ProductWhereInput;
 export async function missingProducts(actor: Actor) {
   authorize(actor, "product.manage");
