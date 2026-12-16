@@ -83,6 +83,22 @@ function useMutation() {
   }
   return { submit, busy, message };
 }
+// Keep unsaved changes when a row is collapsed after the first edit.
+export function EditCatalogRow(
+  props: React.ComponentProps<typeof CatalogForm>,
+) {
+  const [opened, setOpened] = useState(false);
+  return (
+    <details
+      onToggle={(event) => {
+        if (event.currentTarget.open) setOpened(true);
+      }}
+    >
+      <summary>{ar.edit}</summary>
+      {opened && <CatalogForm {...props} />}
+    </details>
+  );
+}
 export function CatalogForm({
   entity,
   row,

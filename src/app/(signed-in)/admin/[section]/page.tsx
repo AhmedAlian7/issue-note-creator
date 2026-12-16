@@ -5,10 +5,10 @@ import { noteTemplate } from "@/lib/inputs";
 import { z } from "zod";
 import { SearchForm } from "@/app/brand/search-form";
 import { ar } from "@/lib/i18n";
-import { listCatalog } from "@/server/catalog-list";
+import { filterCatalog, listCatalog } from "@/server/catalog-list";
 import { guard } from "@/server/session";
 import { allowed } from "@/server/permissions";
-import { CatalogForm, StateButton } from "@/app/catalog-forms";
+import { CatalogForm, EditCatalogRow, StateButton } from "@/app/catalog-forms";
 const sections = {
   products: ["product", "product.manage", "addProduct"],
   customers: ["customer", "customer.manage", "addCustomer"],
@@ -39,25 +39,40 @@ export default async function Catalog({
     .safeParse((await searchParams).catalog);
   if (!query.success || !selected.success) notFound();
   const catalog = selected.data;
-  const missing = entity === "product" ? await missingProducts(actor) : [];
+  const [missing, rows] = await Promise.all([
+    entity === "product" ? missingProducts(actor) : [],
+    listCatalog(
+      actor,
+      entity,
+      entity === "product" ? "" : (query.data ?? ""),
+      catalog,
+    ),
+  ]);
   const store = entity === "product" ? imageStore() : null;
-  const matches = await listCatalog(actor, entity, query.data ?? "", catalog);
+  const matches =
+    entity === "product"
+      ? filterCatalog(
+          rows.filter((row) => "kind" in row),
+          query.data ?? "",
+        )
+      : rows;
   const pieces =
     entity === "product"
-      ? await listCatalog(actor, entity, "", catalog).then((rows) =>
-          rows.flatMap((row) =>
-            "kind" in row && row.kind === "PIECE" && row.active
-              ? [
-                  {
-                    id: row.id,
-                    nameAr: row.nameAr,
-                    nameEn: row.nameEn,
-                    aliases: row.aliases,
-                    missing: row.needsPicture || !row.images.length,
-                  },
-                ]
-              : [],
-          ),
+      ? rows.flatMap((row) =>
+          "kind" in row && row.kind === "PIECE" && row.active
+            ? [
+                {
+                  id: row.id,
+                  nameAr: row.nameAr,
+                  nameEn: row.nameEn,
+                  aliases: row.aliases,
+                  missing:
+                    row.needsPicture ||
+                    !row.images.length ||
+                    row.images.some((image) => image.downloadFailed),
+                },
+              ]
+            : [],
         )
       : undefined;
   return (
@@ -194,21 +209,18 @@ export default async function Catalog({
               <strong>{ar.needsReview}</strong>
             )}
             <div className="tools">
-              <details>
-                <summary>{ar.edit}</summary>
-                <CatalogForm
-                  entity={entity}
-                  catalog={catalog}
-                  available={!!store}
-                  initialPictures={
-                    "images" in row ? pictures(row.images, store) : []
-                  }
-                  row={row}
-                  pieces={
-                    "kind" in row && row.kind === "SET" ? pieces : undefined
-                  }
-                />
-              </details>
+              <EditCatalogRow
+                entity={entity}
+                catalog={catalog}
+                available={!!store}
+                initialPictures={
+                  "images" in row ? pictures(row.images, store) : []
+                }
+                row={row}
+                pieces={
+                  "kind" in row && row.kind === "SET" ? pieces : undefined
+                }
+              />
               {"needsReview" in row && row.needsReview && (
                 <StateButton entity={entity} id={row.id} operation="review" />
               )}

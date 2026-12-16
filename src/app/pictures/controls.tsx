@@ -29,6 +29,8 @@ function Thumbnail({
     // eslint-disable-next-line @next/next/no-img-element
     <img
       ref={ref}
+      loading="lazy"
+      decoding="async"
       width="200"
       height="140"
       src={picture.url || undefined}

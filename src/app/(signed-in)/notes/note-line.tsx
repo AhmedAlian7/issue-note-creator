@@ -63,7 +63,8 @@ export function NoteLine({
               src={thumbnail}
               onError={() => setFailedThumbnail(thumbnail)}
               alt=""
-              loading="lazy"
+              loading={index === 0 ? "eager" : "lazy"}
+              decoding="async"
               width={100}
               height={70}
             />

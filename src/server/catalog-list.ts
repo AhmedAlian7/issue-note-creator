@@ -33,13 +33,16 @@ export async function listCatalog(
           },
         })
       : await db.customer.findMany({ orderBy: { nameAr: "asc" } });
+  return filterCatalog<(typeof rows)[number]>(rows, q);
+}
+export function filterCatalog<
+  T extends { nameAr: string; nameEn?: string | null; aliases: string[] },
+>(rows: T[], q: string) {
+  if (!q) return rows;
+  const term = q.toLocaleLowerCase();
   return rows.filter((row) =>
-    [
-      row.nameAr,
-      "nameEn" in row ? (row.nameEn ?? "") : "",
-      ...row.aliases,
-    ].some((value) =>
-      value.toLocaleLowerCase().includes(q.toLocaleLowerCase()),
+    [row.nameAr, row.nameEn ?? "", ...row.aliases].some((value) =>
+      value.toLocaleLowerCase().includes(term),
     ),
   );
 }

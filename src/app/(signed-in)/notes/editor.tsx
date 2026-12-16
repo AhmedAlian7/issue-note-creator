@@ -385,13 +385,16 @@ export function Editor({
     }
   }
   const search = normalizeArabic(query);
-  const matches = products.filter(
-    (p) => p.active && productSearchNames(p).some((v) => v.includes(search)),
-  );
+  const showPicker = pickerOpen && !adding;
+  const matches = showPicker
+    ? products.filter(
+        (p) =>
+          p.active && productSearchNames(p).some((v) => v.includes(search)),
+      )
+    : [];
   const exactMatch = matches.some((p) =>
     productSearchNames(p).includes(search),
   );
-  const showPicker = pickerOpen && !adding;
   const byId = new Map(products.map((p) => [p.id, p]));
   const name = (productId: string | null, sourceSetId?: string | null) => {
     const product = byId.get(productId ?? "");
