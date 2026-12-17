@@ -57,7 +57,9 @@ test("web and Telegram show the pieces for two sets before approval", async ({
   await page.getByRole("option", { name: new RegExp(displayName) }).click();
   await expect(page.locator(".save-status")).toHaveText(ar.saved);
   await page.getByLabel(ar.productSet.count).fill("٢");
-  await page.getByRole("button", { name: ar.productSet.expand }).click();
+  const expand = page.getByRole("button", { name: ar.productSet.expand });
+  if (test.info().project.use.hasTouch) await expand.tap();
+  else await expand.click();
   const lines = page.locator(".line-card");
   await expect(lines).toHaveCount(2);
   await expect(lines.nth(0)).toContainText(sofa.displayName);

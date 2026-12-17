@@ -951,7 +951,9 @@ body {
   .note-desk :is(input, select, textarea, button, section) {
     scroll-margin-block: 6rem 10rem;
   }
-  .note-desk:has(:is(input, textarea):focus) .note-actions {
+  /* Keep the footer below the editor while focus moves from a field to a button. */
+  .note-desk:has(.editor-workbench:focus-within, :is(input, textarea):focus)
+    .note-actions {
     position: static;
   }
 }
