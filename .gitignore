@@ -12,3 +12,5 @@
 !.env.example
 .wrangler/
 .dev.vars*
+/debug.log
+/graphify-out/.graphify_python
