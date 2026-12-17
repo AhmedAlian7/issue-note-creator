@@ -1,4 +1,6 @@
 "use client";
+import { ActionButton } from "@/app/brand/submit-button";
+
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ar } from "@/lib/i18n";
@@ -54,14 +56,15 @@ export function PictureControls({
   remaining?: number;
 }) {
   const router = useRouter();
-  const [busy, setBusy] = useState(false);
+  const [op, setOp] = useState("");
+  const busy = !!op;
   const [error, setError] = useState("");
   const [progress, setProgress] = useState(0);
   const picker = useRef<HTMLInputElement>(null);
   const replacement = useRef<string | undefined>(undefined);
-  async function run(work: () => Promise<void>) {
+  async function run(key: string, work: () => Promise<void>) {
     if (busy || saving) return;
-    setBusy(true);
+    setOp(key);
     onBusy(true);
     setProgress(0);
     setError("");
@@ -70,7 +73,7 @@ export function PictureControls({
     } catch (e) {
       setError(e instanceof Error ? e.message : t.failure);
     } finally {
-      setBusy(false);
+      setOp("");
       onBusy(false);
       if (id) router.refresh();
     }
@@ -81,7 +84,7 @@ export function PictureControls({
       setError(t.full);
       return;
     }
-    void run(async () => {
+    void run(replace || "upload", async () => {
       const next = [...rows];
       for (const [i, file] of files.entries()) {
         const prepared = await preparePicture(file);
@@ -103,7 +106,11 @@ export function PictureControls({
       }
     });
   }
-  function edit(data: { ids: string[] } | { remove: string }, method: string) {
+  function edit(
+    data: { ids: string[] } | { remove: string },
+    method: string,
+    key?: string,
+  ) {
     if (!id) {
       change(
         "remove" in data
@@ -113,16 +120,22 @@ export function PictureControls({
       setError("");
       return;
     }
-    void run(async () =>
-      change(
-        await send<Picture[]>("/api/products/" + id + "/images", data, method),
-      ),
+    void run(
+      key ?? ("remove" in data ? "remove" + data.remove : ""),
+      async () =>
+        change(
+          await send<Picture[]>(
+            "/api/products/" + id + "/images",
+            data,
+            method,
+          ),
+        ),
     );
   }
   function move(index: number, step: number) {
     const ids = rows.map((row) => row.id);
     ids.splice(index + step, 0, ...ids.splice(index, 1));
-    edit({ ids }, "PATCH");
+    edit({ ids }, "PATCH", "move" + index + ":" + step);
   }
   return (
     <fieldset className="picture-editor" disabled={busy || saving}>
@@ -144,7 +157,9 @@ export function PictureControls({
         }}
       />
       {rows.length < remaining && (
-        <button
+        <ActionButton
+          busy={op === "upload"}
+          pendingLabel={id ? ar.pending.upload : ar.pending.prepare}
           type="button"
           className="picture-drop secondary"
           onDragOver={(e) => e.preventDefault()}
@@ -158,7 +173,7 @@ export function PictureControls({
           }}
         >
           {t.select}
-        </button>
+        </ActionButton>
       )}
       {rows.map((p, i) => (
         <div className="picture-item" key={p.id}>
@@ -168,23 +183,29 @@ export function PictureControls({
           </bdi>
           {Math.max(p.width, p.height) < 800 && <strong>{t.low}</strong>}
           <div className="tools">
-            <button
+            <ActionButton
+              busy={op === "move" + i + ":-1"}
+              pendingLabel={ar.pending.save}
               type="button"
               className="secondary"
               disabled={!i}
               onClick={() => move(i, -1)}
             >
               {t.earlier}
-            </button>
-            <button
+            </ActionButton>
+            <ActionButton
+              busy={op === "move" + i + ":1"}
+              pendingLabel={ar.pending.save}
               type="button"
               className="secondary"
               disabled={i === rows.length - 1}
               onClick={() => move(i, 1)}
             >
               {t.later}
-            </button>
-            <button
+            </ActionButton>
+            <ActionButton
+              busy={op === p.id}
+              pendingLabel={id ? ar.pending.upload : ar.pending.prepare}
               type="button"
               className="secondary"
               onClick={() => {
@@ -193,8 +214,10 @@ export function PictureControls({
               }}
             >
               {t.replace}
-            </button>
-            <button
+            </ActionButton>
+            <ActionButton
+              busy={op === "remove" + p.id}
+              pendingLabel={ar.pending.remove}
               type="button"
               className="secondary"
               onClick={() => {
@@ -203,11 +226,13 @@ export function PictureControls({
               }}
             >
               {t.remove}
-            </button>
+            </ActionButton>
           </div>
         </div>
       ))}
-      {busy && <progress max={100} value={progress} aria-label={t.progress} />}
+      {busy && id && !op.startsWith("move") && !op.startsWith("remove") && (
+        <progress max={100} value={progress} aria-label={t.progress} />
+      )}
       {error && <p role="alert">{error}</p>}
     </fieldset>
   );
@@ -218,7 +243,9 @@ export function AliasSuggestions() {
   const [error, setError] = useState("");
   return (
     <div className="picture-aliases">
-      <button
+      <ActionButton
+        busy={busy}
+        pendingLabel={ar.pending.suggest}
         type="button"
         className="secondary"
         disabled={busy}
@@ -244,7 +271,7 @@ export function AliasSuggestions() {
         }}
       >
         {t.suggest}
-      </button>
+      </ActionButton>
       {error && <p role="alert">{error}</p>}
       {names.length > 0 && (
         <>

@@ -3,7 +3,7 @@
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ar } from "@/lib/i18n";
-import { PendingIndicator } from "./pending-indicator";
+import { ActionButton } from "@/app/brand/submit-button";
 
 export function SearchForm({
   action,
@@ -30,14 +30,13 @@ export function SearchForm({
       }}
     >
       {children}
-      <button type="submit" disabled={pending}>
+      <ActionButton
+        type="submit"
+        busy={pending}
+        pendingLabel={ar.pending.search}
+      >
         {ar.search}
-      </button>
-      {pending && (
-        <span className="navigation-progress" role="status">
-          <PendingIndicator />
-        </span>
-      )}
+      </ActionButton>
     </form>
   );
 }

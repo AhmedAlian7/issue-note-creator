@@ -1,4 +1,6 @@
 "use client";
+import { ActionButton } from "@/app/brand/submit-button";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ar } from "@/lib/i18n";
@@ -26,9 +28,14 @@ export function RetryPictures({ id }: { id: string }) {
   }
   return (
     <>
-      <button type="button" disabled={busy} onClick={retry}>
+      <ActionButton
+        type="button"
+        busy={busy}
+        pendingLabel={ar.pending.retry}
+        onClick={retry}
+      >
         {ar.pictureNote.retry}
-      </button>
+      </ActionButton>
       {error && <p role="alert">{error}</p>}
     </>
   );

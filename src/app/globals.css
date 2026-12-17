@@ -1080,19 +1080,41 @@ body {
 
 .navigation-progress {
   position: fixed;
-  inset-block-start: max(0.75rem, env(safe-area-inset-top));
-  inset-inline-start: 50%;
-  translate: 50%;
-  z-index: 10;
-  padding: 0.5rem 0.85rem;
-  background: var(--graphite);
-  color: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--corner);
-  white-space: nowrap;
+  inset: 0 0 auto;
+  height: 3px;
   pointer-events: none;
+  overflow: hidden;
+  z-index: 50;
+  animation: progress-delay 180ms step-end;
 }
-
+.navigation-progress::after {
+  content: "";
+  display: block;
+  width: 40%;
+  height: 100%;
+  background: var(--focus);
+  animation: travel 1.2s ease-in-out alternate infinite;
+}
+.navigation-progress .pending-indicator {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+@keyframes travel {
+  to {
+    transform: translateX(-150%);
+  }
+}
+@keyframes progress-delay {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 body:has(.route-progress) .link-progress {
   display: none;
 }
@@ -1217,4 +1239,93 @@ body:has(.route-progress) .link-progress {
 .piece-dialog button {
   min-height: 48px;
   min-width: 48px;
+}
+
+.desk button.action-button,
+.action-button {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  max-inline-size: 100%;
+  position: relative;
+}
+.action-label,
+.action-progress {
+  grid-area: 1/1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.action-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.action-label[aria-hidden="true"],
+.action-progress[aria-hidden="true"] {
+  visibility: hidden;
+}
+.action-space::before {
+  content: attr(data-label);
+  padding-inline-start: 1.5em;
+  font-weight: 600;
+}
+.desk button[aria-busy="true"] {
+  opacity: 1;
+  cursor: progress;
+}
+.action-feedback:empty {
+  display: none;
+}
+.action-feedback {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.action-feedback[role="status"] {
+  color: var(--success);
+}
+.loading-shell {
+  padding: clamp(1rem, 4vw, 3rem);
+  max-width: 70rem;
+  margin: auto;
+}
+.loading-shell span {
+  display: block;
+  height: 3rem;
+  border-radius: var(--corner);
+  background: var(--stone);
+  margin-block: 1rem;
+  animation: loading-fade 1s ease-in-out alternate infinite;
+}
+.loading-shell span:first-child {
+  width: 40%;
+  height: 2rem;
+}
+.loading-shell[data-view="editor"] span:nth-child(n + 3) {
+  height: 9rem;
+}
+.loading-shell[data-view="dashboard"] span:nth-child(3) {
+  height: 17rem;
+}
+@keyframes loading-fade {
+  to {
+    opacity: 0.5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-shell span,
+  .navigation-progress::after {
+    animation: none;
+  }
+  .navigation-progress::after {
+    width: 100%;
+  }
+}
+
+.pdf-pages[aria-busy="true"]:empty {
+  width: min(100%, 36rem);
+  aspect-ratio: 1/1.414;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  margin: auto;
 }

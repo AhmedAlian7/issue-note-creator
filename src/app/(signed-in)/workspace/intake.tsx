@@ -58,7 +58,7 @@ export async function NoteIntake({
               return redirectToApp("/notes/" + copy.id);
             }}
           >
-            <SubmitButton className="secondary">
+            <SubmitButton pendingLabel={ar.pending.copy} className="secondary">
               {ar.notes.duplicate}
             </SubmitButton>
           </form>

@@ -1,4 +1,5 @@
 "use client";
+import { ActionButton } from "@/app/brand/submit-button";
 
 import { useEffect, useRef, useState } from "react";
 import type { VoiceResult } from "@/ai/pipeline";
@@ -28,6 +29,7 @@ export function WaitingDrafts({
 }) {
   const online = useOnline();
   const [items, setItems] = useState<QueuedDraft[]>([]);
+  const [retrying, setRetrying] = useState("");
   const [sending, setSending] = useState<string>();
   const [failed, setFailed] = useState(false);
   const processing = useRef(false);
@@ -136,20 +138,28 @@ export function WaitingDrafts({
               <button onClick={() => review(item)}>{t.review}</button>
             )}
             {item.error && (
-              <button
-                onClick={() =>
-                  void putDraft({ ...item, error: undefined }).catch(() =>
-                    setFailed(true),
-                  )
-                }
+              <ActionButton
+                busy={retrying === item.id || sending === item.id}
+                pendingLabel={ar.pending.retry}
+                onClick={async () => {
+                  setRetrying(item.id);
+                  try {
+                    await putDraft({ ...item, error: undefined });
+                  } catch {
+                    setFailed(true);
+                  } finally {
+                    setRetrying("");
+                  }
+                }}
               >
                 {t.retry}
-              </button>
+              </ActionButton>
             )}
             <button
               className="secondary"
               disabled={sending === item.id}
               onClick={() =>
+                window.confirm(ar.confirmDeleteDraft) &&
                 void deleteDraft(item.id).catch(() => setFailed(true))
               }
             >

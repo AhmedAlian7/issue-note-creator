@@ -1,4 +1,6 @@
 "use client";
+import { ActionButton } from "@/app/brand/submit-button";
+
 import { useEffect, useRef, useState } from "react";
 import { PendingIndicator } from "@/app/brand/pending-indicator";
 import { ar } from "@/lib/i18n";
@@ -19,6 +21,7 @@ export function PdfPreview({
   const [file, setFile] = useState<File | null>(null),
     [ready, setReady] = useState(false),
     [error, setError] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const url = "/api/notes/" + id + "/pdf";
   useEffect(() => {
@@ -62,6 +65,7 @@ export function PdfPreview({
         canvas.height = Math.ceil(viewport.height);
         await page.render({ canvas, viewport }).promise;
         if (abort.signal.aborted) return;
+        canvas.setAttribute("aria-hidden", "true");
         container.append(canvas);
       }
       setReady(true);
@@ -79,15 +83,22 @@ export function PdfPreview({
     <section>
       {!preview && (
         <div className="tools issued-actions">
-          <button
+          <ActionButton
+            busy={sharing}
+            pendingLabel={ar.pending.share}
             disabled={!file}
-            onClick={() =>
-              file &&
-              void sender.share(file, () => downloadLink.current?.click())
-            }
+            onClick={async () => {
+              if (!file) return;
+              setSharing(true);
+              try {
+                await sender.share(file, () => downloadLink.current?.click());
+              } finally {
+                setSharing(false);
+              }
+            }}
           >
             {t.share}
-          </button>
+          </ActionButton>
           <a
             ref={downloadLink}
             className="shortcut-link"
@@ -116,8 +127,10 @@ export function PdfPreview({
           )}
         </p>
       )}
-      {error && (
-        <button
+      {(error || (!ready && attempt > 0)) && (
+        <ActionButton
+          busy={!error}
+          pendingLabel={ar.pending.retry}
           className="secondary"
           onClick={() => {
             setError(false);
@@ -125,9 +138,14 @@ export function PdfPreview({
           }}
         >
           {ar.errors.retry}
-        </button>
+        </ActionButton>
       )}
-      <div className="pdf-pages" aria-label={t.preview} ref={pages} />
+      <div
+        aria-busy={!ready && !error}
+        className="pdf-pages"
+        aria-label={t.preview}
+        ref={pages}
+      />
     </section>
   );
 }

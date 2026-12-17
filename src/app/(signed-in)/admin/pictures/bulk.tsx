@@ -1,4 +1,6 @@
 "use client";
+import { ActionButton } from "@/app/brand/submit-button";
+
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { matchFile, type ImportProduct, type CsvRow } from "@/lib/images";
@@ -24,13 +26,15 @@ export function Bulk({
   const [csv, setCsv] = useState("");
   const [preview, setPreview] = useState<Preview>();
   const [items, setItems] = useState<Selection[]>([]);
-  const [working, setBusy] = useState(false);
+  const [working, setBusy] = useState<"csv" | "upload" | "preview" | null>(
+    null,
+  );
   const [refreshing, refreshCatalog] = useTransition();
-  const busy = working || refreshing;
+  const busy = !!working || refreshing;
   const [message, setMessage] = useState("");
   const [progress, setProgress] = useState(0);
   async function processCsv(file?: File) {
-    setBusy(true);
+    setBusy(file ? "preview" : "csv");
     setMessage("");
     try {
       if (file && file.size > 1000000) throw Error(t.csvInvalid);
@@ -53,7 +57,7 @@ export function Bulk({
     } catch (e) {
       setMessage(e instanceof Error ? e.message : t.failure);
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   }
   function select(files: File[]) {
@@ -75,7 +79,7 @@ export function Bulk({
     );
   }
   async function upload() {
-    setBusy(true);
+    setBusy("upload");
     setProgress(0);
     const result = [...items];
     for (const [i, item] of items.entries()) {
@@ -101,7 +105,7 @@ export function Bulk({
       setItems([...result]);
       setProgress((i + 1) / items.length);
     }
-    setBusy(false);
+    setBusy(null);
     refreshCatalog(() => router.refresh());
   }
   return (
@@ -121,6 +125,7 @@ export function Bulk({
             e.target.value = "";
           }}
         />
+        {working === "preview" && <p role="status">{ar.pending.action}</p>}
         {preview && (
           <>
             <table>
@@ -151,9 +156,14 @@ export function Bulk({
                 ))}
               </tbody>
             </table>
-            <button disabled={busy} onClick={() => processCsv()}>
+            <ActionButton
+              busy={working === "csv"}
+              pendingLabel={ar.pending.save}
+              disabled={busy}
+              onClick={() => processCsv()}
+            >
               {t.import}
-            </button>
+            </ActionButton>
           </>
         )}
         <output>{message}</output>
@@ -230,7 +240,9 @@ export function Bulk({
                     ))}
                   </tbody>
                 </table>
-                <button
+                <ActionButton
+                  busy={working === "upload"}
+                  pendingLabel={ar.pending.upload}
                   disabled={
                     busy ||
                     !items.some((i) => i.productId && i.status !== "done")
@@ -238,7 +250,11 @@ export function Bulk({
                   onClick={upload}
                 >
                   {t.upload}
-                </button>
+                </ActionButton>
+                <span>
+                  {items.filter((item) => item.status === "done").length} /{" "}
+                  {items.length} · {Math.round(progress * 100)}%
+                </span>
                 <progress aria-label={t.progress} value={progress} max={1} />
                 {progress === 1 && (
                   <output>

@@ -2,7 +2,8 @@
 import type { EditContext } from "@/ai/edits";
 import type { processEdit } from "@/server/voice";
 import { useEffect, useRef, useState } from "react";
-import { PendingIndicator } from "@/app/brand/pending-indicator";
+import { ActionButton } from "@/app/brand/submit-button";
+import { InlineFeedback } from "@/app/brand/submit-button";
 import { ar } from "@/lib/i18n";
 import type { VoiceResult } from "@/ai/pipeline";
 import { enqueue, sendVoice, type Selection } from "@/app/pwa/drafts";
@@ -32,6 +33,7 @@ export function VoiceRecorder({
   alternative,
 }: Props) {
   const online = useOnline();
+  const [typedRequest, setTypedRequest] = useState(false);
   const [stored, setStored] = useState(false);
   const [state, setState] = useState<
     "idle" | "opening" | "recording" | "paused" | "busy"
@@ -60,6 +62,7 @@ export function VoiceRecorder({
     setState("idle");
   }
   async function submit(input: Blob | string) {
+    setTypedRequest(typeof input === "string");
     setState("busy");
     setError("");
     setStored(false);
@@ -154,7 +157,9 @@ export function VoiceRecorder({
   const seconds = Math.floor(meter.ms / 1000);
   return (
     <div className={alternative ? "fields capture-panel" : "fields"}>
-      <button
+      <ActionButton
+        busy={state === "opening" || (state === "busy" && !typedRequest)}
+        pendingLabel={state === "opening" ? labels.waiting : labels.busy}
         className={label ? "voice-small" : "voice-mic"}
         disabled={!recording && state !== "idle"}
         onClick={() => (recording ? active.current?.stop() : void start())}
@@ -172,7 +177,7 @@ export function VoiceRecorder({
           <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8" />
         </svg>
         {recording ? labels.stop : (label ?? labels.start)}
-      </button>
+      </ActionButton>
       {recording && (
         <>
           {" "}
@@ -228,23 +233,17 @@ export function VoiceRecorder({
               onChange={(e) => setText(e.target.value)}
             />
           </label>
-          <button
+          <ActionButton
+            busy={state === "busy" && typedRequest}
+            pendingLabel={localOnly || !online ? ar.pending.draft : labels.busy}
             disabled={state !== "idle" || !text.trim()}
             onClick={() => void submit(text)}
           >
             {(localOnly || !online) && userId ? ar.pwa.save : labels.parse}
-          </button>
+          </ActionButton>
         </>
       )}
-      <output>
-        {state === "busy" ? (
-          <PendingIndicator>{labels.busy}</PendingIndicator>
-        ) : state === "opening" ? (
-          <PendingIndicator>{labels.waiting}</PendingIndicator>
-        ) : (
-          ""
-        )}
-      </output>
+      <InlineFeedback busy={state === "busy" || state === "opening"} />
       {stored && <p role="status">{ar.pwa.queued}</p>}
       {error && <p role="alert">{error}</p>}
     </div>

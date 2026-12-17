@@ -77,7 +77,9 @@ export default async function WorkspaceLayout({
             <form action={signOut} className="brand-account">
               <bdi>{user.name}</bdi>
               <span>{ar[role]}</span>
-              <SubmitButton>{ar.logout}</SubmitButton>
+              <SubmitButton pendingLabel={ar.pending.logout}>
+                {ar.logout}
+              </SubmitButton>
             </form>
           }
         />

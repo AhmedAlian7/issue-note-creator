@@ -69,7 +69,7 @@ export default async function Login({
             </label>
           )}
           {query.failed === "1" && <p role="alert">{ar.loginError}</p>}
-          <SubmitButton>
+          <SubmitButton pendingLabel={ar.pending.login}>
             {handle.success ? ar.login : ar.loginContinue}
           </SubmitButton>
           {handle.success && (

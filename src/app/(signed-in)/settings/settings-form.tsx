@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { PendingIndicator } from "@/app/brand/pending-indicator";
+import { ActionButton, InlineFeedback } from "@/app/brand/submit-button";
 import { ar } from "@/lib/i18n";
 import {
   defaultCompany,
@@ -16,29 +16,50 @@ export function SettingsForm(props: {
   start: number;
   limits: { green: number; yellow: number };
 }) {
-  const [message, setMessage] = useState(""),
-    [busy, setBusy] = useState(false);
-  async function run(task: () => Promise<string>) {
-    setBusy(true);
+  const [status, setStatus] = useState<Record<string, string | null>>({});
+  async function run(key: string, task: () => Promise<string>) {
+    if (status[key] === null) return;
+    setStatus((old) => ({ ...old, [key]: null }));
+    let result: string;
     try {
-      setMessage(await task());
+      result = await task();
     } catch {
-      setMessage(ar.notes.error);
-    } finally {
-      setBusy(false);
+      result = ar.notes.error;
     }
+    setStatus((old) => ({ ...old, [key]: result }));
   }
   function submit(key: string, value: unknown) {
-    return run(() => save({ key, value }));
+    return run(key, () => save({ key, value }));
+  }
+  function control(key: string, test?: () => Promise<string>) {
+    const busy = status[key] === null;
+    const message = status[key] ?? "";
+    return (
+      <>
+        <ActionButton
+          type={test ? "button" : "submit"}
+          className={test ? "secondary" : undefined}
+          busy={busy}
+          pendingLabel={test ? ar.pending.email : ar.pending.save}
+          onClick={test ? () => run(key, test) : undefined}
+        >
+          {test ? t.test : ar.save}
+        </ActionButton>
+        <InlineFeedback
+          busy={busy}
+          message={message}
+          error={!!message && message !== ar.saved && message !== t.tested}
+        />
+      </>
+    );
   }
   return (
     <>
-      <output role="status" aria-live="polite" className="settings-feedback">
-        {busy ? <PendingIndicator /> : message}
-      </output>
       <form
         className="report-panel fields"
-        action={async (form) => {
+        onSubmit={async (event) => {
+          event.preventDefault();
+          const form = new FormData(event.currentTarget);
           await submit("confirmationEmail", {
             enabled: form.has("enabled"),
             recipients: String(form.get("recipients"))
@@ -66,11 +87,13 @@ export function SettingsForm(props: {
             dir="ltr"
           />
         </label>
-        <button disabled={busy}>{ar.save}</button>
+        {control("confirmationEmail")}
       </form>
       <form
         className="fields"
-        action={async (f) => {
+        onSubmit={async (event) => {
+          event.preventDefault();
+          const f = new FormData(event.currentTarget);
           const s = { ...props.schedule, skipEmpty: f.has("skipEmpty") };
           for (const k of frequencies) {
             Object.assign(s, {
@@ -150,14 +173,7 @@ export function SettingsForm(props: {
                 defaultValue={props.schedule[k].recipients.join(", ")}
               />
             </label>
-            <button
-              type="button"
-              disabled={busy}
-              className="secondary"
-              onClick={() => run(() => testReport(k))}
-            >
-              {t.test}
-            </button>
+            {control("test-" + k, () => testReport(k))}
           </fieldset>
         ))}
         <label>
@@ -168,11 +184,15 @@ export function SettingsForm(props: {
           />
           {t.skipEmpty}
         </label>
-        <button disabled={busy}>{ar.save}</button>
+        {control("reportSchedule")}
       </form>
       <form
         className="fields"
-        action={(f) => submit("company", Object.fromEntries(f))}
+        onSubmit={async (event) => {
+          event.preventDefault();
+          const f = new FormData(event.currentTarget);
+          await submit("company", Object.fromEntries(f));
+        }}
       >
         <h2>{t.company}</h2>
         <p>{t.warning}</p>
@@ -187,11 +207,15 @@ export function SettingsForm(props: {
             />
           </label>
         ))}
-        <button disabled={busy}>{ar.save}</button>
+        {control("company")}
       </form>
       <form
         className="fields"
-        action={(f) => submit("numberingStart", Number(f.get("start")))}
+        onSubmit={async (event) => {
+          event.preventDefault();
+          const f = new FormData(event.currentTarget);
+          await submit("numberingStart", Number(f.get("start")));
+        }}
       >
         <label>
           {t.start}
@@ -204,16 +228,18 @@ export function SettingsForm(props: {
             defaultValue={props.start}
           />
         </label>
-        <button disabled={busy}>{ar.save}</button>
+        {control("numberingStart")}
       </form>
       <form
         className="fields"
-        action={(f) =>
-          submit("voiceThresholds", {
+        onSubmit={async (event) => {
+          event.preventDefault();
+          const f = new FormData(event.currentTarget);
+          await submit("voiceThresholds", {
             green: Number(f.get("green")),
             yellow: Number(f.get("yellow")),
-          })
-        }
+          });
+        }}
       >
         {(["green", "yellow"] as const).map((k) => (
           <label key={k}>
@@ -229,7 +255,7 @@ export function SettingsForm(props: {
             />
           </label>
         ))}
-        <button disabled={busy}>{ar.save}</button>
+        {control("voiceThresholds")}
       </form>
     </>
   );

@@ -1,4 +1,5 @@
 "use client";
+import { ActionButton } from "@/app/brand/submit-button";
 
 import { useState } from "react";
 import { ar } from "@/lib/i18n";
@@ -90,7 +91,9 @@ export function TelegramSettingsForm({
         {t.notifyOwnerEmail}
       </label>
       <small id="telegram-email-hint">{t.notifyOwnerEmailHint}</small>
-      <button disabled={busy}>{t.saveSettings}</button>
+      <ActionButton busy={busy} pendingLabel={ar.pending.save}>
+        {t.saveSettings}
+      </ActionButton>
       {feedback && <output role="status">{feedback}</output>}
     </form>
   );

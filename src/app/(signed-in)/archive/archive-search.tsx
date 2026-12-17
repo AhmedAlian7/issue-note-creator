@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { PendingIndicator } from "@/app/brand/pending-indicator";
+import { ActionButton } from "@/app/brand/submit-button";
 import Link from "@/app/brand/pending-link";
 import { ar } from "@/lib/i18n";
 
@@ -83,12 +83,13 @@ export function ArchiveSearch({
         }}
       >
         {children}
-        <button type="submit">{ar.search}</button>
-        {pending && (
-          <span className="navigation-progress" role="status">
-            <PendingIndicator>{ar.pending.navigation}</PendingIndicator>
-          </span>
-        )}
+        <ActionButton
+          type="submit"
+          busy={pending}
+          pendingLabel={ar.pending.search}
+        >
+          {ar.search}
+        </ActionButton>
       </form>
       {showClear && (
         <Link

@@ -25,12 +25,16 @@ test("shows pending feedback during navigation and sign-in submission", async ({
     await route.continue();
   });
   await page.getByLabel(ar.username).fill("pending-test-user");
-  const submit = page.getByRole("button", { name: ar.loginContinue });
+  const submit = page.locator("form button[type=submit]");
+  await expect(submit).toHaveText(ar.loginContinue);
   await submit.click();
   await expect(submit).toBeDisabled();
+  await expect(submit.locator(".pending-indicator")).toHaveText(
+    ar.pending.login,
+  );
   await expect(
-    page.getByRole("status").filter({ hasText: ar.pending.action }),
+    page.getByRole("status").filter({ hasText: ar.pending.login }),
   ).toBeVisible();
   await expect(page.getByLabel(ar.pin)).toBeVisible();
-  await expect(page.getByText(ar.pending.action)).toHaveCount(0);
+  await expect(submit).not.toHaveAttribute("aria-busy", "true");
 });
