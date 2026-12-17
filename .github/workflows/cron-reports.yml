@@ -1,7 +1,7 @@
 name: Scheduled reports
 
-# Hourly invocation. The endpoint decides which daily, weekly and monthly
-# reports are due in Africa/Cairo and relies on ReportLog for idempotency.
+# Hourly fallback for the Netlify report timer. A delayed run is safe because
+# the endpoint checks Africa/Cairo dates and claims each period in ReportLog.
 on:
   schedule:
     - cron: "7 * * * *"

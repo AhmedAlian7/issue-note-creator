@@ -1,6 +1,12 @@
 import { imageSize } from "@/lib/images";
 import { z } from "zod";
-import { company, reportSchedule, defaultSchedule } from "@/lib/report-config";
+import {
+  company,
+  reportSchedule,
+  defaultSchedule,
+  frequencies,
+} from "@/lib/report-config";
+import { revalidateTag, unstable_cache } from "next/cache.js";
 import { thresholds } from "@/ai/contracts";
 import { db, type Prisma } from "./db";
 import { audit } from "./audit";
@@ -52,6 +58,23 @@ export async function getSchedule(client: Prisma.TransactionClient = db) {
   const parsed = reportSchedule.safeParse(row?.value);
   return parsed.success ? parsed.data : defaultSchedule;
 }
+// Keep Neon free to suspend between checks. Only cache the clock times, never
+// recipients or delivery decisions. Each half hour gets a fresh lookup.
+const timerTag = "report-timer";
+export function reportTimes(now: Date) {
+  const window = Math.floor(now.getTime() / 1_800_000);
+  return unstable_cache(
+    async () => {
+      const schedule = await getSchedule();
+      return frequencies
+        .filter((type) => schedule[type].enabled)
+        .map((type) => schedule[type].time);
+    },
+    [timerTag, String(window)],
+    { tags: [timerTag], revalidate: 1800 },
+  )();
+}
+
 export async function saveSetting(
   actor: Actor,
   data: z.infer<typeof settingInput>,
@@ -76,4 +99,5 @@ export async function saveSetting(
       after,
     );
   });
+  if (data.key === "reportSchedule") revalidateTag(timerTag, { expire: 0 });
 }

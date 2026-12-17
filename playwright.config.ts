@@ -28,6 +28,7 @@ export default defineConfig({
       MAIL_FROM: "warehouse@example.test",
       SESSION_SECRET: "isolated-playwright-signing-secret",
       HEALTH_SECRET: "isolated-playwright-health-secret",
+      CRON_SECRET: "isolated-playwright-cron-secret",
       APP_BASE_URL: baseURL,
     },
     // The production bundles let the service worker serve the shell offline.

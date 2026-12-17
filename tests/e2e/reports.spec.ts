@@ -4,6 +4,7 @@ import { test, expect } from "@playwright/test";
 import { db } from "@/server/db";
 import { hashPin } from "@/server/auth";
 import { ar } from "@/lib/i18n";
+import { cairoTime } from "@/server/reports/period";
 const t = ar.reports;
 test("owner saves a Cairo schedule and sends a report to MailHog", async ({
   page,
@@ -37,27 +38,46 @@ test("owner saves a Cairo schedule and sends a report to MailHog", async ({
   await page.goBack();
   await expect(search).toHaveValue("");
   await page.goto("/settings");
+  const cron = "/api/cron/reports";
+  const authorization = "Bearer isolated-playwright-cron-secret";
+  const tick = () =>
+    request.post(cron, {
+      headers: { authorization, "X-Report-Timer": "minute" },
+    });
+  // Warm the timer cache before the owner changes the schedule.
+  expect((await tick()).ok()).toBeTruthy();
   const daily = page.getByRole("group", { name: t.daily });
-  await daily.getByLabel(t.time).fill("21:45");
+  const time = cairoTime(new Date());
+  await daily.getByLabel(t.time).fill(time);
   await daily.getByLabel(t.recipients).fill(recipient);
   await daily.getByLabel(t.enabled).check();
+  await page.getByLabel(t.skipEmpty).uncheck();
   await daily
     .locator("xpath=ancestor::form")
     .getByRole("button", { name: ar.save, exact: true })
     .click();
-  await expect(page.getByRole("status")).toHaveText(ar.saved);
+  await expect(
+    page.getByRole("status").filter({ hasText: ar.saved }),
+  ).toHaveText(ar.saved);
   await page.reload();
-  await expect(daily.getByLabel(t.time)).toHaveValue("21:45");
+  await expect(daily.getByLabel(t.time)).toHaveValue(time);
   const saved = await db.setting.findUnique({
     where: { key: "reportSchedule" },
   });
   expect(saved?.value).toMatchObject({
-    daily: { enabled: true, time: "21:45", recipients: [recipient] },
+    daily: { enabled: true, time, recipients: [recipient] },
   });
+  expect((await (await tick()).json()).results).toContainEqual(
+    expect.objectContaining({ type: "daily", status: "sent" }),
+  );
+  const backup = await request.get(cron, { headers: { authorization } });
+  expect((await backup.json()).results).toContainEqual(
+    expect.objectContaining({ type: "daily", status: "skipped" }),
+  );
   await daily.getByRole("button", { name: t.test }).click();
-  await expect(page.getByRole("status")).toHaveText(t.tested, {
-    timeout: 15000,
-  });
+  await expect(
+    page.getByRole("status").filter({ hasText: t.tested }),
+  ).toHaveText(t.tested, { timeout: 15000 });
   await expect
     .poll(async () => {
       const res = await request.get("http://127.0.0.1:8025/api/v2/search", {
@@ -65,7 +85,7 @@ test("owner saves a Cairo schedule and sends a report to MailHog", async ({
       });
       return (await res.json()).total;
     })
-    .toBeGreaterThan(0);
+    .toBe(2);
   await page.getByRole("main").getByRole("link", { name: t.dashboard }).click();
   await page.waitForURL("**/dashboard", { timeout: 30000 });
   await expect(page.getByRole("heading", { name: t.summary })).toBeVisible();

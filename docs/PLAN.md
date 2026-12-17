@@ -139,7 +139,7 @@ Every request from the keeper, admin or owner goes through the API; the API alon
 - **Frontend:** mobile-first PWA with Tailwind and Arabic RTL layout, installable on the phone's home screen, using the browser's microphone recording.
 - **AI:** a speech-to-text API that supports Egyptian Arabic, then an LLM with structured JSON output checked against the Zod schema and your product list.
 - **PDF:** your template rebuilt as an HTML page with an embedded Arabic font, rendered to PDF with headless Chromium (Playwright) for exact RTL shaping and layout.
-- **Scheduled reports:** an hourly GitHub Actions call to a protected `/api/cron/reports` endpoint, with `ReportLog` rows making each period idempotent, and email sent through Resend or Nodemailer.
+- **Scheduled reports** use a per-minute Netlify timer and an hourly GitHub Actions fallback. The protected `/api/cron/reports` endpoint checks the owner's Cairo schedule and claims each period in `ReportLog` before sending through Resend or Nodemailer.
 - **Hosting:** Netlify Free for the Next.js app, Neon Free PostgreSQL for data and issued PDF bytes, and Cloudflare Browser Run for PDF rendering, with nightly database backups. See `docs/FREE_CLOUD_DEPLOYMENT.md`.
 
 **Making the project easy for an AI coding agent (Codex)**

@@ -42,14 +42,17 @@ export function reportPeriod(type: Frequency, now = new Date()): Range {
   const to = shift(day.slice(0, 8) + "01", -1);
   return { from: to.slice(0, 8) + "01", to };
 }
+const clock = new Intl.DateTimeFormat("en-GB", {
+  timeZone: zone,
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+export const cairoTime = (instant: Date) => clock.format(instant);
+
 // A catch-up job may be created after midnight. Resolve its latest due local date.
 export function scheduledDay(type: Frequency, s: Schedule, instant: Date) {
-  const time = new Intl.DateTimeFormat("en-GB", {
-    timeZone: zone,
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).format(instant);
+  const time = cairoTime(instant);
   let day = cairoDay(instant);
   if (time < s[type].time) day = shift(day, -1);
   while (

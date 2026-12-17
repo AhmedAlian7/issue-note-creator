@@ -77,7 +77,7 @@ Never point `DATABASE_URL_TEST` at Neon: the test runner runs `CREATE DATABASE` 
 
 ## Deploy for free
 
-`docs/FREE_CLOUD_DEPLOYMENT.md` explains the $0 hosting setup: Netlify Free for the app, Neon Free PostgreSQL for data and PDFs, Cloudflare Browser Run for PDF rendering, Resend Free for report email, and GitHub Actions for the hourly report cron and nightly backup. It lists verified free-tier limits, required environment variables, migration steps, rollback and a feature checklist.
+`docs/FREE_CLOUD_DEPLOYMENT.md` explains the $0 hosting setup with Netlify Free for the app and report timer, Neon Free PostgreSQL for data and PDFs, Cloudflare Browser Run for PDF rendering, Resend Free for report email, and GitHub Actions for fallback report checks and nightly backups. It lists verified free-tier limits, required environment variables, migration steps, rollback and a feature checklist.
 
 ## Voice drafts
 

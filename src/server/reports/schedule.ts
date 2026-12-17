@@ -1,7 +1,7 @@
 import { frequencies, type Frequency } from "@/lib/report-config";
 import { getSchedule } from "../settings";
 import { failedReports, retryReport, sendReport } from "./delivery";
-import { scheduledDay } from "./period";
+import { cairoTime, scheduledDay } from "./period";
 
 export type ReportRun = {
   type: Frequency;
@@ -10,8 +10,17 @@ export type ReportRun = {
   error?: string;
 };
 
-// GitHub Actions calls this hourly. ReportLog makes each period idempotent, so
-// a retry, a duplicate workflow run, or a manual invocation cannot send twice.
+// Give a missed tick another chance the next minute. The half-hourly sweep
+// catches longer outages, skipped DST times and pending confirmation emails.
+export function shouldCheckReports(now: Date, times: string[]) {
+  return (
+    now.getUTCMinutes() % 30 === 0 ||
+    times.includes(cairoTime(now)) ||
+    times.includes(cairoTime(new Date(now.getTime() - 60_000)))
+  );
+}
+
+// ReportLog makes overlapping timers and manual invocations idempotent.
 export async function runDueReports(now = new Date()): Promise<ReportRun[]> {
   const schedule = await getSchedule();
   const results: ReportRun[] = [];

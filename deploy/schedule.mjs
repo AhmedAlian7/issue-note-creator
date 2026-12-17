@@ -4,7 +4,10 @@ while (true) {
   try {
     const response = await fetch("http://app:3000/api/cron/reports", {
       method: "POST",
-      headers: { Authorization: "Bearer " + process.env.CRON_SECRET },
+      headers: {
+        Authorization: "Bearer " + process.env.CRON_SECRET,
+        "X-Report-Timer": "minute",
+      },
       signal: AbortSignal.timeout(180_000),
     });
     if (!response.ok) throw new Error("HTTP " + response.status);
@@ -15,7 +18,6 @@ while (true) {
         time: new Date().toISOString(),
       }),
     );
-    await sleep(3_600_000);
   } catch (error) {
     console.error(
       JSON.stringify({
@@ -24,6 +26,6 @@ while (true) {
         errorType: error.name,
       }),
     );
-    await sleep(60_000);
   }
+  await sleep(60_000 - (Date.now() % 60_000));
 }

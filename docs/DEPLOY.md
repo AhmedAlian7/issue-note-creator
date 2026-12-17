@@ -80,7 +80,7 @@ printf '%s\n' "$owner_pin" | dc run --rm -T \
 unset owner_pin
 ```
 
-Open `https://YOUR_DOMAIN/login`. Sign in as owner, add customers and products, then create the keeper and admin accounts with their own PINs. Enable any reports and the optional confirmation email under **إعدادات النظام**. The report container checks schedules hourly.
+Open `https://YOUR_DOMAIN/login`. Sign in as owner, add customers and products, then create the keeper and admin accounts with their own PINs. Enable any reports and the optional confirmation email under **إعدادات النظام**. The report container checks the Cairo schedule at each minute boundary. Restart it with `dc restart reports` after updating `deploy/schedule.mjs`.
 
 To check application readiness without copying the monitor secret to the terminal, run the same probe as Compose.
 

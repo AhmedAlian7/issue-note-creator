@@ -12,7 +12,7 @@ automatically: every step is manual and reversible.
 | Database and PDFs   | Neon Free PostgreSQL     | Managed Postgres. Issued PDFs are stored as bytes in `PdfDocument`.      |
 | PDF rendering       | Cloudflare Browser Run   | Renders the Arabic HTML template to PDF through a REST endpoint.        |
 | Report email        | Resend Free              | Transactional email API. SMTP remains available as a fallback.          |
-| Scheduled reports   | GitHub Actions           | Hourly call to the protected `/api/cron/reports` endpoint.              |
+| Scheduled reports   | Netlify Scheduled Functions | A minute timer calls `/api/cron/reports`. GitHub Actions provides an hourly fallback. |
 | Backups             | GitHub Actions           | Nightly `pg_dump` artifact, kept for 14 days.                           |
 
 The request flow for an issued note is:
@@ -51,7 +51,7 @@ on them, because vendors change plans.
   render, and Netlify stops a function at 60 seconds too.
 - **Resend:** the schedule defaults to one report per period, so three reports
   per day at most, each with one recipient address per person in BCC.
-- **GitHub Actions:** the hourly cron and the nightly backup are the only
+- **GitHub Actions:** the hourly fallback and the nightly backup are the only
   scheduled jobs. If the repository is private, keep an eye on the billing page;
   scheduled workflows also stop after 60 days without repository activity.
 
@@ -68,8 +68,9 @@ on them, because vendors change plans.
   one, use the Resend test sender only for your own address, or keep SMTP.
 - **Netlify Free credits are not overage-billed**, because no payment method is
   attached. When the credits are used, the site is limited until the next cycle.
-- **The `pg-boss` worker is gone.** Reports now depend on the GitHub Actions
-  cron. If that workflow is disabled, no scheduled report is sent.
+- **Report timing** depends on the published Netlify function. GitHub can
+  [delay or drop scheduled runs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+  Use the workflow for recovery if the timer is unavailable.
 - **No PWA manifest or service worker exists in the repository.** The app is
   usable on a phone through the browser and HTTPS, but it cannot be installed
   as an offline app. Adding that is separate work.
@@ -103,7 +104,7 @@ every secret as a secret value.
 | `CLOUDFLARE_API_TOKEN`  | Yes      | Token with the Browser Rendering permission.                           |
 | `RESEND_API_KEY`        | Yes      | Resend API key.                                                        |
 | `MAIL_FROM`             | Yes      | Verified sender, for example `warehouse@your-domain.com`.               |
-| `CRON_SECRET`           | Yes      | Random string. The cron workflow sends it as a bearer token.            |
+| `CRON_SECRET`           | Yes      | Random bearer token shared by the Netlify timer, app and GitHub fallback. |
 | `GROQ_API_KEY`          | For voice| Groq key used by transcription and parsing.                            |
 | `TRANSCRIBE_MODEL`      | For voice| `whisper-large-v3`.                                                    |
 | `PARSE_MODEL`           | For voice| `openai/gpt-oss-120b`.                                                 |
@@ -271,17 +272,29 @@ Walk through this list on a phone and on a desktop:
 
 ## Scheduled reports
 
-The GitHub Actions workflow calls the endpoint every hour at minute 7. The
-endpoint reads the saved schedule in `Africa/Cairo`, sends what is due, and
-records the period in `ReportLog` so a second call cannot send the same report.
+Publish the production deploy with `APP_BASE_URL` set to the canonical HTTPS
+origin and `CRON_SECRET` available to Functions. In Netlify, check that
+`report-timer` appears under Functions with schedule `* * * * *`. Only
+[published deploys](https://docs.netlify.com/build/functions/scheduled-functions/)
+run automatically. The logs show the UTC check time and report statuses for
+full checks. The timer calls the app once per minute, about 43,200 calls in
+30 days. Monitor function usage and request credits.
+
+The endpoint checks saved `Africa/Cairo` times, including daylight saving.
+Only the enabled clock times are cached to let Neon suspend. Saving the schedule
+on the site expires this cache. Each half hour the app refreshes it and checks
+for missed reports and pending email retries. It also checks at the scheduled
+minute and again one minute later. A full check reads current settings and uses
+`ReportLog` to prevent duplicate delivery. GitHub requests a full check at
+minute 7 of each hour as a fallback. Email delivery can follow the check by
+several seconds or longer depending on the provider.
 
 - Daily and weekly reports run on the configured time and weekday.
 - Monthly reports run on the configured day. A day that does not exist in a
   given month, such as 31 in April, is skipped for that month; pick a day from 1
   to 28 if every month must send.
-- Failed sends are retried after ten minutes, up to five attempts per run.
-- The endpoint returns `503` when `CRON_SECRET` is unset and `401` for a wrong
-  token, so an unauthenticated caller cannot trigger email.
+- Definite failures can be retried. Inspect uncertain deliveries before resending.
+- The endpoint returns `401` for an unset or incorrect bearer secret.
 
 To test by hand:
 
@@ -310,7 +323,7 @@ The deployment is additive, so rolling back is safe:
    **Publish deploy**. The site returns to the old build in seconds.
 2. If the database change is the problem, restore the pre-migration dump into a
    new Neon branch and repoint `DATABASE_URL`.
-3. To stop scheduled email, disable the **Scheduled reports** workflow in GitHub.
+3. To stop scheduled reports, disable each frequency in the app settings and save.
 4. To go back to local hosting, set `PDF_STORAGE_DIR` again and run the app with
    Docker Compose. The `PdfDocument` rows stay in the database and are ignored by
    the filesystem driver; the old `pdfPath` files are untouched.
@@ -340,7 +353,7 @@ until the new site has run for a full week.
 | Symptom                                   | Cause and fix                                                                 |
 | ----------------------------------------- | ----------------------------------------------------------------------------- |
 | Note confirmation fails with `429`        | Cloudflare daily browser limit reached. Wait for the next UTC day.            |
-| `CRON_SECRET is not configured` (503)     | Add `CRON_SECRET` in Netlify, then redeploy so the function sees it.           |
+| Timer is missing or reports a configuration error | Check the published deploy and Functions access to `APP_BASE_URL` and `CRON_SECRET`, then redeploy. |
 | Cron returns `401`                        | The GitHub secret and the Netlify value differ. Copy the same string to both.  |
 | PDF download is 404 after migration       | The file was never copied. Run `pnpm db:migrate-pdfs` with `PDF_STORAGE_DIR`.  |
 | Report email not delivered                | Check Resend domain verification and the 100/day quota. `MAIL_FROM` must match a verified sender. |
