@@ -386,12 +386,11 @@ export function Editor({
   }
   const search = normalizeArabic(query);
   const showPicker = pickerOpen && !adding;
-  const matches = showPicker
-    ? products.filter(
-        (p) =>
-          p.active && productSearchNames(p).some((v) => v.includes(search)),
-      )
-    : [];
+  const searchProducts = () =>
+    products.filter(
+      (p) => p.active && productSearchNames(p).some((v) => v.includes(search)),
+    );
+  const matches = showPicker ? searchProducts() : [];
   const exactMatch = matches.some((p) =>
     productSearchNames(p).includes(search),
   );
@@ -590,12 +589,18 @@ export function Editor({
                           e.preventDefault();
                           setPickerOpen(true);
                           setAdding(false);
-                          if (!matches.length) return;
+                          const candidates = showPicker
+                            ? matches
+                            : searchProducts();
+                          if (!candidates.length) return;
                           const next =
                             e.key === "ArrowDown"
-                              ? Math.min(activeOption + 1, matches.length - 1)
+                              ? Math.min(
+                                  activeOption + 1,
+                                  candidates.length - 1,
+                                )
                               : activeOption < 0
-                                ? matches.length - 1
+                                ? candidates.length - 1
                                 : Math.max(0, activeOption - 1);
                           setActiveOption(next);
                           requestAnimationFrame(() =>
