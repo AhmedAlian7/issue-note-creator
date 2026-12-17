@@ -58,6 +58,9 @@ export async function compareNote(
     name,
     await renderNotePdf(name === "Template" ? null : sample),
     previews,
+    // The Word exports still print the old contact text after the website.
+    // This rectangle is measured in pixels at the comparison DPI.
+    { x: 320, y: 1706, width: 324, height: 25 },
   );
 }
 
@@ -65,6 +68,7 @@ export async function compareRaster(
   name: string,
   pdf: Buffer,
   previews = false,
+  ignored?: { x: number; y: number; width: number; height: number },
 ) {
   const dir = "tests/output/" + name;
   await mkdir(dir, { recursive: true });
@@ -92,9 +96,15 @@ export async function compareRaster(
         actual.height,
     );
   const diff = new PNG({ width, height });
+  const compared = ignored ? new PNG({ width, height }) : actual;
+  if (ignored) {
+    actual.data.copy(compared.data);
+    const { x, y, width, height } = ignored;
+    PNG.bitblt(expected, compared, x, y, width, height, x, y);
+  }
   const pixels = pixelmatch(
     expected.data,
-    actual.data,
+    compared.data,
     diff.data,
     width,
     height,

@@ -1,12 +1,27 @@
 import { expect, it, vi } from "vitest";
 import { PDFDocument } from "pdf-lib";
 import { rendererName, renderNotePdf } from "../../src/pdf/render-note-pdf";
+import { noteTemplate } from "../../src/pdf/note-template";
 import { sample } from "../../scripts/pdf-sample-data";
 import { compareNote, hasPoppler } from "../../scripts/pdf-comparison";
 
 // The pixel comparison needs Poppler. CI installs it; a bare Windows machine
 // still verifies page geometry with the structural test below.
 const poppler = hasPoppler();
+
+it("omits the phone by default and prints it when configured", () => {
+  expect(noteTemplate(sample, false)).toContain(
+    'italianfurniture-eg.com</tspan><tspan x="154.70">| Cairo, Egypt',
+  );
+
+  const company = { website: "example.com", phone: " ", city: "Cairo, Egypt" };
+  expect(noteTemplate({ ...sample, company }, false)).toContain(
+    "example.com | Cairo, Egypt",
+  );
+  expect(
+    noteTemplate({ ...sample, company: { ...company, phone: "12345" } }, false),
+  ).toContain("example.com | 12345 | Cairo, Egypt");
+});
 
 it("uses Cloudflare on Netlify even if Playwright is configured", () => {
   vi.stubEnv("PDF_RENDERER", "playwright");

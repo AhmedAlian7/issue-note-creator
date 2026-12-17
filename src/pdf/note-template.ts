@@ -214,8 +214,9 @@ function sheet(note: Note | null, index: number, total: number) {
       note?.number ? `<tspan fill="red">${note.number}</tspan>` : "",
     ) +
     meta(549.7, labels.customer, customer);
-  const contact=note?.company;
-  const custom=contact && (contact.website!==defaultCompany.website || contact.phone!==defaultCompany.phone || contact.city!==defaultCompany.city);
+  const { website, phone, city } = note?.company ?? defaultCompany;
+  const defaultWebsite = website === defaultCompany.website;
+  const details = escape([phone, city].filter(Boolean).join(" | "));
   const footer =
     textAt(
       36,
@@ -228,12 +229,12 @@ function sheet(note: Note | null, index: number, total: number) {
       36,
       828.12,
       11.04,
-      custom
-        ? escape([contact.website,contact.phone,contact.city].join(" | "))
-        : '<tspan font-weight="bold" fill="#467886">italianfurniture-eg.com</tspan><tspan x="154.70">| +20 101 347 8443 | Cairo, Egypt</tspan>',
-      custom?'data-fit="480"':"",
+      defaultWebsite
+        ? `<tspan font-weight="bold" fill="#467886">${escape(website)}</tspan><tspan x="154.70">| ${details}</tspan>`
+        : `${escape(website)} | ${details}`,
+      'data-fit="478"',
     ) +
-    (custom?"":box(36, 828.6, 116.42, 0.24, "#467886"));
+    (defaultWebsite ? box(36, 828.6, 116.42, 0.24, "#467886") : "");
   return `<section><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 595.32 841.92" fill="${ink}" font-family="Hacen,CambriaNote">
   <image href="${logo}" x="115.40" y="350.85" width="364.45" height="137.95" opacity=".06"/>
   <image href="${logo}" x="251.24" y="13.44" width="91.82" height="37.79" preserveAspectRatio="none"/>

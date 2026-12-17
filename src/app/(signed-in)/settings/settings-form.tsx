@@ -198,10 +198,10 @@ export function SettingsForm(props: {
         <p>{t.warning}</p>
         {(["website", "phone", "city"] as const).map((k) => (
           <label key={k}>
-            {k === "phone" ? ar.phone : t[k]}
+            {t[k]}
             <input
               name={k}
-              required
+              required={k !== "phone"}
               maxLength={k === "phone" ? 32 : 80}
               defaultValue={props.company[k]}
             />

@@ -29,11 +29,11 @@ export const defaultSchedule: Schedule = {
 const field = z.string().trim().min(1).max(80);
 export const company = z.strictObject({
   website: field,
-  phone: field.max(32),
+  phone: z.string().trim().max(32),
   city: field,
 });
 export const defaultCompany = {
   website: "italianfurniture-eg.com",
-  phone: "+20 101 347 8443",
+  phone: "",
   city: "Cairo, Egypt",
 };
