@@ -1,3 +1,5 @@
+> Shared catalog update, December 2026. Both designs use the same products, sets, aliases and optional piece pictures. Use displayName for printing. Switching designs preserves selected lines. Earlier catalog separation and rematching instructions are superseded.
+
 # English picture acceptance scenarios
 
 Use an isolated migrated database and fake AI and pictures. Run the browser cases once with Pixel 7 defaults and again with E2E_DESKTOP=1. The CARPITURE flow fixes the mobile width at 360 px. Give each case its own data. Never seed production. For raster checks install Poppler and use the untouched Word exports. See [results](EN-PICTURE-QA-REPORT.md) for what ran.

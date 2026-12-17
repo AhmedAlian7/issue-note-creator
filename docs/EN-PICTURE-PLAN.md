@@ -1,3 +1,5 @@
+> Shared catalog update, December 2026. Both designs use the same products, sets, aliases and optional piece pictures. Use displayName for printing. Switching designs preserves selected lines. Earlier catalog separation and rematching instructions are superseded.
+
 # English Picture Note – Plan and Codex Prompts
 
 Dec 13, 2026 · @Ahmed
