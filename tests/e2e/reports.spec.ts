@@ -75,7 +75,7 @@ test("owner saves a Cairo schedule and sends a report to MailHog", async ({
     data: { nameAr: "عميل اختبار لوحة الصرف" },
   });
   const product = await db.product.create({
-    data: { nameAr: "كرسي اختبار لوحة الصرف" },
+    data: { displayName: "كرسي اختبار لوحة الصرف" },
   });
   // PostgreSQL locks the lines as soon as a note is confirmed.
   async function issued(
@@ -119,7 +119,7 @@ test("owner saves a Cairo schedule and sends a report to MailHog", async ({
   await expect(page).toHaveURL(/from=2018-04-12/);
   await page
     .locator(".owner-insights")
-    .getByRole("link", { name: new RegExp(product.nameAr) })
+    .getByRole("link", { name: new RegExp(product.displayName) })
     .click();
   await expect(page).toHaveURL(new RegExp("productId=" + product.id));
   await expect(page.locator(".note-row")).toHaveCount(1);
@@ -189,8 +189,8 @@ test("owner saves a Cairo schedule and sends a report to MailHog", async ({
   await expect(page.getByRole("link", { name: t.excel })).toBeVisible();
   for (const label of [t.csv, t.excel]) {
     const href = await page
-      .getByRole("link", { name: label })
-      .getAttribute("href");
+      .getByRole("button", { name: label })
+      .getAttribute("data-export-url");
     const file = await page.request.get(href!);
     expect(file.status()).toBe(200);
     expect(file.headers()["content-disposition"]).toContain("attachment");

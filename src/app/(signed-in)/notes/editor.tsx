@@ -9,7 +9,8 @@ import {
 } from "react";
 import Link from "@/app/brand/pending-link";
 import { useRouter } from "next/navigation";
-import { PendingIndicator } from "@/app/brand/pending-indicator";
+import { ActionButton, InlineFeedback } from "@/app/brand/submit-button";
+import { CatalogForm } from "@/app/catalog-forms";
 import { ar } from "@/lib/i18n";
 import { noteInput } from "@/lib/inputs";
 import { parseNumericQuantity } from "@/lib/quantity";
@@ -50,9 +51,7 @@ function noteFields(value: Draft) {
         sourceSetId,
         setGroupId,
       }) => ({
-        ...(value.template === "ENGLISH_PICTURE" && sourceSetId
-          ? { sourceSetId, setGroupId }
-          : {}),
+        ...(sourceSetId ? { sourceSetId, setGroupId } : {}),
         productId,
         quantity,
         recipientName,
@@ -65,6 +64,7 @@ function noteFields(value: Draft) {
 type Props = {
   customers: Item[];
   products: Product[];
+  picturesAvailable?: boolean;
   limits?: { green: number; yellow: number };
   initial: Draft;
   noteId?: string;
@@ -79,7 +79,7 @@ type Props = {
 export function Editor({
   customers,
   products: catalog,
-  limits,
+  picturesAvailable,
   initial,
   noteId,
   updatedAt,
@@ -103,28 +103,25 @@ export function Editor({
                 ?.defaultTemplate ?? "ARABIC_STANDARD",
           },
     ),
-    [allProducts, setProducts] = useState(catalog);
+    [products, setProducts] = useState(catalog);
   const template = data.template ?? "ARABIC_STANDARD";
   const english = template === "ENGLISH_PICTURE";
-  const products = allProducts.filter(
-    (p) => (p.catalog ?? "ARABIC_STANDARD") === template,
-  );
+
   const dialog = useRef<HTMLDialogElement>(null);
   const [preview, setPreview] = useState<string>();
 
   const [savedData, setSavedData] = useState(data);
   const original = useRef(data);
   const [summary, setSummary] = useState(false),
-    [working, setBusy] = useState(false),
+    [working, setBusy] = useState<"draft" | "issue" | "review" | null>(null),
     [message, setMessage] = useState("");
   const [number, setNumber] = useState<number>();
   const [nextNumber, setNextNumber] = useState<number>();
   const [verifyIssue, setVerifyIssue] = useState<string>();
   const [hasDraftUrl, setHasDraftUrl] = useState(false);
-  const busy = working || navigating;
+  const busy = !!working || navigating;
   const [query, setQuery] = useState(""),
     [adding, setAdding] = useState(false),
-    [newName, setNewName] = useState(""),
     [reason, setReason] = useState("");
   const [pickerOpen, setPickerOpen] = useState(false);
   const [activeOption, setActiveOption] = useState(-1);
@@ -137,7 +134,7 @@ export function Editor({
   const picker = useRef<HTMLInputElement>(null);
   const options = useRef<HTMLDivElement>(null);
   const optionsId = useId();
-  const productNameInput = useRef<HTMLInputElement>(null);
+  const productNameInput = useRef<HTMLDivElement>(null);
   const mounted = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const customer = useRef<HTMLSelectElement>(null);
@@ -226,22 +223,8 @@ export function Editor({
     const timer = setTimeout(() => setRemoved(undefined), 5000);
     return () => clearTimeout(timer);
   }, [removed]);
-  function chooseTemplate(next: typeof template, customerId = data.customerId) {
-    setData(
-      switchTemplate(
-        { ...data, customerId, template },
-        next,
-        allProducts,
-        limits,
-      ),
-    );
-    setRemoved(undefined);
-    setPendingSet(undefined);
-    setReplacing(null);
-    setQuery("");
-    setAdding(false);
-    closePicker();
-    setMessage("");
+  function chooseTemplate(next: typeof template) {
+    setData((d) => switchTemplate(d, next));
   }
   function changeLine(key: string, patch: Partial<Line>) {
     setData((d) => ({
@@ -263,12 +246,9 @@ export function Editor({
       closePicker();
       return;
     }
-    const parents = english
-      ? products.filter(
-          (p) =>
-            p.active && p.components?.some((c) => c.piece.id === productId),
-        )
-      : [];
+    const parents = products.filter(
+      (p) => p.active && p.components?.some((c) => c.piece.id === productId),
+    );
     const origin = source ?? (parents.length === 1 ? parents[0].id : undefined);
     const selected: Line = line
       ? {
@@ -283,7 +263,7 @@ export function Editor({
           remarks: t.defaultRemarks,
           redRemark: false,
         };
-    if (english) {
+    {
       selected.sourceSetId = origin;
       selected.setGroupId = origin
         ? origin === line?.sourceSetId
@@ -295,7 +275,7 @@ export function Editor({
         selected.spokenText = product?.nameAr;
         selected.candidates = parents.map((s) => ({
           id: productId,
-          nameAr: formatItemText(s.nameEn!, product?.nameEn ?? null, null),
+          nameAr: formatItemText(s.nameAr, product?.nameAr ?? null, null),
           sourceSetId: s.id,
           score: 1,
         }));
@@ -325,7 +305,7 @@ export function Editor({
         void fetch("/api/products/" + productId + "/aliases", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ alias: line.spokenText, catalog: template }),
+          body: JSON.stringify({ alias: line.spokenText }),
         })
           .then((res) => {
             if (!res.ok) setMessage(f.aliasFailed);
@@ -350,12 +330,13 @@ export function Editor({
     ];
     setData({ ...data, lines: rows });
   }
-  function run(fn: () => Promise<void>) {
-    setBusy(true);
+  function run(key: NonNullable<typeof working>, fn: () => Promise<void>) {
+    if (busy) return;
+    setBusy(key);
     setMessage("");
     void fn()
       .catch((e) => setMessage(e instanceof Error ? e.message : t.error))
-      .finally(() => setBusy(false));
+      .finally(() => setBusy(null));
   }
   function switchReview(next: boolean) {
     setSummary(next);
@@ -398,9 +379,8 @@ export function Editor({
   const name = (productId: string | null, sourceSetId?: string | null) => {
     const product = byId.get(productId ?? "");
     const set = english && sourceSetId ? byId.get(sourceSetId) : undefined;
-    if (set?.nameEn && product?.nameEn)
-      return formatItemText(set.nameEn, product.nameEn, null);
-    return (english && product?.nameEn) || product?.nameAr;
+    if (set && product) return formatItemText(set.nameAr, product.nameAr, null);
+    return product?.nameAr;
   };
   const blocker = blockers(data);
   const rows = data.lines.map((line, index) => ({ line, index }));
@@ -410,7 +390,6 @@ export function Editor({
     line.level === "RED" ||
     line.quantity <= 0;
   const flagged = rows.filter(({ line }) => needsAttention(line));
-  const verified = rows.filter(({ line }) => !needsAttention(line));
   const canSaveDraft =
     !!userId || (online && noteInput.safeParse(noteFields(data)).success);
   const Container = voice ? "section" : "main";
@@ -420,6 +399,20 @@ export function Editor({
         <h1 ref={heading} tabIndex={-1}>
           {summary ? t.summary : amend ? t.supersede : t.editor}
         </h1>
+        {!amend && canConfirm && (
+          <p className="save-status" role="status">
+            {message === t.waiting
+              ? ar.pending.save
+              : message && message !== ar.saved && message !== t.savedOnDevice
+                ? message
+                : savedData !== data
+                  ? online
+                    ? ar.pending.unsaved
+                    : ar.pending.wait
+                  : message}
+          </p>
+        )}
+        {amend && message && <p role="alert">{message}</p>}
         {!online && <p role="status">{ar.pwa.offline}</p>}
       </header>
       <fieldset disabled={busy} className="fields">
@@ -431,13 +424,18 @@ export function Editor({
                 <select
                   ref={customer}
                   value={data.customerId ?? ""}
-                  onChange={(e) =>
-                    chooseTemplate(
-                      customers.find((c) => c.id === e.target.value)
-                        ?.defaultTemplate ?? "ARABIC_STANDARD",
-                      e.target.value || null,
-                    )
-                  }
+                  onChange={(e) => {
+                    const customerId = e.target.value || null;
+                    setData({
+                      ...data,
+                      customerId,
+                      template:
+                        !data.customerId && !data.lines.length
+                          ? (customers.find((c) => c.id === customerId)
+                              ?.defaultTemplate ?? template)
+                          : template,
+                    });
+                  }}
                 >
                   <option value="">{t.choose}</option>
                   {customers
@@ -449,44 +447,51 @@ export function Editor({
                     ))}
                 </select>
               </label>
-              <div className="template-choice">
-                <span className="template-badge" aria-live="polite">
-                  {ar.templates[template]}
-                </span>
+              <fieldset className="template-choice">
+                <legend>{ar.template}</legend>
+                {(["ARABIC_STANDARD", "ENGLISH_PICTURE"] as const).map(
+                  (key) => (
+                    <button
+                      type="button"
+                      key={key}
+                      aria-pressed={template === key}
+                      onClick={() => chooseTemplate(key)}
+                    >
+                      {ar.templates[key]}
+                    </button>
+                  ),
+                )}
+                <small>{ar.designHelp}</small>
+              </fieldset>
+            </div>
+            <div className="editor-content">
+              {data.lines.length > 0 && (
+                <h2 className="ledger-heading">
+                  {ar.issueUi.items} · {data.lines.length}
+                </h2>
+              )}
+              {flagged.length > 0 && (
                 <button
                   type="button"
                   className="secondary"
                   onClick={() =>
-                    chooseTemplate(
-                      english ? "ARABIC_STANDARD" : "ENGLISH_PICTURE",
-                    )
+                    document
+                      .getElementById("line-" + flagged[0].line.key)
+                      ?.focus()
                   }
                 >
-                  {ar.pictureNote.change}
+                  {ar.issueUi.attention} · {flagged.length}
                 </button>
-              </div>
-            </div>
-            <div className="editor-content">
-              {[...flagged, ...verified].map(({ line, index: i }, position) => (
+              )}
+              {rows.map(({ line, index: i }) => (
                 <div className="review-entry" key={line.key}>
-                  {(position === 0 || position === flagged.length) && (
-                    <h2 className="ledger-heading">
-                      {position < flagged.length
-                        ? ar.issueUi.attention
-                        : ar.issueUi.items}
-                      <bdi className="ledger-count">
-                        {position < flagged.length
-                          ? flagged.length
-                          : verified.length}
-                      </bdi>
-                    </h2>
-                  )}
-                  {english &&
-                    line.setGroupId &&
+                  {line.setGroupId &&
                     line.sourceSetId &&
+                    byId.has(line.sourceSetId) &&
                     data.lines.find((l) => l.setGroupId === line.setGroupId) ===
                       line && (
                       <SetHeader
+                        showRecipient={english}
                         lines={data.lines}
                         group={line.setGroupId}
                         set={byId.get(line.sourceSetId)!}
@@ -519,10 +524,11 @@ export function Editor({
                     onCreate={() => {
                       setReplacing(line.key);
                       setQuery(line.spokenText ?? "");
-                      setNewName(english ? "" : (line.spokenText ?? ""));
                       setAdding(true);
                       requestAnimationFrame(() =>
-                        productNameInput.current?.focus(),
+                        productNameInput.current
+                          ?.querySelector("input")
+                          ?.focus(),
                       );
                     }}
                     onMove={(direction) => move(i, direction)}
@@ -649,11 +655,12 @@ export function Editor({
                       {search && !exactMatch && (
                         <button
                           onClick={() => {
-                            setNewName(english ? "" : query.trim());
                             setAdding(true);
                             closePicker();
                             requestAnimationFrame(() =>
-                              productNameInput.current?.focus(),
+                              productNameInput.current
+                                ?.querySelector("input")
+                                ?.focus(),
                             );
                           }}
                         >
@@ -700,88 +707,33 @@ export function Editor({
                   </div>
                 )}
                 {adding && (
-                  <div className="fields">
-                    <label>
-                      {english ? ar.printName : ar.name}
-                      <input
-                        dir={english ? "ltr" : undefined}
-                        ref={productNameInput}
-                        maxLength={180}
-                        value={newName}
-                        onChange={(e) => setNewName(e.target.value)}
-                      />
-                    </label>
-                    {english && (
-                      <button
-                        className="secondary"
-                        disabled={!online || !query.trim()}
-                        onClick={() =>
-                          run(async () => {
-                            try {
-                              const { nameEn } = await command({
-                                action: "suggestPrintName",
-                                spokenText: query.trim(),
-                              });
-                              setNewName(nameEn);
-                            } catch {
-                              setMessage(ar.pictureNote.manual);
-                            }
-                          })
-                        }
-                      >
-                        {ar.pictureNote.suggest}
-                      </button>
-                    )}
-                    <button
-                      disabled={
-                        !online ||
-                        !newName.trim() ||
-                        (english &&
-                          (!/[a-z]/i.test(newName) ||
-                            !query.trim() ||
-                            query.trim().length > 180))
-                      }
-                      onClick={() =>
-                        run(async () => {
-                          const nameAr = english
-                            ? query.trim()
-                            : newName.trim();
-                          const nameEn = english ? newName.trim() : null;
-                          const { id } = await command(
-                            english
-                              ? {
-                                  action: "pictureProduct",
-                                  spokenText: nameAr,
-                                  nameEn,
-                                }
-                              : {
-                                  action: "catalog",
-                                  command: {
-                                    kind: "product",
-                                    fields: { nameAr, aliases: [] },
-                                  },
-                                },
-                          );
-                          setProducts((p) => [
-                            ...p,
-                            {
-                              id,
-                              nameAr,
-                              nameEn,
-                              catalog: template,
-                              active: true,
-                              aliases: english ? [nameAr] : [],
-                            },
-                          ]);
-                          select(id, replacing, false);
-                        })
-                      }
-                    >
-                      {ar.save}
-                    </button>
+                  <div ref={productNameInput}>
+                    <CatalogForm
+                      entity="product"
+                      initialName={query.trim()}
+                      available={picturesAvailable}
+                      existing={products.map((p) => ({
+                        id: p.id,
+                        displayName: p.nameAr,
+                        aliases: p.aliases,
+                      }))}
+                      onCreated={(p) => {
+                        setProducts((prev) => [
+                          ...prev,
+                          {
+                            id: p.id,
+                            nameAr: p.displayName,
+                            thumbnail: p.thumbnail,
+                            active: true,
+                            aliases: p.aliases ?? [],
+                          },
+                        ]);
+                        select(p.id, replacing, false);
+                      }}
+                    />
                   </div>
                 )}
-                {replacing && (
+                {(adding || replacing) && (
                   <button
                     className="secondary"
                     onClick={() => {
@@ -795,7 +747,7 @@ export function Editor({
                   </button>
                 )}
               </section>
-              {(voice || english) && (
+              {canConfirm && (
                 <SpeechTools
                   draft={data}
                   update={(next) => {
@@ -852,14 +804,15 @@ export function Editor({
             />
           </label>
         )}
-        {english && (
+        {online && (
           <button
+            type="button"
             className="secondary"
             disabled={!online || !!blocker}
             onClick={() => {
               setPreview(
                 JSON.stringify({
-                  action: "previewPicture",
+                  action: "preview",
                   fields: { ...noteFields(data), template },
                 }),
               );
@@ -872,7 +825,9 @@ export function Editor({
         <div className="note-actions">
           {summary ? (
             <>
-              <button
+              <ActionButton
+                busy={working === "issue" || navigating}
+                pendingLabel={ar.pending.issue}
                 disabled={
                   !online ||
                   !!verifyIssue ||
@@ -881,10 +836,10 @@ export function Editor({
                     nextNumber !== undefined &&
                     number <= nextNumber)
                 }
-                onClick={() => run(issue)}
+                onClick={() => run("issue", issue)}
               >
                 {amend ? t.supersede : t.confirm}
-              </button>
+              </ActionButton>
               {verifyIssue ? (
                 <a className="shortcut-link" href={"/notes/" + verifyIssue}>
                   {ar.issueUi.checkStatus}
@@ -902,13 +857,15 @@ export function Editor({
             (canConfirm || amend) && (
               <>
                 {!amend && (
-                  <button
+                  <ActionButton
+                    busy={working === "draft"}
+                    pendingLabel={ar.pending.draft}
                     className="secondary"
                     disabled={!canSaveDraft}
-                    onClick={() => run(() => save(data, true))}
+                    onClick={() => run("draft", () => save(data, true))}
                   >
                     {t.saveDraft}
-                  </button>
+                  </ActionButton>
                 )}
                 {blocker && (
                   <div className="review-blocker" id="review-blocker">
@@ -928,11 +885,13 @@ export function Editor({
                     </button>
                   </div>
                 )}
-                <button
+                <ActionButton
+                  busy={working === "review"}
+                  pendingLabel={ar.pending.review}
                   disabled={!online || !!blocker}
                   aria-describedby={blocker ? "review-blocker" : undefined}
                   onClick={() =>
-                    run(async () => {
+                    run("review", async () => {
                       await save(data);
                       if (!amend) {
                         const { nextNumber } = await command({
@@ -947,13 +906,13 @@ export function Editor({
                   }
                 >
                   {t.summary}
-                </button>
+                </ActionButton>
               </>
             )
           )}
         </div>
       </fieldset>
-      {english && (
+      {
         <dialog
           ref={dialog}
           className="draft-preview"
@@ -966,17 +925,8 @@ export function Editor({
           </div>
           {preview && <PdfPreview preview={preview} filename="preview.pdf" />}
         </dialog>
-      )}
-      <p role="status" className={busy ? "navigation-progress" : undefined}>
-        {busy || message === t.waiting ? (
-          <PendingIndicator>{t.waiting}</PendingIndicator>
-        ) : (message === ar.saved || message === t.savedOnDevice) &&
-          savedData !== data ? (
-          ""
-        ) : (
-          message
-        )}
-      </p>
+      }
+      <InlineFeedback busy={busy} />
       {onBack && !hasDraftUrl ? (
         <button className="secondary" disabled={busy} onClick={onBack}>
           {ar.back}

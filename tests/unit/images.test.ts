@@ -27,10 +27,7 @@ async function setup() {
   });
   const product = await db.product.create({
     data: {
-      catalog: "ENGLISH_PICTURE",
-      nameAr: "اختبار",
-      nameEn: randomUUID(),
-      needsPicture: true,
+      displayName: randomUUID(),
     },
   });
   const store = new FakeImageStore();
@@ -51,6 +48,35 @@ async function setup() {
   }
   return { actor, product, store, bytes, input, upload };
 }
+it("permits initial photos only on the keeper's own recent registration", async () => {
+  const { actor, product, store, input, bytes } = await setup();
+  const keeper = { ...actor, role: "KEEPER" as const };
+  await db.product.update({
+    where: { id: product.id },
+    data: { registeredById: keeper.id, needsReview: true },
+  });
+  const sign = () => signUpload(keeper, product.id, input, store);
+  const signed = await sign();
+  const ticket = await db.imageUpload.findUniqueOrThrow({
+    where: { publicId: signed.publicId },
+  });
+  const image = await store.upload(ticket, bytes);
+  const rows = await confirmUpload(
+    keeper,
+    product.id,
+    { publicId: image.public_id, version: image.version },
+    store,
+  );
+  expect(rows).toHaveLength(1);
+  await expect(
+    signUpload(keeper, product.id, { ...input, replaceId: rows[0].id }, store),
+  ).rejects.toBeInstanceOf(Denied);
+  await db.product.update({
+    where: { id: product.id },
+    data: { registeredAt: new Date(0) },
+  });
+  await expect(sign()).rejects.toBeInstanceOf(Denied);
+});
 it("limits signatures by role, product, file type, bytes and rate, and sniffs the original", async () => {
   const { actor, product, store, bytes, input } = await setup();
   const sign = (data: unknown) => signUpload(actor, product.id, data, store);
@@ -147,9 +173,8 @@ it("serializes competing confirmations and audits reorder, replacement and delet
     await db.productImage.count({ where: { productId: product.id } }),
   ).toBe(0);
   expect(
-    (await db.product.findUniqueOrThrow({ where: { id: product.id } }))
-      .needsPicture,
-  ).toBe(true);
+    await db.productImage.count({ where: { productId: product.id } }),
+  ).toBe(0);
   const audit = await db.auditLog.findMany({ where: { userId: actor.id } });
   expect(audit.map((row) => row.action)).toEqual(
     expect.arrayContaining([
@@ -234,8 +259,13 @@ it("caps parallel PDF downloads at four", async () => {
 });
 it("distinguishes ambiguous, normalized, mapped and unmatched names", () => {
   const products = [
-    { id: "1", nameEn: "Berlin – Seat", pictureFileName: "ABC.webp", count: 0 },
-    { id: "2", nameEn: "Berlin_Seat", pictureFileName: null, count: 0 },
+    {
+      id: "1",
+      displayName: "Berlin – Seat",
+      pictureFileName: "ABC.webp",
+      count: 0,
+    },
+    { id: "2", displayName: "Berlin_Seat", pictureFileName: null, count: 0 },
   ];
   expect(matchFile("berlin-seat.JPG", products)).toHaveLength(2);
   expect(matchFile("a b_c.PNG", products)).toEqual([products[0]]);
@@ -249,7 +279,9 @@ it("previews CSV safely and preserves aliases and unrelated products when updati
   expect(() => parseProducts("Chair,a\nCHAIR,b")).toThrow();
   const preview = await importProducts(actor, csv);
   expect(preview.rows[0].action).toBe("create");
-  expect(await db.product.count({ where: { nameEn: "Seat, large" } })).toBe(0);
+  expect(
+    await db.product.count({ where: { displayName: "Seat, large" } }),
+  ).toBe(0);
   await importProducts(actor, csv, preview.hash);
   await expect(importProducts(actor, csv, preview.hash)).rejects.toMatchObject({
     status: 409,
@@ -259,11 +291,10 @@ it("previews CSV safely and preserves aliases and unrelated products when updati
   expect(second.rows[0].action).toBe("update");
   await importProducts(actor, update, second.hash);
   expect(
-    await db.product.findFirst({ where: { nameEn: "Seat, large" } }),
+    await db.product.findFirst({ where: { displayName: "Seat, large" } }),
   ).toMatchObject({
     aliases: ["كرسي", "فوتيه", "مقعد"],
     pictureFileName: "seat.jpg",
-    catalog: "ENGLISH_PICTURE",
   });
   expect(
     await db.product.findUnique({ where: { id: product.id } }),

@@ -6,18 +6,18 @@ import Link from "@/app/brand/pending-link";
 import { Bulk } from "./bulk";
 export default async function Pictures() {
   const actor = await guard("product.manage");
-  const rows = await listCatalog(actor, "product", "", "ENGLISH_PICTURE");
+  const rows = await listCatalog(actor, "product", "");
   const products = rows.flatMap((p) =>
-    "nameEn" in p && p.nameEn && p.kind === "PIECE"
+    "displayName" in p && p.active && p.kind === "PIECE"
       ? [
           {
             id: p.id,
-            nameEn: p.nameEn,
+            displayName: p.displayName,
             printedNames: rows.flatMap((s) =>
               "components" in s &&
               s.active &&
               s.components.some((c) => c.pieceId === p.id)
-                ? [s.nameEn + " – " + p.nameEn]
+                ? [s.displayName + " – " + p.displayName]
                 : [],
             ),
             pictureFileName: p.pictureFileName,
@@ -30,10 +30,7 @@ export default async function Pictures() {
     <main className="desk management-desk">
       <header className="management-header">
         <h1>{ar.images.bulk}</h1>
-        <Link
-          className="shortcut-link"
-          href="/admin/products?catalog=ENGLISH_PICTURE"
-        >
+        <Link className="shortcut-link" href="/admin/products">
           {ar.products}
         </Link>
       </header>

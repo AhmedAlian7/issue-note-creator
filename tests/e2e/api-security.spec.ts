@@ -58,7 +58,7 @@ test("picture commands, both PDF modes and image administration enforce session 
   for (const action of [
     "previewPicture",
     "retryPictures",
-    "pictureProduct",
+    "preview",
     "suggestPrintName",
   ]) {
     const response = await request.post("/api/warehouse", {

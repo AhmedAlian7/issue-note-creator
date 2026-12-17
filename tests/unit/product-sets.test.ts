@@ -22,10 +22,14 @@ it("resolves each composition and reuses the stored pieces when an offline draft
   const customer = await db.customer.create({
     data: { nameAr: "عميل الأطقم" },
   });
-  const sofa = await db.product.create({ data: { nameAr: "أريكة الموكا" } });
-  const chair = await db.product.create({ data: { nameAr: "فوتيه الموكا" } });
+  const sofa = await db.product.create({
+    data: { displayName: "أريكة الموكا" },
+  });
+  const chair = await db.product.create({
+    data: { displayName: "فوتيه الموكا" },
+  });
   const mocha = {
-    nameAr: "أنتريه موكا",
+    displayName: "أنتريه موكا",
     aliases: ["طقم الموكا"],
     category: null,
     components: [
@@ -34,7 +38,7 @@ it("resolves each composition and reuses the stored pieces when an offline draft
     ],
   };
   const amber = {
-    nameAr: "أنتريه العنبر",
+    displayName: "أنتريه العنبر",
     aliases: [],
     category: null,
     components: [{ pieceId: sofa.id, quantity: 2 }],
@@ -66,8 +70,8 @@ it("resolves each composition and reuses the stored pieces when an offline draft
       customerText: customer.nameAr,
       lines: [
         { productId: first, spokenText: "طقم الموكا", quantity: 2 },
-        { productId: second, spokenText: amber.nameAr, quantity: 1 },
-        { productId: chair.id, spokenText: chair.nameAr, quantity: 1 },
+        { productId: second, spokenText: amber.displayName, quantity: 1 },
+        { productId: chair.id, spokenText: chair.displayName, quantity: 1 },
       ].map((line) => ({
         ...line,
         quantityText: String(line.quantity),
@@ -112,8 +116,8 @@ it("dry-runs and reapplies the approved catalogue mapping without changing a his
     data: { username: "product_set_migration", name: "Owner", role: "OWNER" },
   });
   const customer = await db.customer.create({ data: { nameAr: "عميل قديم" } });
-  const legacy = await db.product.create({ data: { nameAr: "طقم زان" } });
-  const piece = await db.product.create({ data: { nameAr: "كرسي زان" } });
+  const legacy = await db.product.create({ data: { displayName: "طقم زان" } });
+  const piece = await db.product.create({ data: { displayName: "كرسي زان" } });
   const pdf = Buffer.from("historical-pdf");
   const history = {
     lines: { orderBy: { position: "asc" } },
@@ -142,7 +146,7 @@ it("dry-runs and reapplies the approved catalogue mapping without changing a his
       JSON.stringify([
         {
           fields: {
-            nameAr: legacy.nameAr,
+            displayName: legacy.displayName,
             aliases: [],
             components: [{ pieceId: piece.id, quantity: 4 }],
           },

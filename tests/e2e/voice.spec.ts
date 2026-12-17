@@ -89,7 +89,9 @@ test("keeper records, pauses, resumes and can recover by typing", async ({
       line.getByLabel(ar.notes.quantity, { exact: true }),
     ).toHaveValue("2");
     await page.getByRole("button", { name: ar.voice.add }).click();
-    await expect(page.getByLabel(ar.name, { exact: true })).toHaveValue("مكتب");
+    await expect(page.getByLabel(ar.printName, { exact: true })).toHaveValue(
+      "مكتب",
+    );
   } finally {
     await db.auditLog.deleteMany({ where: { userId: keeper.id } });
     await db.user.delete({ where: { id: keeper.id } });

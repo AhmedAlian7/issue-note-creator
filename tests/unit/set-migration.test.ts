@@ -12,6 +12,12 @@ it("backfills only issued English lines and reverses without altering products o
         `CREATE TABLE "${table}" (LIKE public."${table}" INCLUDING DEFAULTS INCLUDING INDEXES)`,
       );
     }
+    await tx.$executeRawUnsafe(
+      'ALTER TABLE "Product" RENAME COLUMN "displayName" TO "nameAr"',
+    );
+    await tx.$executeRawUnsafe(
+      'ALTER TABLE "Product" ADD COLUMN "nameEn" TEXT, ADD COLUMN catalog TEXT, ADD COLUMN "needsPicture" BOOLEAN DEFAULT false, DROP COLUMN "registeredById", DROP COLUMN "registeredAt"',
+    );
     const down = await readFile(dir + "down.sql", "utf8");
     await tx.$executeRawUnsafe(down);
     await tx.$executeRaw`INSERT INTO "Product"(id,"nameAr","nameEn",catalog) VALUES ('p','كرسي','Chair','ENGLISH_PICTURE'),('a','كرسي',NULL,'ARABIC_STANDARD')`;
@@ -40,6 +46,29 @@ it("backfills only issued English lines and reverses without altering products o
     expect(
       await tx.$queryRaw`SELECT "productId" FROM "NoteLine" ORDER BY id`,
     ).toEqual(["p", "a", "p"].map((productId) => ({ productId })));
+    const shared = await readFile(
+      "prisma/migrations/20261217010000_shared_products/migration.sql",
+      "utf8",
+    );
+    for (const script of [migration, shared]) {
+      for (const sql of script.split(";").map((s) => s.trim())) {
+        if (sql && sql !== "BEGIN" && sql !== "COMMIT")
+          await tx.$executeRawUnsafe(sql);
+      }
+    }
+    expect(
+      await tx.$queryRaw`SELECT "printedMainName" FROM "NoteLine" ORDER BY id`,
+    ).toEqual(
+      ["Chair", "كرسي", null].map((printedMainName) => ({ printedMainName })),
+    );
+    expect(
+      await tx.$queryRaw`SELECT "displayName", "needsReview" FROM "Product" ORDER BY id`,
+    ).toEqual(
+      ["كرسي", "Chair"].map((displayName) => ({
+        displayName,
+        needsReview: true,
+      })),
+    );
     await tx.$executeRawUnsafe("DROP SCHEMA set_migration CASCADE");
   });
 });

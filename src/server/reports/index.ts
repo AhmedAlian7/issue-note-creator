@@ -57,17 +57,19 @@ export async function loadReportPeriods(
     }),
     db.product.findMany({
       where: {
-        catalog: template,
         OR: [{ id: { in: productIds } }, { active: true }],
       },
-      select: { id: true, nameAr: true, nameEn: true, active: true },
+      select: { id: true, displayName: true, active: true },
     }),
   ]);
   const customersById = new Map(
     customers.map((customer) => [customer.id, customer]),
   );
   const productsById = new Map(
-    products.map((product) => [product.id, product]),
+    products.map((product) => [
+      product.id,
+      { id: product.id, nameAr: product.displayName },
+    ]),
   );
   const notes = rows.map((row) => ({
     ...row,
@@ -77,7 +79,9 @@ export async function loadReportPeriods(
       product: productsById.get(line.productId)!,
     })),
   }));
-  const catalog = products.filter((product) => product.active);
+  const catalog = products
+    .filter((product) => product.active)
+    .map((p) => ({ id: p.id, nameAr: p.displayName }));
   const report = summarize(range, notes, catalog),
     last = summarize(prior, notes, []);
   return { report, last };

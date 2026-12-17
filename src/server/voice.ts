@@ -51,7 +51,7 @@ export async function processVoice(
       typeof input !== "string" &&
       process.env.AI_PROVIDER !== "fake"
     ) {
-      const { catalog } = await loadAiContext(db, "ARABIC_STANDARD", true);
+      const { catalog } = await loadAiContext(db, "ARABIC_STANDARD");
       const speech = await groqTranscriber.transcribe(input, catalog);
       usage(speech.tokens);
       input = speech.text;
@@ -73,7 +73,7 @@ export async function processVoice(
     );
     template = matches.length === 1 ? "ENGLISH_PICTURE" : "ARABIC_STANDARD";
   }
-  const { catalog, limits, sets } = await loadAiContext(db, template, true);
+  const { catalog, limits, sets } = await loadAiContext(db, template);
   const providers =
     process.env.AI_PROVIDER === "fake"
       ? fixtureProviders(catalog)
@@ -138,7 +138,7 @@ export async function processEdit(
   template: NoteTemplate = "ARABIC_STANDARD",
 ) {
   authorize(actor, "note.create");
-  const { catalog, limits } = await loadAiContext(db, template, true);
+  const { catalog, limits } = await loadAiContext(db, template);
   const fake = process.env.AI_PROVIDER === "fake";
   const transcriber = fake
     ? new FakeTranscriber(fixtureSpeech.edit)

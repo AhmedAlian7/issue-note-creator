@@ -142,7 +142,14 @@ async function closePreview(
   messageId: number,
   text: string,
 ) {
-  await edit(api, chatId, messageId, text, undefined, messageId === session.photoId);
+  await edit(
+    api,
+    chatId,
+    messageId,
+    text,
+    undefined,
+    messageId === session.photoId,
+  );
 }
 
 async function findDuplicate(
@@ -490,7 +497,7 @@ async function apply(
         }
         case "create": {
           const fields = productInput.parse({
-            nameAr: action.question.phrase,
+            displayName: action.question.phrase,
             aliases: [],
             category: null,
           });
@@ -503,7 +510,7 @@ async function apply(
             ...event,
             type: "created",
             questionId: action.question.id,
-            product: { id, nameAr: fields.nameAr },
+            product: { id, nameAr: fields.displayName },
           });
           break;
         }

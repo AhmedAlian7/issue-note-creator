@@ -1,13 +1,12 @@
 import { apiRoute, boundedJson } from "@/server/http";
 import { z } from "zod";
-import { id, noteTemplate } from "@/lib/inputs";
+import { id } from "@/lib/inputs";
 import { ar } from "@/lib/i18n";
 import { normalize } from "@/ai/matching";
 import { currentUser } from "@/server/session";
 import { allowed } from "@/server/permissions";
 import { learnAlias } from "@/server/voice-alias";
 const body = z.strictObject({
-  catalog: noteTemplate.optional(),
   alias: z
     .string()
     .trim()
@@ -33,8 +32,6 @@ export function aliasHandler(kind: "customer" | "product") {
           kind,
           path.data.id,
           input.data.alias,
-          undefined,
-          input.data.catalog,
         );
         return aliases
           ? Response.json({ aliases })

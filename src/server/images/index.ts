@@ -3,7 +3,7 @@ import type { ProductImage } from "@/generated/prisma/client";
 import { ar } from "@/lib/i18n";
 import { confirmation, signing, ordering, type Picture } from "@/lib/images";
 import { db, type Prisma } from "../db";
-import { authorize, type Actor } from "../permissions";
+import { Denied, authorize, type Actor } from "../permissions";
 import { audit } from "../audit";
 import { log } from "../log";
 import { folder, imageStore, PictureError, type ImageStore } from "./store";
@@ -30,7 +30,7 @@ export function pictures(
 async function locked(tx: Tx, productId: string) {
   await tx.$queryRaw`SELECT id FROM "Product" WHERE id=${productId} FOR UPDATE`;
   const product = await tx.product.findFirst({
-    where: { id: productId, catalog: "ENGLISH_PICTURE", kind: "PIECE" },
+    where: { id: productId, kind: "PIECE" },
     select: { images: { orderBy: { position: "asc" } } },
   });
   if (!product) throw new PictureError(t.conflict, 404);
@@ -42,13 +42,35 @@ function checkSlot(rows: ProductImage[], replaceId?: string | null) {
   if (!old && rows.length >= 3) throw new PictureError(t.full, 409);
   return old;
 }
+export async function authorizeInitialUpload(
+  tx: Tx,
+  actor: Actor,
+  productId: string,
+  replaceId?: string | null,
+) {
+  if (actor.role !== "KEEPER") return authorize(actor, "product.manage");
+  if (
+    replaceId ||
+    !(await tx.product.findFirst({
+      where: {
+        id: productId,
+        kind: "PIECE",
+        active: true,
+        needsReview: true,
+        registeredById: actor.id,
+        registeredAt: { gte: new Date(Date.now() - 15 * 60 * 1000) },
+      },
+      select: { id: true },
+    }))
+  )
+    throw new Denied();
+}
 export async function signUpload(
   actor: Actor,
   productId: string,
   input: unknown,
   store = requireStore(),
 ) {
-  authorize(actor, "product.manage");
   const data = signing.parse(input);
   return db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${"images:" + actor.id}))::text`;
@@ -61,6 +83,7 @@ export async function signUpload(
       })) >= 60
     )
       throw new PictureError(t.limit, 429);
+    await authorizeInitialUpload(tx, actor, productId, data.replaceId);
     checkSlot(await locked(tx, productId), data.replaceId);
     const ticket = await tx.imageUpload.create({
       data: {
@@ -85,7 +108,7 @@ export async function fakeUpload(
   id: string,
   bytes: Buffer,
 ) {
-  authorize(actor, "product.manage");
+  await authorizeInitialUpload(db, actor, productId);
   const store = requireStore();
   if (!("upload" in store) || typeof store.upload !== "function")
     throw new PictureError(t.invalid, 404);
@@ -105,7 +128,7 @@ export async function confirmUpload(
   input: unknown,
   store = requireStore(),
 ) {
-  authorize(actor, "product.manage");
+  await authorizeInitialUpload(db, actor, productId);
   const { publicId, version } = confirmation.parse(input);
   const where = { ...ticketScope(actor, productId), publicId };
   const ticket = await db.imageUpload.findFirst({ where });
@@ -122,6 +145,7 @@ export async function confirmUpload(
   });
   const { rows, old } = await db.$transaction(async (tx) => {
     const current = await locked(tx, productId);
+    await authorizeInitialUpload(tx, actor, productId, ticket.replaceId);
     if (
       !(await tx.imageUpload.updateMany({ where, data: { consumed: true } }))
         .count
@@ -137,10 +161,6 @@ export async function confirmUpload(
         version,
         position: old?.position ?? current.length + 1,
       },
-    });
-    await tx.product.update({
-      where: { id: productId },
-      data: { needsPicture: false },
     });
     await audit(
       tx,
@@ -193,10 +213,6 @@ export async function editPictures(
     // Positions are unique and bounded. Reinsert the same IDs within this transaction to swap slots.
     await tx.productImage.deleteMany({ where: { productId } });
     if (rows.length) await tx.productImage.createMany({ data: rows });
-    await tx.product.update({
-      where: { id: productId },
-      data: { needsPicture: !rows.length },
-    });
     await audit(
       tx,
       actor.id,
@@ -290,31 +306,29 @@ export async function warmPicture(publicId: string) {
 }
 export const withoutPictures = {
   kind: "PIECE",
-  catalog: "ENGLISH_PICTURE",
-  OR: [
-    { needsPicture: true },
-    { images: { none: {} } },
-    { images: { some: { downloadFailed: true } } },
-  ],
+  active: true,
+  images: { none: {} },
 } satisfies Prisma.ProductWhereInput;
 export async function missingProducts(actor: Actor) {
   authorize(actor, "product.manage");
   const rows = await db.product.findMany({
     where: withoutPictures,
-    orderBy: { nameEn: "asc" },
+    orderBy: { displayName: "asc" },
     select: {
       id: true,
-      nameEn: true,
+      displayName: true,
       usedInSets: {
         where: { set: { active: true } },
-        select: { set: { select: { nameEn: true } } },
+        select: { set: { select: { displayName: true } } },
       },
     },
   });
   return rows.map(({ usedInSets, ...p }) => ({
     ...p,
-    nameEn: usedInSets.length
-      ? usedInSets.map(({ set }) => set.nameEn + " – " + p.nameEn).join(" / ")
-      : p.nameEn,
+    displayName: usedInSets.length
+      ? usedInSets
+          .map(({ set }) => set.displayName + " – " + p.displayName)
+          .join(" / ")
+      : p.displayName,
   }));
 }

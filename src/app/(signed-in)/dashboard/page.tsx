@@ -1,5 +1,5 @@
 import { SetBreakdown } from "./set-breakdown";
-import { noteTemplate } from "@/lib/inputs";
+import { ExportLink } from "./export-link";
 import Link from "@/app/brand/pending-link";
 import { SearchForm } from "@/app/brand/search-form";
 import { ar } from "@/lib/i18n";
@@ -51,8 +51,7 @@ export default async function Dashboard({
     q.period === "today" || q.period === "month" ? q.period : "week";
   const explicit = q.from !== undefined || q.to !== undefined;
   const parsed = rangeSchema.safeParse(explicit ? q : preset(period));
-  const selected = noteTemplate.optional().safeParse(q.template);
-  if (!parsed.success || !selected.success)
+  if (!parsed.success)
     return (
       <main className="desk">
         <p role="alert">{ar.invalid}</p>
@@ -61,14 +60,12 @@ export default async function Dashboard({
     );
   const range = parsed.data;
   const weekly = !explicit && period === "week";
-  const template = selected.data;
-  const suffix = template ? "&template=" + template : "";
-  const d = await loadDashboard(range, weekly, template);
+  const d = await loadDashboard(range, weekly);
   const { report: r, last } = d;
   const currentDay = cairoDay(),
     live = range.from <= currentDay && range.to >= currentDay;
-  const params = new URLSearchParams(range).toString() + suffix;
-  const comparison = new URLSearchParams(last.range).toString() + suffix;
+  const params = new URLSearchParams(range).toString();
+  const comparison = new URLSearchParams(last.range).toString();
   const groups = [
     [t.customerDriver, driver(d.customers), "customerId"],
     [t.productDriver, driver(d.products), "productId"],
@@ -105,29 +102,13 @@ export default async function Dashboard({
             <Link
               key={k}
               aria-current={!explicit && period === k ? "page" : undefined}
-              href={"/dashboard?period=" + k + suffix}
+              href={"/dashboard?period=" + k}
             >
               {t[k]}
             </Link>
           ))}
         </nav>
-        <nav className="owner-switch" aria-label={ar.template}>
-          {Object.entries({ "": ar.notes.all, ...ar.templates }).map(
-            ([key, label]) => (
-              <Link
-                key={key}
-                aria-current={key === (template ?? "") ? "page" : undefined}
-                href={
-                  "/dashboard?" +
-                  (explicit ? new URLSearchParams(range) : "period=" + period) +
-                  (key ? "&template=" + key : "")
-                }
-              >
-                {label}
-              </Link>
-            ),
-          )}
-        </nav>
+
         <details open={explicit}>
           <summary>{t.custom}</summary>
           <SearchForm
@@ -136,9 +117,6 @@ export default async function Dashboard({
             className="fields filter-grid"
           >
             <label>
-              {template && (
-                <input type="hidden" name="template" value={template} />
-              )}
               {ar.notes.from}
               <input
                 type="date"
@@ -218,17 +196,12 @@ export default async function Dashboard({
         )}
       </section>
       <div className="owner-analysis">
-        <Chart
-          suffix={suffix}
-          key={params + comparison}
-          days={r.days}
-          prior={last.days}
-        />
+        <Chart key={params + comparison} days={r.days} prior={last.days} />
         <section className="owner-panel follow-up">
           <h2>{t.followUp}</h2>
           {(
             [
-              [t.backlog, d.drafts, "status=DRAFT" + suffix],
+              [t.backlog, d.drafts, "status=DRAFT"],
               [t.voids, d.voids, params + "&status=VOIDED"],
               [t.amendments, d.amendments, params + "&amended=1"],
             ] as const
@@ -276,9 +249,7 @@ export default async function Dashboard({
       {peak.units > 0 && (
         <div className="owner-peak">
           <span>{t.peak}</span>
-          <Link
-            href={"/archive?from=" + peak.name + "&to=" + peak.name + suffix}
-          >
+          <Link href={"/archive?from=" + peak.name + "&to=" + peak.name}>
             {dates({ from: peak.name, to: peak.name })} ·{" "}
             {number.format(peak.units)} {t.unitsShort}
           </Link>
@@ -318,8 +289,8 @@ export default async function Dashboard({
       {r && <SetBreakdown notes={r.notes} />}
       <nav className="tools report-exports" aria-label={t.exports}>
         {(["csv", "xlsx"] as const).map((f) => (
-          <a
-            className="shortcut-link"
+          <ExportLink
+            format={f}
             key={f}
             href={
               "/api/reports/export?" +
@@ -330,7 +301,7 @@ export default async function Dashboard({
             }
           >
             {f === "csv" ? t.csv : t.excel}
-          </a>
+          </ExportLink>
         ))}
       </nav>
     </main>

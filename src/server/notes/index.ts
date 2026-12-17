@@ -11,15 +11,16 @@ import {
   reasonInput,
 } from "@/lib/inputs";
 import { filters } from "@/lib/note-filters";
+import { renderArabicPdf } from "@/pdf/arabic-standard";
 import { renderNotePdf } from "@/pdf/render-note-pdf";
 import { db, type Prisma } from "../db";
 import { company } from "@/lib/report-config";
-import { pictures, productPicturesForPdf } from "../images";
+import { imageStore, pictures, productPicturesForPdf } from "../images";
 import { allocateNumber } from "../counter";
 import { audit } from "../audit";
 import { authorize, type Actor } from "../permissions";
 import { removePdfFile, savePdf } from "../pdf-storage";
-import { componentSelect } from "../product-sets";
+import { componentSelect, reviewComponents } from "../product-sets";
 
 type Tx = Prisma.TransactionClient;
 const detail = {
@@ -67,9 +68,7 @@ async function find(tx: Tx, actor: Actor, key: string, lock = false) {
 function reviewed(note: Note) {
   return {
     ...note,
-    unmatchedLines: note.lines.filter(
-      (line) => line.product.catalog !== note.template,
-    ),
+    unmatchedLines: note.lines.filter((l) => l.product.kind !== "PIECE"),
   };
 }
 type Origin = {
@@ -77,16 +76,11 @@ type Origin = {
   sourceSetId?: string | null;
   setGroupId?: string | null;
 };
-async function validateOrigins(
-  tx: Tx,
-  template: NoteTemplate,
-  lines: Origin[],
-) {
+async function validateOrigins(tx: Tx, lines: Origin[]) {
   const groups = new Map<string, string>();
   for (const { sourceSetId, setGroupId } of lines) {
     if (!sourceSetId && !setGroupId) continue;
     if (
-      template !== "ENGLISH_PICTURE" ||
       !sourceSetId ||
       !setGroupId ||
       (groups.has(setGroupId) && groups.get(setGroupId) !== sourceSetId)
@@ -98,23 +92,23 @@ async function validateOrigins(
   const sets = await tx.product.findMany({
     where: {
       id: { in: [...groups.values()] },
-      catalog: "ENGLISH_PICTURE",
       kind: "SET",
       active: true,
     },
     select: {
       id: true,
-      nameEn: true,
+      displayName: true,
       components: {
         where: {
-          piece: { catalog: "ENGLISH_PICTURE", active: true, kind: "PIECE" },
+          piece: { active: true, kind: "PIECE" },
         },
         select: { pieceId: true },
       },
     },
   });
   const names = new Map<string, string>();
-  for (const set of sets) if (set.nameEn) names.set(set.id, set.nameEn);
+  for (const set of sets)
+    if (set.displayName) names.set(set.id, set.displayName);
   for (const line of lines)
     if (
       line.sourceSetId &&
@@ -144,7 +138,7 @@ async function fields(tx: Tx, input: unknown, fallback?: NoteTemplate) {
     select: { id: true },
   });
   if (set) throw new NoteConflict();
-  await validateOrigins(tx, template, data.lines);
+  await validateOrigins(tx, data.lines);
   return {
     template,
     customerId: data.customerId,
@@ -277,18 +271,15 @@ export async function englishLines(
   lines: (PictureLine & Origin)[],
   original?: Note,
 ) {
-  const sets = original
-    ? null
-    : await validateOrigins(tx, "ENGLISH_PICTURE", lines);
+  const sets = original ? null : await validateOrigins(tx, lines);
   const products = await tx.product.findMany({
     where: {
       id: { in: lines.map((line) => line.productId) },
-      catalog: "ENGLISH_PICTURE",
       kind: "PIECE",
     },
-    select: { id: true, nameEn: true, images: true },
+    select: { id: true, displayName: true, images: true },
   });
-  const names = new Map(products.map((p) => [p.id, p.nameEn]));
+  const names = new Map(products.map((p) => [p.id, p.displayName]));
   if (!lines.length || lines.some((l) => !names.get(l.productId)))
     throw new NoteConflict();
   const results = await productPicturesForPdf(products, undefined, tx);
@@ -316,14 +307,36 @@ export async function englishLines(
   }));
 }
 
-export async function previewPictureNote(actor: Actor, input: unknown) {
+export async function previewNote(actor: Actor, input: unknown) {
   authorize(actor, "note.read");
   const data = noteInput.parse(input);
-  if (data.template !== "ENGLISH_PICTURE") throw new NoteConflict();
+
   const customer = await db.customer.findUniqueOrThrow({
     where: { id: data.customerId },
     select: { nameAr: true },
   });
+  if (data.template === "ARABIC_STANDARD") {
+    const products = await db.product.findMany({
+      where: { id: { in: data.lines.map((l) => l.productId) }, kind: "PIECE" },
+      select: { id: true, displayName: true },
+    });
+    const names = new Map(products.map((p) => [p.id, p.displayName]));
+    await validateOrigins(db, data.lines);
+    return renderArabicPdf({
+      number: null,
+      date: printDate(today()),
+      customerName: customer.nameAr,
+      company: company.safeParse(
+        (await db.setting.findUnique({ where: { key: "company" } }))?.value,
+      ).data,
+      lines: data.lines.map((line) => {
+        const productName = names.get(line.productId);
+        if (!productName) throw new NoteConflict();
+        return { ...line, productName };
+      }),
+    });
+  }
+  if (data.template !== "ENGLISH_PICTURE") throw new NoteConflict();
   const lines = await englishLines(
     db,
     data.lines.map((l) => ({ ...l, recipientName: l.recipientName ?? null })),
@@ -355,15 +368,19 @@ async function issue(
       ? await englishLines(tx, note.lines, original)
       : null;
   const pictureIncomplete =
-    lines?.some(
-      (line) => !line.pictures.length || line.pictures.includes(null),
-    ) ?? false;
+    lines?.some((line) => line.pictures.includes(null)) ?? false;
   if (original && pictureIncomplete) throw new PicturesUnavailable();
-  if (lines) {
-    const snapshots = lines.map((line, i) => ({
-      id: note.lines[i].id,
-      main: line.productNameEn,
-      piece: line.printedPieceName ?? null,
+  {
+    const setNames = lines ? null : await validateOrigins(tx, note.lines);
+    const snapshots = note.lines.map((line, i) => ({
+      id: line.id,
+      main:
+        lines?.[i].productNameEn ??
+        (line.sourceSetId ? setNames?.get(line.sourceSetId) : undefined) ??
+        line.product.displayName,
+      piece:
+        lines?.[i].printedPieceName ??
+        (line.sourceSetId ? line.product.displayName : null),
     }));
     await tx.$executeRaw`UPDATE "NoteLine" l SET "printedMainName" = s.main, "printedPieceName" = s.piece
       FROM jsonb_to_recordset(${JSON.stringify(snapshots)}::jsonb) AS s(id text, main text, piece text)
@@ -387,7 +404,7 @@ async function issue(
           ).data,
           lines: note.lines.map((line) => ({
             ...line,
-            productName: line.product.nameAr,
+            productName: line.product.displayName,
           })),
         },
   );
@@ -694,13 +711,20 @@ export async function listNotes(actor: Actor, input: unknown = {}) {
                       },
                       {
                         product: {
-                          catalog: "ENGLISH_PICTURE",
-                          nameEn: { contains: f.q, mode: "insensitive" },
+                          OR: [
+                            {
+                              displayName: {
+                                contains: f.q,
+                                mode: "insensitive",
+                              },
+                            },
+                            { aliases: { has: f.q } },
+                          ],
                         },
                       },
                       {
                         sourceSet: {
-                          nameEn: { contains: f.q, mode: "insensitive" },
+                          displayName: { contains: f.q, mode: "insensitive" },
                         },
                       },
                     ],
@@ -747,11 +771,7 @@ export async function listNotes(actor: Actor, input: unknown = {}) {
     }));
   });
 }
-export async function noteCatalog(
-  actor: Actor,
-  catalog: NoteTemplate | "all" = "ARABIC_STANDARD",
-  piecesOnly = false,
-) {
+export async function noteCatalog(actor: Actor, piecesOnly = false) {
   authorize(actor, "note.read");
   const [customers, products, setting] = await Promise.all([
     db.customer.findMany({
@@ -760,15 +780,12 @@ export async function noteCatalog(
     }),
     db.product.findMany({
       where: {
-        catalog: catalog === "all" ? undefined : catalog,
         kind: piecesOnly ? "PIECE" : undefined,
       },
-      orderBy: { nameAr: "asc" },
+      orderBy: { displayName: "asc" },
       select: {
         id: true,
-        nameAr: true,
-        nameEn: true,
-        catalog: true,
+        displayName: true,
         images: { orderBy: { position: "asc" }, take: 1 },
         aliases: true,
         active: true,
@@ -776,18 +793,19 @@ export async function noteCatalog(
         components: componentSelect,
       },
     }),
-    catalog === "all"
-      ? db.setting.findUnique({
-          where: { key: "voiceThresholds" },
-          select: { value: true },
-        })
-      : null,
+    db.setting.findUnique({
+      where: { key: "voiceThresholds" },
+      select: { value: true },
+    }),
   ]);
   return {
+    picturesAvailable: !!imageStore(),
     limits: thresholds.parse(setting?.value ?? defaults),
     customers,
     products: products.map(({ images, ...p }) => ({
       ...p,
+      nameAr: p.displayName,
+      components: reviewComponents(p.components),
       thumbnail: images.length ? pictures(images)[0]?.url : undefined,
     })),
   };

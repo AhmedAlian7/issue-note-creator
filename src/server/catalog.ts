@@ -111,33 +111,26 @@ export async function changeCatalog(
       const include = { components: { orderBy: { position: "asc" } } } as const;
       if (command.kind === "product") {
         const { components, ...fields } = productInput.parse(command.fields);
-        const catalog = fields.catalog ?? "ARABIC_STANDARD";
-        if (before && before.catalog !== catalog)
-          throw new ProductSetConflict();
-        if (
-          before &&
-          fields.needsPicture &&
-          (await tx.productImage.count({ where: { productId: before.id } }))
-        )
-          fields.needsPicture = false;
-        if (components && catalog === "ENGLISH_PICTURE")
-          fields.needsPicture = false;
         const kind = components ? "SET" : "PIECE";
         if (before && before.kind !== kind) throw new ProductSetConflict();
         if (before?.active !== false)
-          await checkSetNames(tx, { id: before?.id, kind, catalog }, [
-            fields.nameAr,
+          await checkSetNames(tx, { id: before?.id, kind }, [
+            fields.displayName,
             ...fields.aliases,
           ]);
         if (
-          catalog === "ENGLISH_PICTURE" &&
           before?.kind === "PIECE" &&
-          before.nameEn !== fields.nameEn
+          before.displayName !== fields.displayName
         ) {
           const sibling = await tx.productComponent.findFirst({
             where: {
               pieceId: { not: before.id },
-              piece: { nameEn: { equals: fields.nameEn, mode: "insensitive" } },
+              piece: {
+                displayName: {
+                  equals: fields.displayName,
+                  mode: "insensitive",
+                },
+              },
               set: { components: { some: { pieceId: before.id } } },
             },
           });
@@ -145,19 +138,17 @@ export async function changeCatalog(
         }
         if (components) {
           const selected = await tx.product.findMany({
-            select: { nameEn: true },
+            select: { displayName: true },
             where: {
               id: { in: components.map((c) => c.pieceId) },
-              catalog,
               kind: "PIECE",
               active: true,
             },
           });
           if (
             selected.length !== components.length ||
-            (catalog === "ENGLISH_PICTURE" &&
-              new Set(selected.map((p) => p.nameEn?.toLowerCase())).size !==
-                components.length)
+            new Set(selected.map((p) => p.displayName?.toLowerCase())).size !==
+              components.length
           )
             throw new ProductSetConflict();
         }
@@ -174,6 +165,7 @@ export async function changeCatalog(
               data: {
                 ...fields,
                 ...flags,
+                registeredById: actor.id,
                 kind,
                 components: create ? { create } : undefined,
               },

@@ -49,7 +49,7 @@ async function register() {
   for (const [i, [nameEn, nameAr]] of berlin.entries()) {
     const pieceId = await changeCatalog(owner, {
       kind: "product",
-      fields: { nameEn, nameAr, catalog, category: null, aliases: [nameAr] },
+      fields: { displayName: nameEn, category: null, aliases: [nameAr] },
     });
     components.push({ pieceId, quantity: 1 });
     const key = "sets/" + pieceId;
@@ -69,10 +69,8 @@ async function register() {
     });
   }
   const fields = {
-    nameEn: "New Berlin",
-    nameAr: "ركنة نيو برلين",
-    catalog,
-    aliases: ["ركنة برلين"],
+    displayName: "New Berlin",
+    aliases: ["ركنة نيو برلين", "ركنة برلين"],
     components,
     category: null,
   } as const;
@@ -80,7 +78,7 @@ async function register() {
     kind: "product",
     fields: { ...fields, aliases: [...fields.aliases] },
   });
-  const context = await loadAiContext(db, catalog, true);
+  const context = await loadAiContext(db, catalog);
   const { draft } = await parseVoice(
     "اذن ركنة نيو برلين",
     context.catalog,
@@ -211,7 +209,7 @@ it("registers reusable pieces, compares Word 1004 and preserves issued names aft
     matchFile("New Berlin - Chair.jpg", [
       {
         id: "a",
-        nameEn: "Chair",
+        displayName: "Chair",
         pictureFileName: null,
         count: 0,
         printedNames: ["New Berlin – Chair"],
@@ -228,13 +226,13 @@ it("registers reusable pieces, compares Word 1004 and preserves issued names aft
     id: set,
     fields: {
       ...fields,
-      nameEn: "Changed set",
+      displayName: "Changed set",
       components: fields.components.slice(1),
     },
   });
   await db.product.update({
     where: { id: lines[0].productId },
-    data: { nameEn: "Changed piece" },
+    data: { displayName: "Changed piece" },
   });
   const first = await db.noteLine.findUniqueOrThrow({
     where: { id: revised.lines[0].id },

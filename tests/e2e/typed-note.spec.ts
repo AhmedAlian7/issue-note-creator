@@ -22,8 +22,10 @@ test("keeper types, issues, previews and downloads the numbered PDF on a phone",
   const customer = await db.customer.create({
     data: { nameAr: "فندق الاختبار" },
   });
-  const product = await db.product.create({ data: { nameAr: "أَرِيكَة" } });
-  const otherProduct = await db.product.create({ data: { nameAr: "منضدة" } });
+  const product = await db.product.create({ data: { displayName: "أَرِيكَة" } });
+  const otherProduct = await db.product.create({
+    data: { displayName: "منضدة" },
+  });
   await page.goto("/login");
   await page.getByLabel(ar.username).fill(username);
   await page.getByRole("button", { name: ar.loginContinue }).click();
@@ -39,18 +41,18 @@ test("keeper types, issues, previews and downloads the numbered PDF on a phone",
   await expect(options).toHaveCount(0);
   await picker.click();
   await expect(
-    options.getByRole("option", { name: otherProduct.nameAr }),
+    options.getByRole("option", { name: otherProduct.displayName }),
   ).toBeVisible();
   await picker.fill("اريكه");
   await expect(options.getByRole("option")).toHaveCount(1);
   await expect(
-    options.getByRole("option", { name: product.nameAr }),
+    options.getByRole("option", { name: product.displayName }),
   ).toBeVisible();
   await picker.press("Escape");
   await expect(picker).toHaveAttribute("aria-expanded", "false");
   await picker.press("ArrowDown");
   await expect(options.getByRole("option", { selected: true })).toHaveText(
-    product.nameAr,
+    product.displayName,
   );
   await picker.press("Enter");
   await expect(options).toHaveCount(0);
@@ -58,7 +60,7 @@ test("keeper types, issues, previews and downloads the numbered PDF on a phone",
     .locator(".line-card")
     .getByRole("button", { name: ar.edit })
     .click();
-  await options.getByRole("option", { name: product.nameAr }).click();
+  await options.getByRole("option", { name: product.displayName }).click();
   await expect(options).toHaveCount(0);
   await page.getByLabel(ar.notes.quantity, { exact: true }).fill("٣/٤");
   const remarks = page.getByLabel(t.remarks, { exact: true });
@@ -72,7 +74,7 @@ test("keeper types, issues, previews and downloads the numbered PDF on a phone",
   await remarks.fill("المدخل");
   await expect(redRemark).not.toBeChecked();
   await redRemark.check();
-  await expect(page.getByRole("status")).toHaveText(ar.saved);
+  await expect(page.locator(".save-status")).toHaveText(ar.saved);
   await page.reload();
   await expect(remarks).toHaveValue("المدخل");
   await expect(redRemark).toBeChecked();
@@ -82,7 +84,10 @@ test("keeper types, issues, previews and downloads the numbered PDF on a phone",
   // A partial match must still allow the keeper to register a distinct product.
   await page.getByLabel(t.product).fill("أري");
   await page.getByRole("button", { name: t.addNew }).click();
-  const newName = page.getByRole("textbox", { name: ar.name, exact: true });
+  const newName = page.getByRole("textbox", {
+    name: ar.printName,
+    exact: true,
+  });
   await expect(newName).toHaveValue("أري");
   await newName.fill("أريكة صغيرة");
   await page.getByRole("button", { name: ar.save, exact: true }).click();
@@ -90,7 +95,9 @@ test("keeper types, issues, previews and downloads the numbered PDF on a phone",
     page.getByRole("heading", { name: "2. أريكة صغيرة" }),
   ).toBeVisible();
   expect(
-    await db.product.findFirstOrThrow({ where: { nameAr: "أريكة صغيرة" } }),
+    await db.product.findFirstOrThrow({
+      where: { displayName: "أريكة صغيرة" },
+    }),
   ).toMatchObject({ needsReview: true, createdByKeeper: true });
   const next =
     (await db.noteCounter.findUniqueOrThrow({ where: { id: 1 } })).nextNumber ??

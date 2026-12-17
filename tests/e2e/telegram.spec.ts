@@ -47,9 +47,15 @@ test("admin generates a one-time link and revokes keeper access", async ({
   await page.waitForURL("**/admin/products");
   if (isMobile) await page.locator(".brand-mobile-nav summary").click();
   await page.getByRole("link", { name: ar.telegram.title }).click();
-  await expect(page.getByRole("heading", { name: ar.telegram.webhook })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: ar.telegram.webhook }),
+  ).toBeVisible();
   await page.getByRole("button", { name: ar.telegram.registerWebhook }).click();
-  await expect(page.getByRole("status").filter({ hasText: ar.telegram.webhookRegistrationFailed })).toBeVisible();
+  await expect(
+    page
+      .getByRole("status")
+      .filter({ hasText: ar.telegram.webhookRegistrationFailed }),
+  ).toBeVisible();
   await page.getByLabel(ar.telegram.choose).selectOption(keeper.id);
   await page.getByRole("button", { name: ar.telegram.generate }).click();
   const issued = page.getByRole("link", { name: /https:\/\/t\.me\// });
@@ -77,7 +83,9 @@ test("admin generates a one-time link and revokes keeper access", async ({
   await handleUpdate(update("/help"), api);
   expect(api.messages.at(-1)?.text).toBe(ar.telegram.denied);
 
-  const product = await db.product.create({ data: { nameAr: "كرسي روتانا" } });
+  const product = await db.product.create({
+    data: { displayName: "كرسي روتانا" },
+  });
   const phrase = "كرسي الردهة";
   await learnAlias(admin, "product", product.id, phrase);
   await page.reload();
@@ -139,7 +147,7 @@ test("owner sees a simulated day of conversations and confirmations by source", 
     db.customer.create({
       data: { nameAr: "شركة القلعة", aliases: ["القلعة"] },
     }),
-    db.product.create({ data: { nameAr: "طاولة فالنسيا" } }),
+    db.product.create({ data: { displayName: "طاولة فالنسيا" } }),
   ]);
   const day = cairoDay();
   const before = (await telegramQuality(owner)).days.find(
@@ -214,7 +222,7 @@ test("owner sees a simulated day of conversations and confirmations by source", 
     ].map((count) => digits.format(count)),
   );
   await expect(
-    page.getByRole("listitem").filter({ hasText: product.nameAr }),
+    page.getByRole("listitem").filter({ hasText: product.displayName }),
   ).toContainText(ar.quality.quantity);
 });
 
@@ -239,14 +247,18 @@ test("confirms the Telegram example once and serves the same PDF from the web ar
   for (const { nameAr, aliases } of catalog.products.filter(({ id }) =>
     ["shell-3", "shell-2", "sydney-3", "sydney-2"].includes(id),
   )) {
-    if (!(await db.product.findFirst({ where: { nameAr } })))
-      await db.product.create({ data: { nameAr, aliases } });
+    if (!(await db.product.findFirst({ where: { displayName: nameAr } })))
+      await db.product.create({ data: { displayName: nameAr, aliases } });
   }
   const chat = conversation(chatId);
   const model = process.env.PARSE_MODEL;
   delete process.env.PARSE_MODEL;
   try {
-    await chat.send(fixtures[0].text.replace("مينون", "السرو").replace("كرسي طوكيو", "خزانة بنفسج"));
+    await chat.send(
+      fixtures[0].text
+        .replace("مينون", "السرو")
+        .replace("كرسي طوكيو", "خزانة بنفسج"),
+    );
     await chat.press(chat.button(t.addProduct));
     await chat.press(chat.button(t.confirmProduct));
     await chat.send("خلي خزانة بنفسج 8");
@@ -309,7 +321,7 @@ test("confirms the Telegram example once and serves the same PDF from the web ar
       company: company.safeParse(config?.value).data,
       lines: note.lines.map((line) => ({
         ...line,
-        productName: line.product.nameAr,
+        productName: line.product.displayName,
       })),
     });
     expect(await samePdfContent(Buffer.from(document.bytes), web)).toBe(true);

@@ -305,7 +305,11 @@ function choices(
         ? sets.map((s) => ({
             ...c,
             sourceSetId: s.id,
-            nameAr: formatItemText(s.nameEn!, p.nameEn!, null),
+            nameAr: formatItemText(
+              s.nameEn ?? s.nameAr,
+              p.nameEn ?? p.nameAr,
+              null,
+            ),
           }))
         : [c];
     })

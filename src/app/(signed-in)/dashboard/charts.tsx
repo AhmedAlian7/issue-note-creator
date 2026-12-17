@@ -6,15 +6,7 @@ import type { summarize } from "@/server/reports/aggregate";
 import { ReportPlot } from "./report-plot";
 const t = ar.reports;
 type Days = ReturnType<typeof summarize>["days"];
-export function Chart({
-  days,
-  prior,
-  suffix,
-}: {
-  days: Days;
-  prior: Days;
-  suffix: string;
-}) {
+export function Chart({ days, prior }: { days: Days; prior: Days }) {
   const [metric, setMetric] = useState<"units" | "notes">("units");
   const length = Math.max(days.length, prior.length);
   const [offset, setOffset] = useState(Math.max(0, length - 31));
@@ -87,14 +79,7 @@ export function Chart({
                     ["priorDay", "previous"],
                   ] as const
                 ).map(([d, v]) => (
-                  <DayCells
-                    suffix={suffix}
-                    split={(d === "day" ? days : prior)[offset + i]?.byTemplate}
-                    metric={metric}
-                    key={d}
-                    day={row[d]}
-                    value={row[v]}
-                  />
+                  <DayCells key={d} day={row[d]} value={row[v]} />
                 ))}
               </tr>
             ))}
@@ -104,41 +89,17 @@ export function Chart({
     </section>
   );
 }
-function DayCells({
-  day,
-  value,
-  suffix,
-  split,
-  metric,
-}: {
-  day?: string;
-  value?: number;
-  suffix: string;
-  split?: Days[number]["byTemplate"];
-  metric: "notes" | "units";
-}) {
+function DayCells({ day, value }: { day?: string; value?: number }) {
   return (
     <>
       <td>
         {day && (
-          <Link href={"/archive?from=" + day + "&to=" + day + suffix}>
+          <Link href={"/archive?from=" + day + "&to=" + day}>
             <bdi>{day}</bdi>
           </Link>
         )}
       </td>
-      <td>
-        {value?.toLocaleString("ar-EG") ?? "—"}
-        {split &&
-          !suffix &&
-          (["ARABIC_STANDARD", "ENGLISH_PICTURE"] as const).map((key) => (
-            <div key={key}>
-              <small>
-                {ar.templates[key]} ·{" "}
-                {split[key][metric].toLocaleString("ar-EG")}
-              </small>
-            </div>
-          ))}
-      </td>
+      <td>{value?.toLocaleString("ar-EG") ?? "—"}</td>
     </>
   );
 }

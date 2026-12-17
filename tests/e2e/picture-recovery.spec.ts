@@ -24,9 +24,7 @@ test("missing asset, delayed PDF, approved replacement, pagination and report fi
   });
   const product = await db.product.create({
     data: {
-      nameAr: "كرسي الاختبار المصور",
-      nameEn: "Recovery chair",
-      catalog: template,
+      displayName: "Recovery chair",
       images: {
         create: {
           position: 1,
@@ -95,13 +93,10 @@ test("missing asset, delayed PDF, approved replacement, pagination and report fi
   expect(await db.issueNote.count({ where: { supersedesId: draft.id } })).toBe(
     0,
   );
-  const admin = "/admin/products?catalog=" + template;
-  await page.goto(admin);
-  const list = page
-    .locator("details")
-    .filter({ has: page.locator("summary", { hasText: ar.images.missing }) });
-  await list.locator("summary").click();
-  await expect(list.getByRole("link", { name: product.nameEn! })).toBeVisible();
+  await page.goto("/admin/products?filter=failed");
+  await expect(
+    page.getByText(product.displayName, { exact: true }),
+  ).toBeVisible();
   const row = page.locator("#product-" + product.id);
   await row.locator("summary").click();
   const chooser = page.waitForEvent("filechooser");
@@ -110,7 +105,7 @@ test("missing asset, delayed PDF, approved replacement, pagination and report fi
   await expect
     .poll(() =>
       row
-        .locator("img")
+        .locator(".picture-item img")
         .evaluate((img) => (img as HTMLImageElement).naturalWidth),
     )
     .toBeGreaterThan(0);

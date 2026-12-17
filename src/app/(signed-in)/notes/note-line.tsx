@@ -55,10 +55,9 @@ export function NoteLine({
           {ar.edit}
         </button>
       </div>
-      {english && (
+      {english && thumbnail && (
         <div className="product-picture">
-          {thumbnail && failedThumbnail !== thumbnail ? (
-            // eslint-disable-next-line @next/next/no-img-element -- Already transformed by the Cloudinary thumbnail preset.
+          {failedThumbnail !== thumbnail ? (
             <img
               src={thumbnail}
               onError={() => setFailedThumbnail(thumbnail)}
@@ -69,10 +68,7 @@ export function NoteLine({
               height={70}
             />
           ) : (
-            <>
-              <span aria-hidden="true">—</span>
-              <small>{ar.pictureNote.noPicture}</small>
-            </>
+            <small>{ar.filters.failed}</small>
           )}
         </div>
       )}
@@ -113,6 +109,7 @@ export function NoteLine({
           </button>
         </span>
       </label>
+      {line.quantity <= 0 && <small role="alert">{ar.flow.qty}</small>}
       {english ? (
         <label>
           {ar.pictureNote.recipient}
@@ -129,25 +126,28 @@ export function NoteLine({
           onChange={onChange}
         />
       )}
-      <div className="tools">
-        <button
-          className="secondary"
-          disabled={index === 0}
-          onClick={() => onMove(-1)}
-        >
-          {t.up}
-        </button>
-        <button
-          className="secondary"
-          disabled={index === length - 1}
-          onClick={() => onMove(1)}
-        >
-          {t.down}
-        </button>
-        <button className="secondary" onClick={onRemove}>
-          {t.remove}
-        </button>
-      </div>
+      <details>
+        <summary>{ar.moreActions}</summary>
+        <div className="tools">
+          <button
+            className="secondary"
+            disabled={index === 0}
+            onClick={() => onMove(-1)}
+          >
+            {t.up}
+          </button>
+          <button
+            className="secondary"
+            disabled={index === length - 1}
+            onClick={() => onMove(1)}
+          >
+            {t.down}
+          </button>
+          <button className="secondary" onClick={onRemove}>
+            {t.remove}
+          </button>
+        </div>
+      </details>
     </section>
   );
 }

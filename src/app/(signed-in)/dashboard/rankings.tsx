@@ -27,32 +27,18 @@ export function Rankings({
       </div>
       {(
         [
-          ["customers", customers, "customerId", undefined],
-          ...(["ARABIC_STANDARD", "ENGLISH_PICTURE"] as const).map(
-            (template) =>
-              [
-                "top",
-                products.filter((p) => p.template === template),
-                "productId",
-                template,
-              ] as const,
-          ),
+          ["customers", customers, "customerId"],
+          ["top", products, "productId"],
         ] as const
-      ).map(([key, all, filter, template]) => {
+      ).map(([key, all, filter]) => {
         const rows = all.filter((row) => row.notes);
-        if (template && !rows.length && products.some((p) => p.notes))
-          return null;
-        if (template === "ENGLISH_PICTURE" && !rows.length) return null;
         return (
           <section
-            key={template ?? key}
+            key={key}
             className="owner-panel rank-panel"
             data-active={tab === key}
           >
-            <h2>
-              {t[key]}
-              {template && rows.length > 0 && " · " + ar.templates[template]}
-            </h2>
+            <h2>{t[key]}</h2>
             {rows.length ? (
               <div className="rank-scroll">
                 <table>

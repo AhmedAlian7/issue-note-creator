@@ -1,4 +1,3 @@
-import type { NoteTemplate } from "@/generated/prisma/enums";
 import { db, type Prisma } from "./db";
 import { audit } from "./audit";
 import { authorize, type Actor } from "./permissions";
@@ -14,7 +13,6 @@ export async function learnAlias(
   id: string,
   phrase: string,
   transaction?: Prisma.TransactionClient,
-  catalog: NoteTemplate = "ARABIC_STANDARD",
 ) {
   authorize(actor, "workspace");
   const learn = async (tx: Prisma.TransactionClient) => {
@@ -26,11 +24,16 @@ export async function learnAlias(
     const where = { id, active: true };
     const row =
       kind === "product"
-        ? await tx.product.findFirst({ where: { ...where, catalog } })
+        ? await tx.product.findFirst({ where: where })
         : await tx.customer.findFirst({ where });
     if (!row) return null;
     const alias = normalize(phrase);
-    if ([row.nameAr, ...row.aliases].some((n) => normalize(n) === alias))
+    if (
+      [
+        "displayName" in row ? row.displayName : row.nameAr,
+        ...row.aliases,
+      ].some((n) => normalize(n) === alias)
+    )
       return row.aliases;
     if (row.aliases.length >= 50) throw new RangeError("Alias limit");
     if ("kind" in row) {

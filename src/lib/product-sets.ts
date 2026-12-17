@@ -52,9 +52,12 @@ export function expandMatchedSets<T extends MatchedLine>(
         : undefined;
     if (!components) return [line];
     const pieces = expandSet(components, line.quantity ?? 1);
+    const setGroupId = crypto.randomUUID();
     return pieces
       ? pieces.map(({ id, nameAr, quantity }) => ({
           ...line,
+          sourceSetId: line.productId,
+          setGroupId,
           productId: id,
           quantity,
           spokenText: nameAr,

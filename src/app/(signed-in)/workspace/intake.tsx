@@ -18,7 +18,7 @@ export async function NoteIntake({
   if (!canConfirm && !voiceShortcut) return redirectToApp("/admin/products");
   const [recent, catalog] = await Promise.all([
     canConfirm ? recentNotes(user) : null,
-    noteCatalog(user, "all"),
+    noteCatalog(user),
   ]);
   const header = (
     <header>
@@ -39,9 +39,6 @@ export async function NoteIntake({
                 href={"/notes/new?customerId=" + c.id}
               >
                 <bdi>{c.nameAr}</bdi>
-                <small className="template-badge">
-                  {ar.templates[c.defaultTemplate]}
-                </small>
               </Link>
             ))}
           </div>

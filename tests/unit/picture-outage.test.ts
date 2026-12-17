@@ -4,7 +4,7 @@ import { afterAll, expect, it, vi } from "vitest";
 import { closeChromium } from "@/pdf/chromium";
 import { templates } from "@/pdf/templates";
 import { db } from "@/server/db";
-import { imageStore, missingProducts, warmPicture } from "@/server/images";
+import { imageStore, warmPicture } from "@/server/images";
 import { FakeImageStore } from "@/server/images/store";
 import { log } from "@/server/log";
 import {
@@ -42,9 +42,9 @@ it.each(["timeout", 404, 429] as const)(
     const key = randomUUID();
     const product = await db.product.create({
       data: {
-        nameAr: key,
-        nameEn: "Outage chair",
-        catalog: "ENGLISH_PICTURE",
+        aliases: [key],
+        displayName: "Outage chair",
+
         images: {
           create: {
             cloudinaryPublicId: key,
@@ -67,7 +67,12 @@ it.each(["timeout", 404, 429] as const)(
     });
     const warn = vi.spyOn(log, "warn");
     const render = vi.spyOn(templates.ENGLISH_PICTURE, "render");
-    const missing = async () => (await missingProducts(owner)).map((p) => p.id);
+    const missing = async () =>
+      (
+        await db.product.findMany({
+          where: { images: { some: { downloadFailed: true } } },
+        })
+      ).map((p) => p.id);
     const start = store.downloads;
     try {
       store.outage = outage;
@@ -97,7 +102,7 @@ it.each(["timeout", 404, 429] as const)(
       store.outage = undefined;
       await db.product.update({
         where: { id: product.id },
-        data: { nameEn: "Changed" },
+        data: { displayName: "Changed" },
       });
       await warmPicture(key);
       const warmed = store.downloads;

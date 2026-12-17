@@ -60,7 +60,7 @@ export default async function NotePage(props: PageProps<"/notes/[id]">) {
       return redirectToApp("/workspace");
     return (
       <Editor
-        {...await noteCatalog(user, "all")}
+        {...await noteCatalog(user)}
         noteId={note?.id}
         updatedAt={note?.updatedAt.toISOString()}
         amend={!!amend}
@@ -71,9 +71,7 @@ export default async function NotePage(props: PageProps<"/notes/[id]">) {
           lines:
             note?.lines.map((l) => ({
               key: l.id,
-              ...(l.product.catalog !== note?.template
-                ? { level: "RED" as const, spokenText: l.product.nameAr }
-                : {}),
+
               productId: l.productId,
               sourceSetId: l.sourceSetId,
               setGroupId: l.setGroupId,
@@ -104,6 +102,25 @@ export default async function NotePage(props: PageProps<"/notes/[id]">) {
           id={note.id}
           filename={notePdfName(note.number, note.customer.nameAr)}
         />
+      )}
+      {note.number && (
+        <details>
+          <summary>{t.summary}</summary>
+          <ol>
+            {note.lines.map((line) => (
+              <li key={line.id}>
+                <bdi>{line.printedMainName ?? line.product.displayName}</bdi>{" "}
+                {line.printedPieceName && <bdi> · {line.printedPieceName}</bdi>}{" "}
+                · {line.quantity} ·{" "}
+                <bdi>
+                  {note.template === "ENGLISH_PICTURE"
+                    ? line.recipientName
+                    : line.remarks}
+                </bdi>
+              </li>
+            ))}
+          </ol>
+        </details>
       )}
       {note.number && !hasPdf(note) && (
         <p role="status">{ar.issueUi.missingPdf}</p>

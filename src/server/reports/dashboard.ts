@@ -12,7 +12,6 @@ type Rank = {
   units: number;
   notes: number;
   prior: number;
-  template?: NoteTemplate;
   related: Map<string, number>;
 };
 export function dashboardRanks(report: Summary, last: Summary) {
@@ -39,7 +38,6 @@ export function dashboardRanks(report: Summary, last: Summary) {
       const seen = new Set<string>();
       for (const line of note.lines) {
         const product = entry(products, line.productId, line.name);
-        product.template = note.template;
         if (!current) {
           product.prior += line.quantity;
           continue;
@@ -63,7 +61,6 @@ export function dashboardRanks(report: Summary, last: Summary) {
           : undefined;
       return {
         id: row.id,
-        template: row.template,
         name: row.name,
         units: row.units,
         notes: row.notes,

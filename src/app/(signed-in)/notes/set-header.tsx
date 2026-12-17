@@ -6,12 +6,14 @@ import { useState } from "react";
 
 const t = ar.productSet;
 export function SetHeader({
+  showRecipient,
   lines,
   group,
   set,
   products,
   update,
 }: {
+  showRecipient: boolean;
   lines: Line[];
   group: string;
   set: Product;
@@ -80,7 +82,7 @@ export function SetHeader({
   return (
     <section className="set-header">
       <h3>
-        <bdi>{set.nameEn}</bdi> · {t.pieces(members.length)}
+        <bdi>{set.nameAr}</bdi> · {t.pieces(members.length)}
       </h3>
       <div className="tools">
         <label>
@@ -92,22 +94,24 @@ export function SetHeader({
             onBlur={() => setEditing(undefined)}
           />
         </label>
-        <label>
-          {t.groupRecipient}
-          <input
-            value={recipient}
-            maxLength={300}
-            onChange={(e) =>
-              update(
-                lines.map((l) =>
-                  l.setGroupId === group
-                    ? { ...l, recipientName: e.target.value }
-                    : l,
-                ),
-              )
-            }
-          />
-        </label>
+        {showRecipient && (
+          <label>
+            {t.groupRecipient}
+            <input
+              value={recipient}
+              maxLength={300}
+              onChange={(e) =>
+                update(
+                  lines.map((l) =>
+                    l.setGroupId === group
+                      ? { ...l, recipientName: e.target.value }
+                      : l,
+                  ),
+                )
+              }
+            />
+          </label>
+        )}
         {!!missing.length && (
           <label>
             {t.restore}
@@ -121,7 +125,7 @@ export function SetHeader({
               </option>
               {missing.map((c) => (
                 <option key={c.piece.id} value={c.piece.id}>
-                  {products.get(c.piece.id)?.nameEn}
+                  {products.get(c.piece.id)?.nameAr}
                 </option>
               ))}
             </select>

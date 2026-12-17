@@ -57,19 +57,7 @@ export function emailHtml(type: Frequency, r: Report) {
       "</tbody></table>"
     );
   }
-  const split = table(
-    [ar.template, t.total, t.units],
-    r.byTemplate.map(({ template, notes, units }) => [
-      ar.templates[template],
-      number.format(notes),
-      number.format(units),
-    ]),
-  );
-  const topProducts = r.byTemplate
-    .map(({ template, top }) =>
-      top.length ? ranking(t.top + " · " + ar.templates[template], top) : "",
-    )
-    .join("");
+  const topProducts = r.top.length ? ranking(t.top, r.top) : "";
   if (type === "daily") {
     return (
       start +
@@ -79,7 +67,6 @@ export function emailHtml(type: Frequency, r: Report) {
       " " +
       number.format(r.total) +
       "</p>" +
-      split +
       (r.notes.length
         ? r.notes
             .map(
@@ -156,7 +143,6 @@ export function emailHtml(type: Frequency, r: Report) {
     (r.total
       ? "<p>" + t.busiest + " " + ltr(busiest.name) + "</p>"
       : "<p>" + t.none + "</p>") +
-    split +
     heading(t.notes) +
     table(
       [ar.notePdf.number, ar.notePdf.date, ar.notes.customer, t.units],

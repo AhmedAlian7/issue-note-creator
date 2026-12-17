@@ -251,7 +251,7 @@ export function AliasSuggestions() {
         disabled={busy}
         onClick={async (e) => {
           const field = e.currentTarget.form?.elements.namedItem(
-            "nameEn",
+            "displayName",
           ) as HTMLInputElement;
           if (!field.reportValidity()) return;
           setBusy(true);
@@ -260,7 +260,7 @@ export function AliasSuggestions() {
           try {
             setNames(
               await send<string[]>("/api/products/suggest", {
-                nameEn: field.value,
+                displayName: field.value,
               }),
             );
           } catch {

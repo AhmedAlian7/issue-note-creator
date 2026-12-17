@@ -25,14 +25,16 @@ test("web and Telegram show the pieces for two sets before approval", async ({
   const customer = await db.customer.create({
     data: { nameAr: "شركة البلوط", aliases: ["البلوط"] },
   });
-  const sofa = await db.product.create({ data: { nameAr: "كنبة كتان" } });
-  const chair = await db.product.create({ data: { nameAr: "فوتيه كتان" } });
-  const nameAr = "أنتريه كتان";
+  const sofa = await db.product.create({ data: { displayName: "كنبة كتان" } });
+  const chair = await db.product.create({
+    data: { displayName: "فوتيه كتان" },
+  });
+  const displayName = "أنتريه كتان";
   const alias = "طقم كتان";
   await changeCatalog(owner, {
     kind: "product",
     fields: {
-      nameAr,
+      displayName,
       category: null,
       aliases: [alias],
       components: [
@@ -52,17 +54,18 @@ test("web and Telegram show the pieces for two sets before approval", async ({
     .getByRole("combobox", { name: ar.notes.customer, exact: true })
     .selectOption(customer.id);
   await page.getByRole("combobox", { name: ar.notes.product }).fill(alias);
-  await page.getByRole("option", { name: new RegExp(nameAr) }).click();
+  await page.getByRole("option", { name: new RegExp(displayName) }).click();
+  await expect(page.locator(".save-status")).toHaveText(ar.saved);
   await page.getByLabel(ar.productSet.count).fill("٢");
   await page.getByRole("button", { name: ar.productSet.expand }).click();
   const lines = page.locator(".line-card");
   await expect(lines).toHaveCount(2);
-  await expect(lines.nth(0)).toContainText(sofa.nameAr);
-  await expect(lines.nth(1)).toContainText(chair.nameAr);
+  await expect(lines.nth(0)).toContainText(sofa.displayName);
+  await expect(lines.nth(1)).toContainText(chair.displayName);
   await expect(
     lines.nth(1).getByLabel(ar.notes.quantity, { exact: true }),
   ).toHaveValue("4");
-  await expect(page.getByRole("status")).toHaveText(ar.saved);
+  await expect(page.locator(".save-status")).toHaveText(ar.saved);
   await page.reload();
   await expect(
     lines.nth(1).getByLabel(ar.notes.quantity, { exact: true }),
@@ -77,7 +80,7 @@ test("web and Telegram show the pieces for two sets before approval", async ({
     if (model !== undefined) process.env.PARSE_MODEL = model;
   }
   const message = chat.api.messages.at(-1)?.text;
-  expect(message).toContain(sofa.nameAr);
-  expect(message).toContain(chair.nameAr);
+  expect(message).toContain(sofa.displayName);
+  expect(message).toContain(chair.displayName);
   expect(message).toContain(ar.telegram.previewTotal(6));
 });

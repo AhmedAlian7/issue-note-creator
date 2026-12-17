@@ -746,18 +746,6 @@ body {
   background: var(--stone);
 }
 
-@media (min-width: 960px) {
-  .note-ledger .note-row:has(.note-row-template) {
-    grid-template-columns: minmax(5rem, auto) minmax(0, 1fr) 9rem auto auto;
-  }
-}
-@media (max-width: 959px) {
-  .note-row-template {
-    grid-column: 1 / -1;
-    grid-row: 3;
-  }
-}
-
 .note-row-number {
   font-size: 1.15rem;
 }
@@ -960,7 +948,10 @@ body {
     padding-block-end: max(0.6rem, env(safe-area-inset-bottom));
   }
 
-  .note-desk:has(.editor-workbench) .note-actions {
+  .note-desk :is(input, select, textarea, button, section) {
+    scroll-margin-block: 6rem 10rem;
+  }
+  .note-desk:has(:is(input, textarea):focus) .note-actions {
     position: static;
   }
 }
@@ -1137,18 +1128,6 @@ body:has(.route-progress) .link-progress {
   }
 }
 
-.template-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.2rem 0.65rem;
-  border: 1px solid currentColor;
-  border-radius: 1.25rem;
-  font-size: 0.84rem;
-  font-weight: 700;
-  color: var(--ink);
-  width: fit-content;
-}
 .capture-customer,
 .template-choice,
 .product-picture {
@@ -1328,4 +1307,41 @@ body:has(.route-progress) .link-progress {
   background: var(--surface);
   border: 1px solid var(--border);
   margin: auto;
+}
+
+.template-choice button {
+  flex: 1;
+}
+.desk .template-choice button[aria-pressed="false"] {
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.template-choice small,
+.save-status,
+.catalog-fields small {
+  color: var(--muted);
+  flex-basis: 100%;
+}
+.catalog-fields {
+  min-inline-size: 0;
+}
+.management-row h2 img {
+  display: inline-block;
+  object-fit: contain;
+  margin-inline-end: 0.75rem;
+}
+.save-status {
+  min-height: 1.8em;
+  font-size: 0.92rem;
+}
+.note-desk .line-card details > summary {
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted);
+  text-decoration: underline;
+}
+.note-desk .line-card details > summary::after {
+  content: "⌄";
+  margin-inline-start: 0.5rem;
 }

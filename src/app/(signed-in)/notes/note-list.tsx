@@ -39,11 +39,7 @@ export function NoteList({
               <strong className="note-row-customer">
                 <bdi>{n.customer.nameAr}</bdi>
               </strong>
-              {archiveQuery !== undefined && n.template && (
-                <span className="note-row-template">
-                  {ar.templates[n.template]}
-                </span>
-              )}
+
               <span className="note-state" data-state={status}>
                 {t[status]}
               </span>

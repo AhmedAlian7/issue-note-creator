@@ -1,4 +1,3 @@
-import ExcelJS from "exceljs";
 import { ar } from "@/lib/i18n";
 import type { Report } from "./index";
 const t = ar.reports;
@@ -9,9 +8,8 @@ function notes(r: Report) {
       ar.notePdf.date,
       ar.notes.customer,
       ar.notes.quantity,
-      ar.template,
       t.item,
-      ar.printName,
+      ar.notes.remarks,
       ar.pictureNote.recipient,
       ar.productSet.main,
       ar.productSet.part,
@@ -22,9 +20,8 @@ function notes(r: Report) {
         n.day,
         n.customer,
         l.quantity,
-        ar.templates[n.template],
-        l.nameAr,
-        l.nameEn,
+        l.piece ?? l.name,
+        l.remarks,
         l.recipientName,
         l.mainSet,
         l.piece,
@@ -53,6 +50,7 @@ export function csv(r: Report) {
   );
 }
 export async function workbook(r: Report) {
+  const { default: ExcelJS } = await import("exceljs");
   const book = new ExcelJS.Workbook();
   function sheet(name: string, rows: (string | number | null)[][]) {
     const ws = book.addWorksheet(name, { views: [{ rightToLeft: true }] });

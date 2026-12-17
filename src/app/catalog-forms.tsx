@@ -1,18 +1,18 @@
 "use client";
+import { ActionButton, InlineFeedback } from "@/app/brand/submit-button";
+import { normalizeArabic } from "@/lib/note-filters";
 import { AliasSuggestions, PictureControls } from "./pictures/controls";
 import { uploadPrepared, type SelectedPicture } from "./pictures/upload";
 import type { Picture } from "@/lib/images";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { PendingIndicator } from "@/app/brand/pending-indicator";
 import { ar } from "@/lib/i18n";
 import type { NoteTemplate, Role } from "@/generated/prisma/enums";
 export type Entity = "product" | "customer" | "user";
 type RecordFields = {
   id: string;
   defaultTemplate?: NoteTemplate;
-  nameEn?: string | null;
-  needsPicture?: boolean;
+  displayName?: string | null;
   name?: string;
   nameAr?: string;
   username?: string;
@@ -25,10 +25,9 @@ type RecordFields = {
 };
 type Piece = {
   id: string;
-  nameAr: string;
-  nameEn?: string | null;
+  displayName: string;
   aliases?: string[];
-  missing?: boolean;
+  thumbnail?: string;
 };
 function useMutation() {
   const router = useRouter();
@@ -37,21 +36,34 @@ function useMutation() {
   async function submit(
     command: object,
     afterSave?: (id: string) => Promise<void>,
+    retryId?: string,
   ) {
     setBusy(true);
     setMessage("");
     try {
-      const result = await fetch("/api/warehouse", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "catalog", command }),
-      });
-      if (result.status === 401) {
+      const result = retryId
+        ? null
+        : await fetch("/api/warehouse", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "catalog", command }),
+          });
+      if (result?.status === 401) {
         router.push("/login");
         return false;
       }
-      if (result.ok && afterSave) {
-        const { id } = await result.json();
+      if (result && !result.ok) {
+        setMessage(
+          result.status === 403
+            ? ar.denied
+            : result.status === 400
+              ? ar.invalid
+              : ((await result.json().catch(() => null))?.error ?? ar.conflict),
+        );
+        return false;
+      }
+      if (afterSave) {
+        const id = retryId ?? (await result?.json()).id;
         try {
           await afterSave(id);
         } catch (error) {
@@ -63,17 +75,9 @@ function useMutation() {
           return false;
         }
       }
-      setMessage(
-        result.ok
-          ? ar.saved
-          : result.status === 403
-            ? ar.denied
-            : result.status === 400
-              ? ar.invalid
-              : ((await result.json().catch(() => null))?.error ?? ar.conflict),
-      );
-      if (result.ok) router.refresh();
-      return result.ok;
+      setMessage(ar.saved);
+      router.refresh();
+      return true;
     } catch {
       setMessage(ar.conflict);
       return false;
@@ -102,7 +106,9 @@ export function EditCatalogRow(
 export function CatalogForm({
   entity,
   row,
-  catalog = "ARABIC_STANDARD",
+  existing = [],
+  canSuggest = false,
+  inlinePiece = false,
   initialName,
   copy,
   onCreated,
@@ -113,7 +119,9 @@ export function CatalogForm({
 }: {
   entity: Entity;
   row?: RecordFields;
-  catalog?: NoteTemplate;
+  inlinePiece?: boolean;
+  existing?: Piece[];
+  canSuggest?: boolean;
   initialName?: string;
   copy?: Piece;
   onCreated?: (piece: Piece) => void;
@@ -128,13 +136,25 @@ export function CatalogForm({
   const [progress, setProgress] = useState<number>();
   const [partial, setPartial] = useState<{ id: string; uploaded: number }>();
   const uploaded = partial?.uploaded ?? 0;
-  const hasImages = pictures.length + uploaded > 0;
+  const [typed, setTyped] = useState(
+    initialName ?? copy?.displayName ?? row?.displayName ?? "",
+  );
+  const similar = existing.filter(
+    (p) =>
+      p.id !== row?.id &&
+      normalizeArabic(typed) &&
+      [p.displayName, ...(p.aliases ?? [])].some(
+        (label) => normalizeArabic(label) === normalizeArabic(typed),
+      ),
+  );
   async function savePictures(id: string) {
+    let thumbnail: string | undefined;
     try {
       for (const [i, picture] of pictures.entries()) {
         setProgress(0);
         try {
-          await uploadPrepared(id, picture.file!, setProgress);
+          const rows = await uploadPrepared(id, picture.file!, setProgress);
+          thumbnail = rows[0]?.url;
         } catch (error) {
           setPartial({ id, uploaded: uploaded + i });
           setPictures(pictures.slice(i));
@@ -143,11 +163,12 @@ export function CatalogForm({
       }
       setPartial(undefined);
       setPictures([]);
+      return thumbnail;
     } finally {
       setProgress(undefined);
     }
   }
-  const english = entity === "product" && catalog === "ENGLISH_PICTURE";
+  const product = entity === "product";
   const [inline, setInline] = useState<{ index: number; copy?: Piece }>();
   const [created, setCreated] = useState<Piece[]>([]);
   const availablePieces = [
@@ -177,14 +198,6 @@ export function CatalogForm({
               ? { ...fields, pin: fields.pin || undefined }
               : {
                   ...fields,
-                  ...(entity === "product" ? { catalog } : {}),
-                  ...(english
-                    ? {
-                        needsPicture:
-                          fields.needsPicture === "on" ||
-                          (!row && !uploaded && pictures.length > 0),
-                      }
-                    : {}),
                   aliases: String(fields.aliases)
                     .split(/[,،\n]/)
                     .map((v) => v.trim())
@@ -205,36 +218,58 @@ export function CatalogForm({
                     }
                   : data,
               },
-              english && !row && !pieces
+              product && !row && !pieces
                 ? async (id) => {
-                    await savePictures(id);
+                    const thumbnail = await savePictures(id);
                     onCreated?.({
                       id,
-                      nameAr: String(fields.nameAr),
-                      nameEn: String(fields.nameEn),
+                      thumbnail,
+                      displayName: String(fields.displayName).trim(),
                       aliases: String(fields.aliases).split(/[,،]/),
                     });
                   }
                 : undefined,
+              partial?.id,
             )) &&
             !row
           ) {
             form.reset();
+            setTyped(initialName ?? "");
             setComponents([{ pieceId: "", quantity: 1 }]);
           }
         }}
       >
-        <label>
-          {ar.name}
-          <input
-            name={entity === "user" ? "name" : "nameAr"}
-            required
-            maxLength={180}
-            defaultValue={
-              row?.name ?? row?.nameAr ?? copy?.nameAr ?? initialName
-            }
-          />
-        </label>
+        <fieldset disabled={busy} className="catalog-fields">
+          <label>
+            {product ? ar.printName : ar.name}
+            <input
+              readOnly={!!partial}
+              dir="auto"
+              onChange={(e) => setTyped(e.target.value)}
+              name={
+                entity === "user" ? "name" : product ? "displayName" : "nameAr"
+              }
+              required
+              maxLength={180}
+              defaultValue={
+                row?.name ??
+                row?.nameAr ??
+                row?.displayName ??
+                copy?.displayName ??
+                initialName
+              }
+            />
+          </label>
+          {product && <small>{ar.nameHint}</small>}
+          {similar.length > 0 && (
+            <p role="status">
+              {ar.similar} ·{" "}
+              {similar.slice(0, 3).map((p) => (
+                <bdi key={p.id}>{p.displayName} </bdi>
+              ))}
+            </p>
+          )}
+        </fieldset>
         {entity === "user" ? (
           <>
             <label>
@@ -275,72 +310,53 @@ export function CatalogForm({
         ) : (
           <>
             <label>
-              {english ? ar.spokenNames : ar.aliases}
+              {product ? ar.spokenNames : ar.aliases}
               <input
                 name="aliases"
-                defaultValue={(row?.aliases ?? copy?.aliases)?.join("، ")}
+                dir="auto"
+                readOnly={!!partial}
+                defaultValue={
+                  (row?.aliases ?? copy?.aliases)?.join("، ") ??
+                  (initialName && onCreated ? initialName : "")
+                }
               />
             </label>
             {entity === "product" ? (
               <>
-                {english && (
+                {canSuggest && <AliasSuggestions />}
+                {pieces ? (
+                  <small>{ar.productSet.hint}</small>
+                ) : (
                   <>
-                    <label>
-                      {ar.printName}
-                      <input
-                        dir="ltr"
-                        required
-                        maxLength={180}
-                        name="nameEn"
-                        defaultValue={row?.nameEn ?? copy?.nameEn ?? ""}
+                    {" "}
+                    {available ? (
+                      <PictureControls
+                        id={row?.id}
+                        remaining={3 - uploaded}
+                        saving={busy}
+                        onBusy={setPreparing}
+                        rows={pictures}
+                        change={setPictures}
                       />
-                    </label>
-                    <AliasSuggestions />
-                    {pieces ? (
-                      <small>{ar.productSet.hint}</small>
                     ) : (
-                      <>
-                        {" "}
-                        {available ? (
-                          <PictureControls
-                            id={row?.id}
-                            remaining={3 - uploaded}
-                            saving={busy}
-                            onBusy={setPreparing}
-                            rows={pictures}
-                            change={setPictures}
-                          />
-                        ) : (
-                          <p>{ar.images.disabled}</p>
-                        )}
-                        {progress !== undefined && (
-                          <progress
-                            max={100}
-                            value={progress}
-                            aria-label={ar.images.progress}
-                          />
-                        )}
-                        <label>
-                          <input
-                            key={Number(hasImages)}
-                            disabled={hasImages}
-                            type="checkbox"
-                            name="needsPicture"
-                            defaultChecked={
-                              !hasImages &&
-                              (initialPictures.length > 0 ||
-                                row?.needsPicture !== false)
-                            }
-                          />
-                          {ar.needsPicture}
-                        </label>
-                      </>
+                      <p>{ar.images.disabled}</p>
+                    )}
+                    {progress !== undefined && (
+                      <progress
+                        max={100}
+                        value={progress}
+                        aria-label={ar.images.progress}
+                      />
                     )}
                   </>
                 )}
                 <label>
                   {ar.category}
-                  <input name="category" defaultValue={row?.category ?? ""} />
+                  <input
+                    name="category"
+                    readOnly={!!partial}
+                    defaultValue={row?.category ?? ""}
+                  />
                 </label>
               </>
             ) : (
@@ -381,9 +397,9 @@ export function CatalogForm({
             <legend>{ar.productSet.components}</legend>
             {components.map((component, index) => (
               <div
-                className={english ? "tools set-piece" : "tools"}
+                className="tools set-piece"
                 key={index}
-                draggable={english}
+                draggable
                 onDragStart={() => setDrag(index)}
                 onDragOver={(e) => {
                   if (drag !== undefined) e.preventDefault();
@@ -395,48 +411,46 @@ export function CatalogForm({
                   setDrag(undefined);
                 }}
               >
-                {english && (
-                  <>
-                    <button
-                      type="button"
-                      className="secondary"
-                      onClick={() => setInline({ index })}
-                    >
-                      {ar.productSet.newPiece}
-                    </button>
-                    <button
-                      type="button"
-                      className="secondary"
-                      disabled={!component.pieceId || components.length >= 100}
-                      onClick={() =>
-                        setInline({
-                          index,
-                          copy: availablePieces.find(
-                            (p) => p.id === component.pieceId,
-                          ),
-                        })
-                      }
-                    >
-                      {ar.productSet.duplicate}
-                    </button>
-                    <button
-                      type="button"
-                      className="secondary"
-                      disabled={!index}
-                      onClick={() => move(index, index - 1)}
-                    >
-                      {ar.notes.up}
-                    </button>
-                    <button
-                      type="button"
-                      className="secondary"
-                      disabled={index === components.length - 1}
-                      onClick={() => move(index, index + 1)}
-                    >
-                      {ar.notes.down}
-                    </button>
-                  </>
-                )}
+                <>
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={() => setInline({ index })}
+                  >
+                    {ar.productSet.newPiece}
+                  </button>
+                  <button
+                    type="button"
+                    className="secondary"
+                    disabled={!component.pieceId || components.length >= 100}
+                    onClick={() =>
+                      setInline({
+                        index,
+                        copy: availablePieces.find(
+                          (p) => p.id === component.pieceId,
+                        ),
+                      })
+                    }
+                  >
+                    {ar.productSet.duplicate}
+                  </button>
+                  <button
+                    type="button"
+                    className="secondary"
+                    disabled={!index}
+                    onClick={() => move(index, index - 1)}
+                  >
+                    {ar.notes.up}
+                  </button>
+                  <button
+                    type="button"
+                    className="secondary"
+                    disabled={index === components.length - 1}
+                    onClick={() => move(index, index + 1)}
+                  >
+                    {ar.notes.down}
+                  </button>
+                </>
                 <label>
                   {ar.productSet.piece}
                   <select
@@ -455,7 +469,7 @@ export function CatalogForm({
                     <option value="">{ar.productSet.piece}</option>
                     {availablePieces.map((piece) => (
                       <option key={piece.id} value={piece.id}>
-                        {english ? piece.nameEn : piece.nameAr}
+                        {piece.displayName}
                       </option>
                     ))}
                   </select>
@@ -503,10 +517,30 @@ export function CatalogForm({
             </button>
           </fieldset>
         )}
-        <button disabled={busy || preparing}>
-          {onCreated ? ar.productSet.savePiece : ar.save}
-        </button>
-        <output>{busy ? <PendingIndicator /> : message}</output>
+        <ActionButton
+          busy={busy}
+          pendingLabel={
+            progress !== undefined
+              ? ar.pending.upload
+              : product
+                ? row
+                  ? ar.pending.update
+                  : ar.pending.add
+                : ar.pending.save
+          }
+          disabled={preparing}
+        >
+          {partial
+            ? ar.errors.retry
+            : inlinePiece
+              ? ar.productSet.savePiece
+              : ar.save}
+        </ActionButton>
+        <InlineFeedback
+          busy={busy}
+          message={message}
+          error={message !== ar.saved}
+        />
       </form>
       {inline && (
         <dialog
@@ -521,7 +555,9 @@ export function CatalogForm({
           <p>{ar.productSet.independent}</p>
           <CatalogForm
             entity="product"
-            catalog="ENGLISH_PICTURE"
+            inlinePiece
+            existing={availablePieces}
+            canSuggest={canSuggest}
             copy={inline.copy}
             available={available}
             onCreated={(piece) => {
@@ -563,14 +599,24 @@ export function StateButton({
   const { submit, busy, message } = useMutation();
   return (
     <span>
-      <button
+      <ActionButton
+        busy={busy}
+        pendingLabel={
+          operation === "archive" ? ar.pending.archive : ar.pending.save
+        }
         className="secondary"
-        disabled={busy}
-        onClick={() => submit({ kind: "state", entity, id, operation })}
+        onClick={() => {
+          if (operation !== "archive" || window.confirm(ar.archiveConfirm))
+            void submit({ kind: "state", entity, id, operation });
+        }}
       >
         {ar[operation]}
-      </button>
-      <output>{busy ? <PendingIndicator /> : message}</output>
+      </ActionButton>
+      <InlineFeedback
+        busy={busy}
+        message={message}
+        error={message !== ar.saved}
+      />
     </span>
   );
 }

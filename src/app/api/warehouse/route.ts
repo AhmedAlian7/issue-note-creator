@@ -6,7 +6,7 @@ import { currentUser } from "@/server/session";
 import { allowed, Denied } from "@/server/permissions";
 import { catalogCommand, changeCatalog, MissingPin } from "@/server/catalog";
 import {
-  previewPictureNote,
+  previewNote,
   retryNotePictures,
   PicturesUnavailable,
   updateDraft,
@@ -35,12 +35,7 @@ import { ar } from "@/lib/i18n";
 import { hasPdf } from "@/server/pdf-storage";
 import { ProductSetConflict } from "@/server/product-sets";
 
-import {
-  suggestPrintName,
-  createPictureProduct,
-  spokenName,
-  printName,
-} from "@/server/picture-product";
+import { suggestPrintName, spokenName } from "@/server/picture-product";
 import { allowVoiceRequest } from "@/server/voice";
 import { saveSetting, settingInput } from "@/server/settings";
 const command = z.discriminatedUnion("action", [
@@ -48,15 +43,11 @@ const command = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("catalog"), command: catalogCommand }),
   z.strictObject({ action: z.literal("create"), fields: noteInput }),
   z.strictObject({ action: z.literal("nextNumber") }),
+  z.strictObject({ action: z.literal("preview"), fields: noteInput }),
   z.strictObject({ action: z.literal("previewPicture"), fields: noteInput }),
   z.strictObject({
     action: z.literal("suggestPrintName"),
     spokenText: spokenName,
-  }),
-  z.strictObject({
-    action: z.literal("pictureProduct"),
-    spokenText: spokenName,
-    nameEn: printName,
   }),
   z.strictObject({
     action: z.literal("edit"),
@@ -94,8 +85,8 @@ export const POST = apiRoute("warehouse", async (request: Request) => {
     return Response.json({ error: ar.invalid }, { status: 400 });
   const c = parsed.data;
   try {
-    if (c.action === "previewPicture") {
-      const pdf = await previewPictureNote(actor, c.fields);
+    if (c.action === "preview" || c.action === "previewPicture") {
+      const pdf = await previewNote(actor, c.fields);
       return new Response(new Uint8Array(pdf), {
         headers: {
           "Content-Type": "application/pdf",
@@ -103,10 +94,6 @@ export const POST = apiRoute("warehouse", async (request: Request) => {
         },
       });
     }
-    if (c.action === "pictureProduct")
-      return Response.json({
-        id: await createPictureProduct(actor, c.spokenText, c.nameEn),
-      });
     if (c.action === "suggestPrintName") {
       if (!allowVoiceRequest(actor.id))
         return Response.json({ error: ar.voice.limited }, { status: 429 });

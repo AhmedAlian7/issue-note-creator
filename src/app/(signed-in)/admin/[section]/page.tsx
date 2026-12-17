@@ -1,7 +1,6 @@
 import { pictures, imageStore, missingProducts } from "@/server/images";
 import Link from "@/app/brand/pending-link";
 import { notFound } from "next/navigation";
-import { noteTemplate } from "@/lib/inputs";
 import { z } from "zod";
 import { SearchForm } from "@/app/brand/search-form";
 import { ar } from "@/lib/i18n";
@@ -19,7 +18,7 @@ export default async function Catalog({
   searchParams,
 }: {
   params: Promise<{ section: string }>;
-  searchParams: Promise<{ catalog?: string | string[]; q?: string | string[] }>;
+  searchParams: Promise<{ filter?: string | string[]; q?: string | string[] }>;
 }) {
   const path = z
     .enum(["products", "customers", "users"])
@@ -34,25 +33,31 @@ export default async function Catalog({
     .max(180)
     .optional()
     .safeParse((await searchParams).q);
-  const selected = noteTemplate
-    .default("ARABIC_STANDARD")
-    .safeParse((await searchParams).catalog);
+  const selected = z
+    .enum(["all", "piece", "set", "review", "failed"])
+    .default("all")
+    .safeParse((await searchParams).filter);
   if (!query.success || !selected.success) notFound();
-  const catalog = selected.data;
+  const filter = selected.data;
   const [missing, rows] = await Promise.all([
     entity === "product" ? missingProducts(actor) : [],
-    listCatalog(
-      actor,
-      entity,
-      entity === "product" ? "" : (query.data ?? ""),
-      catalog,
-    ),
+    listCatalog(actor, entity, entity === "product" ? "" : (query.data ?? "")),
   ]);
   const store = entity === "product" ? imageStore() : null;
   const matches =
     entity === "product"
       ? filterCatalog(
-          rows.filter((row) => "kind" in row),
+          rows
+            .filter((row) => "kind" in row)
+            .filter(
+              (row) =>
+                filter === "all" ||
+                (filter === "review"
+                  ? row.needsReview
+                  : filter === "failed"
+                    ? row.images.some((img) => img.downloadFailed)
+                    : row.kind === filter.toUpperCase()),
+            ),
           query.data ?? "",
         )
       : rows;
@@ -63,13 +68,8 @@ export default async function Catalog({
             ? [
                 {
                   id: row.id,
-                  nameAr: row.nameAr,
-                  nameEn: row.nameEn,
+                  displayName: row.displayName,
                   aliases: row.aliases,
-                  missing:
-                    row.needsPicture ||
-                    !row.images.length ||
-                    row.images.some((image) => image.downloadFailed),
                 },
               ]
             : [],
@@ -83,8 +83,8 @@ export default async function Catalog({
           <summary>{ar[add]}</summary>
           <CatalogForm
             available={!!store}
-            key={catalog}
-            catalog={catalog}
+            existing={pieces}
+            canSuggest
             entity={entity}
             requirePin={process.env.REQUIRE_PROVISIONED_PIN === "true"}
           />
@@ -95,8 +95,8 @@ export default async function Catalog({
             <CatalogForm
               available={!!store}
               entity="product"
-              key={catalog}
-              catalog={catalog}
+              existing={pieces}
+              canSuggest
               pieces={pieces}
             />
           </details>
@@ -120,12 +120,18 @@ export default async function Catalog({
       )}
       {entity === "product" && (
         <nav className="tools" aria-label={ar.products}>
-          {Object.entries(ar.catalogs).map(([key, label]) => (
+          {Object.entries(ar.filters).map(([key, label]) => (
             <Link
               className="shortcut-link"
               key={key}
-              aria-current={key === catalog ? "page" : undefined}
-              href={"/admin/products?catalog=" + key}
+              aria-current={key === filter ? "page" : undefined}
+              href={
+                "/admin/products?" +
+                new URLSearchParams({
+                  filter: key,
+                  ...(query.data ? { q: query.data } : {}),
+                })
+              }
             >
               {label}
             </Link>
@@ -146,11 +152,9 @@ export default async function Catalog({
                 <li key={p.id}>
                   <Link
                     className="shortcut-link"
-                    href={
-                      "/admin/products?catalog=ENGLISH_PICTURE#product-" + p.id
-                    }
+                    href={"/admin/products#product-" + p.id}
                   >
-                    <bdi>{p.nameEn}</bdi>
+                    <bdi>{p.displayName}</bdi>
                   </Link>
                 </li>
               ))}
@@ -158,12 +162,12 @@ export default async function Catalog({
           </details>
         </div>
       )}
-      {entity === "product" && catalog === "ENGLISH_PICTURE" && !store && (
+      {entity === "product" && !store && (
         <p role="status">{ar.images.disabled}</p>
       )}
       <SearchForm action={"/admin/" + section} className="search">
         {entity === "product" && (
-          <input type="hidden" name="catalog" value={catalog} />
+          <input type="hidden" name="filter" value={filter} />
         )}
         <input
           key={query.data ?? ""}
@@ -178,25 +182,28 @@ export default async function Catalog({
         {matches.map((row) => (
           <li className="management-row" id={"product-" + row.id} key={row.id}>
             <h2>
-              <bdi>{"nameAr" in row ? row.nameAr : row.name}</bdi>
-              {"nameEn" in row && row.nameEn && <bdi> · {row.nameEn}</bdi>}
+              {"images" in row && row.images.length > 0 && store && (
+                <img
+                  alt=""
+                  loading="lazy"
+                  width={56}
+                  height={44}
+                  src={pictures(row.images, store)[0]?.url}
+                />
+              )}
+              <bdi>
+                {"displayName" in row
+                  ? row.displayName
+                  : "nameAr" in row
+                    ? row.nameAr
+                    : row.name}
+              </bdi>
               {"kind" in row && row.kind === "SET" && (
-                <span className="template-badge">
+                <small>
                   {" "}
-                  {ar.productSet.name}
-                  {catalog === "ENGLISH_PICTURE" && (
-                    <>
-                      {" "}
-                      · {ar.productSet.pieces(row.components.length)} ·{" "}
-                      {ar.productSet.missing(
-                        row.components.filter(
-                          (c) =>
-                            pieces?.find((p) => p.id === c.pieceId)?.missing,
-                        ).length,
-                      )}
-                    </>
-                  )}
-                </span>
+                  · {ar.productSet.name} ·{" "}
+                  {ar.productSet.pieces(row.components.length)}
+                </small>
               )}
             </h2>
             {"role" in row && (
@@ -211,7 +218,8 @@ export default async function Catalog({
             <div className="tools">
               <EditCatalogRow
                 entity={entity}
-                catalog={catalog}
+                canSuggest
+                existing={pieces}
                 available={!!store}
                 initialPictures={
                   "images" in row ? pictures(row.images, store) : []

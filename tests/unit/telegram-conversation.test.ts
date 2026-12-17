@@ -92,7 +92,11 @@ beforeAll(async () => {
   await db.product.createMany({
     data: catalog.products
       .filter((row) => row.id !== "tokyo")
-      .map((row) => ({ ...row, id: ids[row.id] })),
+      .map((row) => ({
+        displayName: row.nameAr,
+        aliases: row.aliases,
+        id: ids[row.id],
+      })),
   });
   await db.customer.create({
     data: { nameAr: "شركة ريجنسي", aliases: ["ريجنسي"] },
@@ -214,13 +218,13 @@ it("asks one numbered message for the T2 example with missing and uncertain deta
   await chat.send("كرسي طوكيو مبطن");
   expect(chat.api.messages[0].text).toContain(t.confirmName("كرسي طوكيو مبطن"));
   const create = chat.button(t.confirmProduct);
-  expect(await db.product.count({ where: { nameAr: "كرسي طوكيو مبطن" } })).toBe(
-    0,
-  );
+  expect(
+    await db.product.count({ where: { displayName: "كرسي طوكيو مبطن" } }),
+  ).toBe(0);
   await chat.press(create);
   await chat.press(create);
   const created = await db.product.findMany({
-    where: { nameAr: "كرسي طوكيو مبطن" },
+    where: { displayName: "كرسي طوكيو مبطن" },
   });
   expect(created).toHaveLength(1);
   expect(created[0]).toMatchObject({

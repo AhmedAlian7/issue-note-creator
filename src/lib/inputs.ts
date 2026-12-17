@@ -25,33 +25,26 @@ const optionalText = z
   .transform((v) => v || null);
 const aliases = z.array(name).max(50);
 export const noteTemplate = z.enum(["ARABIC_STANDARD", "ENGLISH_PICTURE"]);
-export const productInput = z
-  .strictObject({
-    nameAr: name,
-    aliases,
-    catalog: noteTemplate.optional(),
-    nameEn: name.nullish(),
-    pictureFileName: optionalText.optional(),
-    needsPicture: z.boolean().optional(),
-    category: optionalText,
-    components: z
-      .array(
-        z.strictObject({
-          pieceId: id,
-          quantity: z.int().min(1).max(2147483647),
-        }),
-      )
-      .min(1)
-      .max(100)
-      .refine(
-        (pieces) =>
-          new Set(pieces.map((piece) => piece.pieceId)).size === pieces.length,
-      )
-      .optional(),
-  })
-  .refine((p) => p.catalog !== "ENGLISH_PICTURE" || !!p.nameEn, {
-    path: ["nameEn"],
-  });
+export const productInput = z.strictObject({
+  displayName: name,
+  aliases: z.array(name).max(51).default([]),
+  pictureFileName: optionalText.optional(),
+  category: optionalText,
+  components: z
+    .array(
+      z.strictObject({
+        pieceId: id,
+        quantity: z.int().min(1).max(2147483647),
+      }),
+    )
+    .min(1)
+    .max(100)
+    .refine(
+      (pieces) =>
+        new Set(pieces.map((piece) => piece.pieceId)).size === pieces.length,
+    )
+    .optional(),
+});
 export const customerInput = z.strictObject({
   defaultTemplate: noteTemplate.optional(),
   nameAr: name,

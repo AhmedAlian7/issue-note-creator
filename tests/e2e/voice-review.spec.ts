@@ -48,9 +48,9 @@ test("mobile keeper reviews speech, resolves matches, corrects and issues a PDF"
     },
   });
   const customer = await db.customer.create({ data: { nameAr: "مينون" } });
-  const chair = await db.product.create({ data: { nameAr: "كرسي نوبل" } });
+  const chair = await db.product.create({ data: { displayName: "كرسي نوبل" } });
   await db.product.createMany({
-    data: [{ nameAr: "فوتيه سيدني" }, { nameAr: "كنبة جولدي" }],
+    data: [{ displayName: "فوتيه سيدني" }, { displayName: "كنبة جولدي" }],
   });
   await page.goto("/login");
   await page.getByLabel(ar.username).fill(keeper.username);
@@ -141,7 +141,7 @@ test("mobile keeper reviews speech, resolves matches, corrects and issues a PDF"
       await page
         .locator(".review-line.YELLOW")
         .getByRole("button", {
-          name: chair.nameAr,
+          name: chair.displayName,
           exact: true,
         })
         .click();
@@ -174,7 +174,7 @@ test("mobile keeper reviews speech, resolves matches, corrects and issues a PDF"
         .evaluate((el) => el.scrollIntoView({ block: "start" }));
       await screenshot("red");
       await button(ar.voice.add).click();
-      await expect(page.getByLabel(ar.name, { exact: true })).toHaveValue(
+      await expect(page.getByLabel(ar.printName, { exact: true })).toHaveValue(
         "منضدة مرجان",
       );
       await button(ar.save).click();
@@ -183,7 +183,7 @@ test("mobile keeper reviews speech, resolves matches, corrects and issues a PDF"
           async () =>
             await db.product.count({
               where: {
-                nameAr: "منضدة مرجان",
+                displayName: "منضدة مرجان",
                 needsReview: true,
                 createdByKeeper: true,
               },
@@ -198,7 +198,7 @@ test("mobile keeper reviews speech, resolves matches, corrects and issues a PDF"
     t.noProducts,
   );
   await button(t.addNew).click();
-  await expect(page.getByLabel(ar.name, { exact: true })).toHaveValue(
+  await expect(page.getByLabel(ar.printName, { exact: true })).toHaveValue(
     "كرسي اختبار جديد",
   );
   await button(ar.save).click();

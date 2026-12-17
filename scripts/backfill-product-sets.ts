@@ -25,8 +25,8 @@ try {
     console.log(
       JSON.stringify(
         await db.product.findMany({
-          where: { catalog: "ARABIC_STANDARD" },
-          orderBy: [{ nameAr: "asc" }, { id: "asc" }],
+
+          orderBy: [{ displayName: "asc" }, { id: "asc" }],
           include: { components: { orderBy: { position: "asc" } } },
         }),
         null,
@@ -49,23 +49,23 @@ try {
             select: { id: true, role: true },
           });
           for (const { fields, legacyProductIds } of entries) {
-            const catalog = fields.catalog ?? "ARABIC_STANDARD";
+
             const names = new Set(
-              [fields.nameAr, ...fields.aliases].map(normalize),
+              [fields.displayName, ...fields.aliases].map(normalize),
             );
             const retired: string[] = [];
             for (const legacyId of new Set(legacyProductIds)) {
               const product = await tx.product.findUniqueOrThrow({
-                where: { id: legacyId, catalog },
+                where: { id: legacyId },
               });
               if (
                 product.kind !== "PIECE" ||
-                ![product.nameAr, ...product.aliases].some((name) =>
+                ![product.displayName, ...product.aliases].some((name) =>
                   names.has(normalize(name)),
                 )
               )
                 throw new Error(
-                  `Legacy entry does not match ${fields.nameAr}: ${legacyId}`,
+                  `Legacy entry does not match ${fields.displayName}: ${legacyId}`,
                 );
               if (!product.active) continue;
               const draft = await tx.noteLine.findFirst({
@@ -91,10 +91,9 @@ try {
 
             const existing = await tx.product.findFirst({
               where: {
-                catalog,
                 kind: "SET",
                 active: true,
-                nameAr: fields.nameAr,
+                displayName: fields.displayName,
               },
               include: {
                 components: {
@@ -116,7 +115,7 @@ try {
                   JSON.stringify(fields.components.map(composition))
               )
                 throw new Error(
-                  `Set already exists with different details: ${fields.nameAr}`,
+                  `Set already exists with different details: ${fields.displayName}`,
                 );
             } else {
               await changeCatalog(
@@ -126,7 +125,7 @@ try {
               );
             }
             results.push({
-              name: fields.nameAr,
+              name: fields.displayName,
               action: existing ? "existing" : "create",
               retired,
             });

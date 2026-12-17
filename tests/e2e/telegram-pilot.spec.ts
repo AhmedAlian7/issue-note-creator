@@ -30,8 +30,8 @@ test("runs the keeper pilot through the webhook and fake Telegram API", async ({
   for (const { nameAr, aliases } of catalog.products.filter(({ id }) =>
     ["shell-3", "shell-2", "sydney-3", "sydney-2", "tokyo"].includes(id),
   )) {
-    if (!(await db.product.findFirst({ where: { nameAr } })))
-      await db.product.create({ data: { nameAr, aliases } });
+    if (!(await db.product.findFirst({ where: { displayName: nameAr } })))
+      await db.product.create({ data: { displayName: nameAr, aliases } });
   }
   const previous = await db.setting.findUnique({ where: { key: setting } });
   const mode = (value: string) =>
@@ -167,9 +167,9 @@ test("runs the keeper pilot through the webhook and fake Telegram API", async ({
       await press(t.addProduct);
       await press(t.confirmProduct);
       expect((await chat.session()).state).toBe("REVIEW");
-      expect(await db.product.count({ where: { nameAr: "خزانه مرجان" } })).toBe(
-        1,
-      );
+      expect(
+        await db.product.count({ where: { displayName: "خزانه مرجان" } }),
+      ).toBe(1);
       await send("/cancel");
     });
     await test.step("05 unknown customer", async () => {

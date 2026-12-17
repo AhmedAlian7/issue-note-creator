@@ -77,7 +77,7 @@ it("rolls back failed issuance and serializes twenty full confirmations", async 
     },
   });
   const customer = await db.customer.create({ data: { nameAr: "عميل" } });
-  const product = await db.product.create({ data: { nameAr: "صنف" } });
+  const product = await db.product.create({ data: { displayName: "صنف" } });
   const fields = {
     customerId: customer.id,
     lines: [{ productId: product.id, quantity: 2 }],
@@ -244,13 +244,13 @@ it("serializes 30 alternating templates on the same counter", async () => {
   const customer = await db.customer.create({
     data: { nameAr: "mixed templates" },
   });
-  const arabic = await db.product.create({ data: { nameAr: "قياسي" } });
+  const arabic = await db.product.create({ data: { displayName: "قياسي" } });
   const english = await db.product.create({
-    data: { nameAr: "مصوّر", nameEn: "Illustrated", catalog: "ENGLISH_PICTURE" },
+    data: { displayName: "Illustrated" },
   });
   const input = (p: typeof arabic) => ({
     customerId: customer.id,
-    template: p.catalog,
+    template: p.id === english.id ? "ENGLISH_PICTURE" : "ARABIC_STANDARD",
     lines: [{ productId: p.id, quantity: 1 }],
   });
   const drafts = await Promise.all(
@@ -275,8 +275,8 @@ it("serializes 30 alternating templates on the same counter", async () => {
   );
   expect(revision).toMatchObject({
     number: issued[0].number,
-    template: english.catalog,
+    template: "ENGLISH_PICTURE",
   });
-  expect((await getNote(actor, issued[0].id)).template).toBe(arabic.catalog);
+  expect((await getNote(actor, issued[0].id)).template).toBe("ARABIC_STANDARD");
   expect(await nextNoteNumber()).toBe(start + 30);
 }, 120000);

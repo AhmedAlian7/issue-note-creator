@@ -23,9 +23,7 @@ test("an admin changes CARPITURE's default and filters the resulting issue in th
   const customer = await db.customer.create({ data: { nameAr: "CARPITURE" } });
   const product = await db.product.create({
     data: {
-      nameAr: "كرسي موناكو",
-      nameEn: "Monaco Chair",
-      catalog: "ENGLISH_PICTURE",
+      displayName: "Monaco Chair",
     },
   });
   await page.goto("/login");
@@ -58,5 +56,5 @@ test("an admin changes CARPITURE's default and filters the resulting issue in th
   await expect(page).toHaveURL(/template=ENGLISH_PICTURE/);
   await expect(
     page.locator(".note-row").filter({ hasText: "CARPITURE" }),
-  ).toContainText(ar.templates.ENGLISH_PICTURE);
+  ).not.toContainText(ar.templates.ENGLISH_PICTURE);
 });

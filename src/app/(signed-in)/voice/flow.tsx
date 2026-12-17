@@ -10,6 +10,7 @@ import { FirstHelp } from "./help";
 import { Editor } from "../notes/editor";
 import { fromSpeech, type Item, type Product } from "./review-model";
 export function VoiceFlow({
+  picturesAvailable,
   products,
   limits,
   customers,
@@ -18,6 +19,7 @@ export function VoiceFlow({
   header,
   canConfirm = true,
 }: {
+  picturesAvailable?: boolean;
   products: Product[];
   limits?: { green: number; yellow: number };
   customers: Item[];
@@ -68,6 +70,7 @@ export function VoiceFlow({
           noteId={draft.noteId}
           updatedAt={draft.updatedAt}
           initial={draft.data}
+          picturesAvailable={picturesAvailable}
           products={products}
           limits={limits}
           customers={customers}
@@ -93,11 +96,6 @@ export function VoiceFlow({
                   ))}
               </select>
             </label>
-            {selected?.defaultTemplate && (
-              <small className="template-badge">
-                {ar.templates[selected.defaultTemplate]}
-              </small>
-            )}
           </div>
           <VoiceRecorder
             selection={{ template: selected?.defaultTemplate, customerId }}

@@ -71,20 +71,20 @@ test("English picture set with inline pictures, grouped review, padded preview a
     baseURL: test.info().project.use.baseURL,
   });
   await login(admin, "ADMIN");
-  await admin.goto("/admin/products?catalog=ENGLISH_PICTURE");
+  await admin.goto("/admin/products");
   await admin.getByText(t.add, { exact: true }).click();
   const form = admin.locator(".management-header details[open] > form");
-  await form.locator('[name="nameAr"]').fill("ركنة نيو برلين");
-  await form.locator('[name="nameEn"]').fill("New Berlin Corner Set");
-  await form.locator('[name="aliases"]').fill("ركنة برلين، نيو برلين");
+  await form.locator('[name="displayName"]').fill("New Berlin Corner Set");
+  await form
+    .locator('[name="aliases"]')
+    .fill("ركنة برلين، نيو برلين، ركنة نيو برلين");
   await expect(form.locator('input[type="file"]')).toHaveCount(0);
   for (const [i, [nameEn, nameAr]] of berlin.entries()) {
     if (i)
       await form.getByRole("button", { name: t.addPiece, exact: true }).click();
     await form.getByRole("button", { name: t.newPiece }).last().click();
     const dialog = admin.getByRole("dialog");
-    await dialog.locator('[name="nameAr"]').fill(nameAr);
-    await dialog.locator('[name="nameEn"]').fill(nameEn);
+    await dialog.locator('[name="displayName"]').fill(nameEn);
     await dialog.locator('[name="aliases"]').fill(nameAr);
     await dialog
       .locator('input[type="file"]')
@@ -95,7 +95,7 @@ test("English picture set with inline pictures, grouped review, padded preview a
     await expect(form.locator("select").last()).not.toHaveValue("");
   }
   await form.getByRole("button", { name: ar.save, exact: true }).click();
-  await expect(form.locator("output")).toHaveText(ar.saved);
+  await expect(form.locator(".action-feedback")).toHaveText(ar.saved);
   await expect(
     admin
       .locator(".management-row")
@@ -122,7 +122,7 @@ test("English picture set with inline pictures, grouped review, padded preview a
     const res = page.waitForResponse(
       (r) =>
         r.url().endsWith("/api/warehouse") &&
-        r.request().postData()?.includes("previewPicture") === true,
+        r.request().postData()?.includes('"action":"preview"') === true,
     );
     await button(p.preview).click();
     await pdfRows(await (await res).body(), n);
@@ -136,6 +136,7 @@ test("English picture set with inline pictures, grouped review, padded preview a
   await expect(cards).toHaveCount(7);
   await expect(cards.locator("img")).toHaveCount(7);
   await expect(page.locator(".set-header")).toHaveCount(1);
+  await cards.last().locator("summary").click();
   await cards
     .last()
     .getByRole("button", { name: ar.notes.remove, exact: true })

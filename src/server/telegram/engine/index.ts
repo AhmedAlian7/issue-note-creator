@@ -43,15 +43,13 @@ function start(
         originalMessageId: origin ?? null,
         messageId:
           event.type === "text" && event.edited ? session.messageId : null,
-        photoId:
-          event.type === "text" && event.edited ? session.photoId : null,
+        photoId: event.type === "text" && event.edited ? session.photoId : null,
         metricId:
           event.type === "text" && event.edited && session.metricId
             ? session.metricId
             : randomUUID(),
-        askedQuestions: event.type === "text" && event.edited
-          ? session.askedQuestions
-          : [],
+        askedQuestions:
+          event.type === "text" && event.edited ? session.askedQuestions : [],
       }),
       state: "PARSING",
       parse: { updateId: event.id, text, target },
@@ -241,7 +239,7 @@ function resolve(
       if (
         q.kind === "name" &&
         value.text &&
-        productInput.shape.nameAr.safeParse(value.text).success
+        productInput.shape.displayName.safeParse(value.text).success
       )
         return change("name", { phrase: value.text });
       break;
@@ -278,7 +276,7 @@ function resolve(
       if (q.kind === "unusual") return ready(changeQuestion(session, q));
       if (
         q.kind === "name" &&
-        productInput.shape.nameAr.safeParse(q.phrase).success
+        productInput.shape.displayName.safeParse(q.phrase).success
       )
         return { session, actions: [{ type: "create", question: q }] };
       if (q.kind === "name") return { session, actions: [reply(t.clarify)] };

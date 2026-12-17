@@ -76,15 +76,13 @@ model ProductImage {
 }
 
 model Product {
-  catalog NoteTemplate @default(ARABIC_STANDARD)
-  nameEn String?
+  displayName String
+  registeredById String?
+  registeredAt DateTime @default(now())
   pictureFileName String?
-  needsPicture Boolean @default(false)
   images ProductImage[]
 
-  @@index([catalog])
   id              String     @id @default(uuid())
-  nameAr          String
   aliases         String[]   @default([])
   category        String?
   active          Boolean    @default(true)

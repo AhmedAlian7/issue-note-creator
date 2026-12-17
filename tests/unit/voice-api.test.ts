@@ -35,12 +35,14 @@ it("uses active catalog rows, records the verified draft, and learns corrections
       role: "KEEPER",
     },
   });
-  const product = await db.product.create({ data: { nameAr: "كرسي تجريبي" } });
+  const product = await db.product.create({
+    data: { displayName: "كرسي تجريبي" },
+  });
   const customer = await db.customer.create({
     data: { nameAr: "عميل تجريبي" },
   });
   const hidden = await db.product.create({
-    data: { nameAr: "قديم", active: false },
+    data: { displayName: "قديم", active: false },
   });
   try {
     vi.mocked(currentUser).mockResolvedValue(user);
@@ -70,7 +72,7 @@ it("uses active catalog rows, records the verified draft, and learns corrections
             customerText: customer.nameAr,
             lines: [
               {
-                spokenText: product.nameAr,
+                spokenText: product.displayName,
                 productId: product.id,
                 quantity: null,
                 quantityText: "اتنين",
@@ -87,7 +89,8 @@ it("uses active catalog rows, records the verified draft, and learns corrections
         expect(catalog.products.map((p) => p.id)).not.toContain(hidden.id);
         expect(catalog.products).toContainEqual({
           id: product.id,
-          nameAr: product.nameAr,
+          kind: "PIECE",
+          nameAr: product.displayName,
           aliases: ["مكتبه"],
         });
         return fake.extract(text);

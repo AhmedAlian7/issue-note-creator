@@ -34,7 +34,7 @@ function catalogData(catalog: Catalog) {
   return {
     customers: catalog.customers,
     products: catalog.products.map(
-      ({ id, nameEn, aliases, kind, components }) => ({
+      ({ id, nameAr, nameEn, aliases, kind, components }) => ({
         ...(kind ? { type: kind === "SET" ? "SET" : "SINGLE" } : {}),
         ...(components
           ? {
@@ -44,7 +44,7 @@ function catalogData(catalog: Catalog) {
                   ? [
                       {
                         id: p.id,
-                        nameEn: p.nameEn,
+                        nameEn: p.nameEn ?? p.nameAr,
                         aliases: p.aliases,
                         defaultQuantity: quantity,
                       },
@@ -54,7 +54,7 @@ function catalogData(catalog: Catalog) {
             }
           : {}),
         id,
-        nameEn,
+        nameEn: nameEn ?? nameAr,
         aliases,
       }),
     ),

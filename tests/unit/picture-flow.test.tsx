@@ -13,16 +13,15 @@ import { groqExtractor } from "@/ai/groq";
 import {
   fromSpeech,
   switchTemplate,
-  type Product,
 } from "@/app/(signed-in)/voice/review-model";
 import { NoteLine } from "@/app/(signed-in)/notes/note-line";
 import { ar } from "@/lib/i18n";
-import { createPictureProduct } from "@/server/picture-product";
+import { changeCatalog } from "@/server/catalog";
 import { loadAiContext } from "@/server/ai-catalog";
 import { learnAlias } from "@/server/voice-alias";
 import { db } from "@/server/db";
 import { missingProducts } from "@/server/images";
-import { previewPictureNote } from "@/server/notes";
+import { previewNote } from "@/server/notes";
 import * as counter from "@/server/counter";
 import { templates } from "@/pdf/templates";
 const en = "ENGLISH_PICTURE",
@@ -42,37 +41,17 @@ it.each([...voiceCases, ...textCases])(
     );
     expect(result.draft.lines).toMatchObject(example.lines);
     if ("switchBack" in example && example.switchBack) {
-      const products: Product[] = catalog.products.map((p) => ({
-        ...p,
-        active: true,
-        catalog: en,
-      }));
       const draft = { ...fromSpeech(result), template: en } as const;
-      const switched = switchTemplate(draft, arabic, products);
-      expect(switched.lines[0]).toMatchObject({
-        level: "RED",
-        productId: null,
-        spokenText: "MONACO",
-        recipientName: "كريم",
-      });
-      expect(switchTemplate(switched, en, products).lines[0]).toMatchObject({
+      const switched = switchTemplate(draft, arabic);
+      expect(switched.lines).toEqual(draft.lines);
+      expect(switchTemplate(switched, en).lines[0]).toMatchObject({
         level: "GREEN",
         ...example.lines[0],
       });
     }
   },
 );
-it("rematches shared aliases, retaining the original choice on return", () => {
-  const products: Product[] = [
-    { ...catalog.products[0], catalog: en, active: true },
-    {
-      id: "arabic",
-      catalog: arabic,
-      nameAr: "قطعة",
-      aliases: ["موناكو"],
-      active: true,
-    },
-  ];
+it("retains manually resolved aliases on design changes", () => {
   const switched = switchTemplate(
     {
       customerId: "c",
@@ -91,17 +70,14 @@ it("rematches shared aliases, retaining the original choice on return", () => {
       ],
     },
     arabic,
-    products,
   );
   expect(switched.lines[0]).toMatchObject({
-    productId: "arabic",
+    productId: "monaco",
     level: "GREEN",
     quantity: 4,
     recipientName: "أحمد",
   });
-  expect(switchTemplate(switched, en, products).lines[0].productId).toBe(
-    "monaco",
-  );
+  expect(switchTemplate(switched, en).lines[0].productId).toBe("monaco");
   expect(match("Monaco", undefined, catalog.products)).toMatchObject({
     id: "monaco",
     level: "GREEN",
@@ -176,7 +152,7 @@ it.each(["GREEN", "RED", "YELLOW"] as const)(
       ar.pictureNote.recipient,
       "منى",
       "stepper",
-      level === "GREEN" ? "/thumb.png" : ar.pictureNote.noPicture,
+      level === "GREEN" ? "/thumb.png" : "stepper",
       level === "RED"
         ? ar.voice.add
         : level === "YELLOW"
@@ -186,7 +162,7 @@ it.each(["GREEN", "RED", "YELLOW"] as const)(
       expect(html).toContain(value);
   },
 );
-it("creates the flagged product in the correct catalog and previews without issuing", async () => {
+it("creates the flagged product in the shared catalog and previews without issuing", async () => {
   const keeper = await db.user.create({
     data: { role: "KEEPER", username: "preview_keeper", name: "Keeper" },
   });
@@ -199,37 +175,37 @@ it("creates the flagged product in the correct catalog and previews without issu
   const other = await db.customer.create({
     data: { nameAr: "Standard preview" },
   });
-  const productId = await createPictureProduct(
-    keeper,
-    "ترابيزة جديدة",
-    "New Table",
-  );
+  const productId = await changeCatalog(keeper, {
+    kind: "product",
+    fields: {
+      displayName: "New Table",
+      aliases: ["ترابيزة جديدة"],
+      category: null,
+    },
+  });
   expect(
     await db.product.findUnique({ where: { id: productId } }),
   ).toMatchObject({
-    catalog: en,
-    needsPicture: true,
+    displayName: "New Table",
     needsReview: true,
     aliases: ["ترابيزة جديدة"],
   });
   expect(await missingProducts(owner)).toContainEqual({
     id: productId,
-    nameEn: "New Table",
+    displayName: "New Table",
   });
-  expect(
-    await learnAlias(keeper, "product", productId, "إضافي", undefined, arabic),
-  ).toBeNull();
-  expect(
-    await learnAlias(keeper, "product", productId, "إضافي", undefined, en),
-  ).toContain("اضافي");
-  const context = await loadAiContext(db, en, true);
+
+  expect(await learnAlias(keeper, "product", productId, "إضافي")).toContain(
+    "اضافي",
+  );
+  const context = await loadAiContext(db, en);
   expect(context.catalog.customers.map((c) => c.id)).toContain(customer.id);
-  expect(context.catalog.customers.map((c) => c.id)).not.toContain(other.id);
+  expect(context.catalog.customers.map((c) => c.id)).toContain(other.id);
   const render = vi
     .spyOn(templates.ENGLISH_PICTURE, "render")
     .mockResolvedValue(Buffer.from("preview"));
   const allocate = vi.spyOn(counter, "allocateNumber");
-  await previewPictureNote(keeper, {
+  await previewNote(keeper, {
     template: en,
     customerId: customer.id,
     lines: [{ productId, quantity: 2, recipientName: " منى " }],
@@ -275,7 +251,7 @@ it("splits every report and exports each recipient beside their product", async 
         template: en,
         lines: ["منى", "عمرو"].map((recipientName) => ({
           quantity: 3,
-          product: { id: "e", nameAr: "موناكو", nameEn: "Monaco" },
+          product: { id: "e", nameAr: "Monaco" },
           remarks: null,
           recipientName,
         })),
@@ -283,9 +259,9 @@ it("splits every report and exports each recipient beside their product", async 
     ],
     [],
   );
-  expect(summary.byTemplate).toMatchObject([
-    { notes: 1, units: 2, top: [{ name: "كرسي" }] },
-    { notes: 1, units: 6, top: [{ name: "Monaco", notes: 1 }] },
+  expect(summary.top).toMatchObject([
+    { name: "Monaco", notes: 1, units: 6 },
+    { name: "كرسي", notes: 1, units: 2 },
   ]);
   vi.stubEnv("APP_BASE_URL", "https://example.test");
   const report = {
@@ -296,12 +272,12 @@ it("splits every report and exports each recipient beside their product", async 
   for (const type of ["daily", "weekly", "monthly"] as const) {
     const html = emailHtml(type, report);
     for (const label of Object.values(ar.templates))
-      expect(html).toContain(ar.reports.top + " · " + label);
+      expect(html).not.toContain(ar.reports.top + " · " + label);
   }
-  expect(csv(report)).toContain('"Monaco","منى"');
+  expect(csv(report)).toContain('"Monaco","","منى"');
   const book = new ExcelJS.Workbook();
   await book.xlsx.load(new Uint8Array(await workbook(report)).buffer);
   expect(book.getWorksheet(ar.reports.notes)?.getRow(4).values).toEqual(
-    expect.arrayContaining(["Monaco", "عمرو", ar.templates[en]]),
+    expect.arrayContaining(["Monaco", "عمرو"]),
   );
 });

@@ -141,9 +141,9 @@ export function Bulk({
               </thead>
               <tbody>
                 {preview.rows.map((row) => (
-                  <tr key={row.nameEn}>
+                  <tr key={row.displayName}>
                     <td data-label={ar.printName}>
-                      <bdi>{row.nameEn}</bdi>
+                      <bdi>{row.displayName}</bdi>
                     </td>
                     <td data-label={ar.spokenNames}>
                       {row.aliases.join("، ")}
@@ -228,7 +228,7 @@ export function Bulk({
                             <option value="">{t.skip}</option>
                             {products.map((p) => (
                               <option key={p.id} value={p.id}>
-                                {p.nameEn} ({p.count}/3)
+                                {p.displayName} ({p.count}/3)
                               </option>
                             ))}
                           </select>

@@ -67,13 +67,6 @@ export function ArchiveSearch({
         action="/archive"
         onChange={(event) => {
           const form = event.currentTarget;
-          if (
-            event.target instanceof HTMLSelectElement &&
-            event.target.name === "template"
-          ) {
-            const product = form.elements.namedItem("productId");
-            if (product instanceof HTMLSelectElement) product.value = "";
-          }
           clearTimeout(timer.current);
           timer.current = setTimeout(() => search(form), 350);
         }}

@@ -10,7 +10,7 @@ it("backfills a copy of the Arabic seed and reverses without changing its lines"
     await tx.$executeRawUnsafe("SET LOCAL search_path TO template_migration");
     // Clone the existing columns and defaults without touching the public tables.
     for (const [table, columns] of Object.entries({
-      Product: ["catalog", "needsPicture", "nameEn"],
+      Product: [] as string[],
       Customer: ["defaultTemplate"],
       IssueNote: ["template"],
       NoteLine: ["recipientName"],
@@ -23,6 +23,9 @@ it("backfills a copy of the Arabic seed and reverses without changing its lines"
           `ALTER TABLE "${table}" DROP COLUMN "${col}"`,
         );
     }
+    await tx.$executeRawUnsafe(
+      'ALTER TABLE "Product" RENAME COLUMN "displayName" TO "nameAr"',
+    );
     for (const product of products)
       await tx.$executeRaw`INSERT INTO "Product"(id,"nameAr") VALUES (${product},${product})`;
     for (const customer of customers)

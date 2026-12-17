@@ -35,9 +35,11 @@ export function ActionButton({
           )}
         </span>
       </button>
-      <span className="sr-only" role="status">
-        {busy ? pendingLabel : ""}
-      </span>
+      {busy && (
+        <span className="sr-only" role="status">
+          {pendingLabel}
+        </span>
+      )}
     </>
   );
 }

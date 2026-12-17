@@ -39,7 +39,7 @@ async function login(page: Page, role: "KEEPER" | "ADMIN") {
   await page.waitForURL((url) => url.pathname !== "/login", { timeout: 15000 });
   return actor;
 }
-test("CARPITURE text, correction, catalog switch, preview, issue and voice", async ({
+test("CARPITURE text, correction, design switch, preview, issue and voice", async ({
   page,
   browser,
 }) => {
@@ -52,23 +52,23 @@ test("CARPITURE text, correction, catalog switch, preview, issue and voice", asy
     },
   });
   const chair = await db.product.create({
-    data: { nameAr: "موناكو", nameEn: "Monaco", catalog, aliases: ["موناكو"] },
+    data: { displayName: "Monaco", aliases: ["موناكو"] },
   });
   await db.product.create({
-    data: { nameAr: "مارلي", nameEn: "Marley", catalog, aliases: ["مارلي"] },
+    data: { displayName: "Marley", aliases: ["مارلي"] },
   });
   const admin = await browser.newPage({
     baseURL: test.info().project.use.baseURL,
   });
   admin.setDefaultTimeout(15000);
   await login(admin, "ADMIN");
-  await admin.goto("/admin/products?catalog=" + catalog);
+  await admin.goto("/admin/products");
   const row = admin.locator("#product-" + chair.id);
   await row.locator("summary").click();
   await row
     .locator('input[type="file"]')
     .setInputFiles("tests/fixtures/en-picture/image7.png");
-  await expect(row.locator("img")).toHaveCount(1);
+  await expect(row.locator(".picture-item img")).toHaveCount(1);
   await admin.close();
   const keeper = await login(page, "KEEPER");
   const button = (name: string) =>
@@ -79,7 +79,7 @@ test("CARPITURE text, correction, catalog switch, preview, issue and voice", asy
       .selectOption(customer.id);
   await button(ar.flow.skip).click();
   await choose();
-  await expect(page.locator(".capture-customer")).toContainText(
+  await expect(page.locator(".capture-customer")).not.toContainText(
     ar.templates[catalog],
   );
   await button(ar.flow.type).click();
@@ -96,18 +96,16 @@ test("CARPITURE text, correction, catalog switch, preview, issue and voice", asy
     .locator(".RED")
     .getByRole("button", { name: ar.voice.add })
     .click();
-  await button(p.suggest).click();
+
   const print = page.getByLabel(ar.printName, { exact: true });
-  await expect(print).toHaveValue("Coral Table");
+  await expect(print).toHaveValue(/مرجان/);
   await print.fill("Coral Desk");
   await button(ar.save).click();
   await expect(page.locator(".GREEN")).toHaveCount(3);
-  await expect(page.getByText(p.noPicture)).toHaveCount(2);
-  await button(p.change).click();
-  await expect(
-    page.locator(".RED").filter({ hasText: "ترابيزة مرجان" }),
-  ).toHaveCount(1);
-  await button(p.change).click();
+  await expect(page.getByText(p.noPicture)).toHaveCount(0);
+  await button(ar.templates.ARABIC_STANDARD).click();
+  await expect(page.locator(".GREEN")).toHaveCount(3);
+  await button(ar.templates.ENGLISH_PICTURE).click();
   await expect(page.locator(".GREEN")).toHaveCount(3);
   await expect(page.getByLabel(p.recipient).first()).toHaveValue("منى");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
@@ -162,7 +160,7 @@ test("CARPITURE text, correction, catalog switch, preview, issue and voice", asy
       .locator(".note-row")
       .filter({ hasText: String(next) })
       .first(),
-  ).toContainText(ar.templates[catalog]);
+  ).not.toContainText(ar.templates[catalog]);
   await page.goto("/workspace");
   await choose();
   await button(ar.voice.start).click();

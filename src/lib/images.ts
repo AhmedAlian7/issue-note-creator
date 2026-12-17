@@ -40,7 +40,7 @@ export function normalizedFile(value: string) {
 export type ImportProduct = {
   printedNames?: string[];
   id: string;
-  nameEn: string;
+  displayName: string;
   pictureFileName: string | null;
   count: number;
 };
@@ -49,13 +49,13 @@ export function matchFile(file: string, products: ImportProduct[]) {
   return products.filter(
     (p) =>
       key &&
-      [p.nameEn, p.pictureFileName, ...(p.printedNames ?? [])].some(
+      [p.displayName, p.pictureFileName, ...(p.printedNames ?? [])].some(
         (n) => n && normalizedFile(n) === key,
       ),
   );
 }
 export type CsvRow = {
-  nameEn: string;
+  displayName: string;
   aliases: string[];
   pictureFileName?: string;
   action: "create" | "update";

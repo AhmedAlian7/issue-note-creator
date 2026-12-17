@@ -9,7 +9,6 @@ import {
   createDraft,
   updateDraft,
   confirmNote,
-  NoteConflict,
   duplicateNote,
 } from "@/server/notes";
 import { imageStore } from "@/server/images";
@@ -21,7 +20,7 @@ import { summarize } from "@/server/reports/aggregate";
 
 const english = "ENGLISH_PICTURE",
   arabic = "ARABIC_STANDARD";
-it("scopes search, AI candidates, manual selection and changes to saved drafts", async () => {
+it("shares search, AI candidates and selections across designs", async () => {
   const owner = await db.user.create({
     data: { username: "template_owner", name: "Owner", role: "OWNER" },
   });
@@ -29,41 +28,34 @@ it("scopes search, AI candidates, manual selection and changes to saved drafts",
     data: { nameAr: "template buyer", defaultTemplate: english },
   });
   const fields = {
-    nameAr: "كرسي خاص",
+    displayName: "كرسي خاص",
     aliases: ["shared alias"],
     category: null,
   };
   await expect(
     changeCatalog(owner, {
       kind: "product",
-      fields: { ...fields, catalog: english, nameEn: "  " },
+      fields: { ...fields, displayName: " " },
     }),
   ).rejects.toMatchObject({ name: "ZodError" });
-  for (const nameEn of [null, "  ", "\t"])
-    await expect(
-      db.product.create({ data: { ...fields, catalog: english, nameEn } }),
-    ).rejects.toThrow();
   const en = await changeCatalog(owner, {
     kind: "product",
-    fields: { ...fields, catalog: english, nameEn: "Special Chair" },
+    fields: { ...fields, displayName: "Special Chair" },
   });
   const ar = await changeCatalog(owner, { kind: "product", fields });
-  for (const [template, id, excluded] of [
-    [english, en, ar],
-    [arabic, ar, en],
-  ] as const) {
-    expect(
-      (await listCatalog(owner, "product", "shared alias", template)).map(
-        (row) => row.id,
-      ),
-    ).toEqual([id]);
-    const manual = await noteCatalog(owner, template);
-    expect(manual.products.map((row) => row.id)).not.toContain(excluded);
-    const { catalog } = await loadAiContext(db, template);
-    const mirrored = match("shared alias", excluded, catalog.products);
-    expect(mirrored.id).toBeNull();
-    expect(mirrored.candidates.map((row) => row.id)).not.toContain(excluded);
-    expect(match("shared alias", undefined, catalog.products).id).toBe(id);
+  expect(
+    (await listCatalog(owner, "product", "shared alias")).map((row) => row.id),
+  ).toEqual(expect.arrayContaining([en, ar]));
+  expect((await noteCatalog(owner)).products.map((row) => row.id)).toEqual(
+    expect.arrayContaining([en, ar]),
+  );
+  for (const design of [english, arabic] as const) {
+    const { catalog } = await loadAiContext(db, design);
+    expect(match("shared alias", undefined, catalog.products).level).toBe(
+      "YELLOW",
+    );
+    expect(match("Special Chair", undefined, catalog.products).id).toBe(en);
+    expect(match("كرسي خاص", undefined, catalog.products).id).toBe(ar);
   }
   const input = {
     customerId: customer.id,
@@ -73,11 +65,9 @@ it("scopes search, AI candidates, manual selection and changes to saved drafts",
   expect(draft.template).toBe(english);
   const switched = await updateDraft(owner, draft.id, { template: arabic });
   expect(switched.lines).toEqual(draft.lines);
-  expect(switched.unmatchedLines).toEqual(switched.lines);
+  expect(switched.unmatchedLines).toHaveLength(0);
   expect(switched.lines[0]).toMatchObject(input.lines[0]);
-  await expect(confirmNote(owner, draft.id)).rejects.toBeInstanceOf(
-    NoteConflict,
-  );
+
   expect(await duplicateNote(owner, draft.id)).toMatchObject({
     template: arabic,
     lines: input.lines,
@@ -124,7 +114,7 @@ it("validates both templates before rendering", async () => {
     renderNotePdf({ ...sample, template: arabic, number: -1 }),
   ).rejects.toMatchObject({ name: "ZodError" });
 });
-it("splits daily notes and units after excluding superseded and voided notes", () => {
+it("combines daily notes and units after excluding superseded and voided notes", () => {
   const day = "2026-12-13",
     item = { id: "1", nameAr: "a" };
   const note = {
@@ -146,8 +136,6 @@ it("splits daily notes and units after excluding superseded and voided notes", (
     ],
     [],
   );
-  expect(report.days[0].byTemplate).toEqual({
-    ARABIC_STANDARD: { notes: 1, units: 2 },
-    ENGLISH_PICTURE: { notes: 1, units: 2 },
-  });
+  expect(report.days[0]).toMatchObject({ notes: 2, units: 4 });
+  expect(report.products).toEqual([{ name: "a", notes: 2, units: 4 }]);
 });

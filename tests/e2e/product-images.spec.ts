@@ -22,16 +22,14 @@ test("creating a product prepares large and small pictures and retries only unfi
   await page.getByLabel(ar.pin).fill("12345");
   await page.getByRole("button", { name: ar.login }).click();
   await page.waitForURL("**/admin/products");
-  await page.getByRole("link", { name: ar.catalogs.ENGLISH_PICTURE }).click();
   const add = page
     .locator("details.add")
-    .filter({ has: page.locator('[name="nameEn"]') })
+    .filter({ has: page.locator('[name="displayName"]') })
     .first();
   await add.locator("summary").click();
   await expect(page.locator('[name="pictureFileName"]')).toHaveCount(0);
-  await add.locator('[name="nameAr"]').fill("كرسي مصور جديد");
-  const nameEn = "New photo chair";
-  await add.locator('[name="nameEn"]').fill(nameEn);
+  const displayName = "New photo chair";
+  await add.locator('[name="displayName"]').fill(displayName);
   const input = add.locator('input[type="file"]');
   const png = (width: number, height: number) =>
     sharp({
@@ -52,14 +50,13 @@ test("creating a product prepares large and small pictures and retries only unfi
   ]);
   await expect(add.locator("img")).toHaveCount(2);
   await expect(add.getByText(t.low)).toBeVisible();
-  await expect(add.getByLabel(ar.needsPicture)).toBeDisabled();
   await add
     .locator(".picture-item")
     .last()
     .getByRole("button", { name: t.earlier })
     .click();
   await expect(add.locator(".picture-item").first()).toContainText("120 × 60");
-  expect(await db.product.count({ where: { nameEn } })).toBe(0);
+  expect(await db.product.count({ where: { displayName } })).toBe(0);
   let attempts = 0;
   await page.route("**/images/sign", (route) =>
     ++attempts === 2
@@ -68,18 +65,17 @@ test("creating a product prepares large and small pictures and retries only unfi
   );
   const save = add.getByRole("button", { name: ar.save, exact: true });
   await save.click();
-  await expect(add.locator("output")).toContainText(t.retry);
+  await expect(add.locator(".action-feedback")).toContainText(t.retry);
   await expect(add.locator("img")).toHaveCount(1);
-  await save.click();
-  await expect(add.locator("output")).toHaveText(ar.saved);
+  await add.getByRole("button", { name: ar.errors.retry }).click();
+  await expect(add.locator(".action-feedback")).toHaveText(ar.saved);
   await expect(add.locator("img")).toHaveCount(0);
   expect(attempts).toBe(3);
   const products = await db.product.findMany({
-    where: { nameEn },
+    where: { displayName },
     include: { images: { orderBy: { position: "asc" } } },
   });
   expect(products).toHaveLength(1);
-  expect(products[0].needsPicture).toBe(false);
   expect(products[0].images).toMatchObject([
     { width: 120, height: 60, position: 1 },
     { width: 3200, hasAlpha: true, position: 2 },
@@ -87,9 +83,9 @@ test("creating a product prepares large and small pictures and retries only unfi
   await page.reload();
   const row = page.locator("#product-" + products[0].id);
   await row.locator("summary").click();
-  await expect(row.locator("img")).toHaveCount(2);
+  await expect(row.locator(".picture-item img")).toHaveCount(2);
 });
-test("admin manages English product pictures and imports a CSV with a matched file", async ({
+test("admin manages optional product pictures and imports a CSV with a matched file", async ({
   page,
 }) => {
   const username = "image_admin";
@@ -103,10 +99,7 @@ test("admin manages English product pictures and imports a CSV with a matched fi
   });
   const p = await db.product.create({
     data: {
-      catalog: "ENGLISH_PICTURE",
-      nameEn: "Image Test Chair",
-      nameAr: "كرسي صور",
-      needsPicture: true,
+      displayName: "Image Test Chair",
     },
   });
   await page.goto("/login");
@@ -115,12 +108,11 @@ test("admin manages English product pictures and imports a CSV with a matched fi
   await page.getByLabel(ar.pin).fill("12345");
   await page.getByRole("button", { name: ar.login }).click();
   await page.waitForURL("**/admin/products");
-  await page.getByRole("link", { name: ar.catalogs.ENGLISH_PICTURE }).click();
   const row = page.locator("#product-" + p.id);
   await row.locator("summary").click();
   const input = row.locator('input[type="file"]');
   await input.setInputFiles("src/pdf/assets/logo.png");
-  await expect(row.locator("img")).toHaveCount(1);
+  await expect(row.locator(".picture-item img")).toHaveCount(1);
   await page.reload();
   await row.locator("summary").click();
   await expect
@@ -131,9 +123,8 @@ test("admin manages English product pictures and imports a CSV with a matched fi
         .evaluate((img) => (img as HTMLImageElement).naturalWidth),
     )
     .toBeGreaterThan(0);
-  await expect(row.getByLabel(ar.needsPicture)).not.toBeChecked();
   await input.setInputFiles("src/pdf/assets/QR.jpg");
-  await expect(row.locator("img")).toHaveCount(2);
+  await expect(row.locator(".picture-item img")).toHaveCount(2);
   const first = row.locator(".picture-item").first();
   const original = await first.locator("img").getAttribute("src");
   await first.getByRole("button", { name: t.later }).click();
@@ -144,7 +135,7 @@ test("admin manages English product pictures and imports a CSV with a matched fi
   await expect(first.locator("img")).toHaveAttribute("src", original!);
   page.once("dialog", (dialog) => dialog.accept());
   await first.getByRole("button", { name: t.remove }).click();
-  await expect(row.locator("img")).toHaveCount(1);
+  await expect(row.locator(".picture-item img")).toHaveCount(1);
   await row.getByRole("button", { name: t.suggest }).click();
   await row.getByRole("button", { name: t.accept }).click();
   await expect(row.getByLabel(ar.spokenNames, { exact: true })).toHaveValue(
@@ -155,11 +146,13 @@ test("admin manages English product pictures and imports a CSV with a matched fi
     name: "products.csv",
     mimeType: "text/csv",
     buffer: Buffer.from(
-      "nameEn,aliases,pictureFileName\nImport Chair,كرسي استيراد|كرسي مستورد,QR.jpg",
+      "displayName,aliases,pictureFileName\nImport Chair,كرسي استيراد|كرسي مستورد,QR.jpg",
     ),
   });
   await page.getByRole("button", { name: t.import }).click();
-  await expect(page.getByRole("status").first()).toContainText(ar.saved);
+  await expect(
+    page.getByRole("status").filter({ hasText: ar.saved }),
+  ).toContainText(ar.saved);
   await page.getByLabel(t.select).setInputFiles("src/pdf/assets/QR.jpg");
   await expect(page.getByRole("combobox")).toHaveValue(/.+/);
   await page.getByRole("button", { name: t.upload }).click();
