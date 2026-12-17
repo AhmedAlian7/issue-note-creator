@@ -23,3 +23,29 @@ Lighthouse 12.8.2 performance category, default simulated mobile profile, produc
 | /notes/{draftId} with seven lines | 49 | 4667 | 2720 | 0 | 391034 |
 
 The warm seven-line confirmation and size already meet the 3000 ms and 1500000 byte budgets. Both screens miss 90. Priorities are reducing hidden form work, duplicate catalog reads and unnecessary image loading while keeping the print design and render limit intact.
+
+## After hardening
+
+Same fixture, method and machine. Each row is one observation.
+
+| Lines | Picture cache | Confirm ms | Picture phase ms | Downloads | Chromium ms | PDF bytes |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 7 | cold | 2536 | 25.2 | 7 | 2039 | 167137 |
+| 7 | warm | 1745 | 8.1 | 0 | 1586 | 167133 |
+| 14 | cold | 1896 | 44.7 | 14 | 1567 | 170437 |
+| 14 | warm | 1819 | 8.7 | 0 | 1647 | 170435 |
+
+The warm seven-line case meets both budgets. This run's warm confirm took 580 ms longer than baseline, with 518 ms of that increase in Chromium. The fixture shows no speedup on warm confirmation. Upload confirmation now schedules cache warming after the response. The render preset is already sized to the print box. Product.catalog is already indexed. The unique index on ProductImage(productId, position) supports queries by productId.
+
+The product list call took 143.4 ms initially and 22.5 ms median over the next ten calls. The page now reads the catalog once and runs the missing-pictures query in parallel. The measured single-call time increased. The change removes the second sequential call on the page.
+
+| Screen | Score | LCP ms | Total blocking ms | CLS | Transfer bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Products | 66 | 4019 | 817 | 0 | 384083 |
+| Seven-line draft review | 69 | 4117 | 696 | 0 | 391361 |
+
+Both screens improved and remain 24 and 21 points short of 90. Lighthouse attributed about 1.19 s of main-thread script evaluation to each page under mobile emulation. The product list transferred 64.7 kB less after deferring closed edit forms. Review transferred a similar amount while blocking time fell by about 2.0 s. These are single lab runs on a shared Windows host. Live Cloudinary time and larger production catalogs still need pilot measurements.
+
+## Chromium concurrency and memory
+
+Three batches of 20 simultaneous submissions produced 60 PDFs with no errors. Batches took 17.10 s, 15.28 s and 13.15 s. The automated test checks one browser, a peak of two contexts and zero contexts remaining. After each batch, the memory harness waited 1.5 s and forced Node GC. Chromium process-tree private memory was 64.6, 65.3 and 64.4 MB. Node retained heap was 64.8, 65.1 and 65.2 MB. These samples show no sustained Chromium growth across the three batches. They cover fixture loads and post-batch memory.

@@ -45,6 +45,14 @@ For local reports run `docker compose up -d db mailhog`. MailHog accepts SMTP on
 - `tests/unit/` contains Vitest tests. `tests/e2e/` contains Playwright tests.
 - `reference/` points to the original files in `references/`. Treat both as read-only.
 
+## Templates and pictures
+
+- Read `docs/EN-PICTURE-PLAN.md` and `docs/TEMPLATE-SPEC-EN-PICTURE.md`. Keep the registry in `src/pdf/templates/index.ts`, the single server counter and the existing shared Chromium pool (two renders at a time). Preserve both Word visual baselines. Install Poppler before running the visual tests.
+- Scope matching and product selection to `ARABIC_STANDARD` or `ENGLISH_PICTURE`. The customer supplies the default. Switching on a draft re-matches the lines. English pieces own the images, including pieces shared by sets. Keep the English catalog empty in seeds. Preserve line names at issuance.
+- Use `src/server/images` for upload tickets, byte inspection, transformations and the versioned disk cache. Tests use the fake store. Never put Cloudinary credentials in client imports. The build scans static output. `pnpm images:audit` only reports inventory differences. `images:cleanup` can destroy expired uploads.
+- Thumbnails use `f_auto,q_auto`. The PDF preset fits at twice `Setting.englishPictureSize` (default 322 × 87), preserving transparency. No optional enhancement switches are implemented. Avoid sharpening, cropping and changing backgrounds. Missing pictures leave a blank cell. A picture retry requires owner approval and a new immutable version.
+- Follow [picture QA](docs/EN-PICTURE-QA.md) on both profiles. Keep [admin instructions](docs/ADMIN-GUIDE-PICTURES.md) and the keeper guide aligned with the website.
+
 ## Telegram bot
 
 - `src/app/api/telegram/webhook/route.ts` checks the secret header and bounds and validates the request. Polling and the webhook both feed `src/server/telegram/queue.ts`, which deduplicates and rate-limits updates before enqueueing them in a per-chat FIFO.

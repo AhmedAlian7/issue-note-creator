@@ -89,6 +89,22 @@ dc exec -T app node -e 'fetch("http://127.0.0.1:3000/api/health",{headers:{autho
 dc logs --tail=50 app caddy backup reports
 ```
 
+## Product pictures
+
+Keep `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` in host secrets or the host-only `.env.prod` (mode 600). Never use a public environment prefix or bake credentials into an image. Set `CLOUDINARY_FOLDER` to a dedicated public ID prefix, default `italian-notes/products`. Leave `IMAGE_STORE` unset in production. A missing configuration disables uploads. Apply migrations before serving traffic. The picture availability migration adds flags to ProductImage and IssueNote. Existing PDFs stay unchanged and older placeholders cannot be inferred from them.
+
+Compose mounts the writable `pictures` volume at `IMAGE_CACHE_DIR=/data/pictures` for the app. The node user must own the directory. Without the variable, the service uses `italian-note-pictures` under the OS temp directory. This is a disposable cache of transformed files. New uploads warm it after the response. A cold restore may take longer. Keep the separate `pdfs` volume for issued documents.
+
+Run `dc run --rm --no-deps migrate pnpm images:audit` with the maintenance image and running database. Locally use `pnpm images:audit` with the intended database and Cloudinary settings. The [Admin API](https://cloudinary.com/documentation/admin_api#resources) inventory follows all pages of image uploads under the configured public ID prefix. It checks older IDs outside that prefix separately. JSON `missing` contains row, product and public IDs. `unused` contains public IDs without a row. API failure exits nonzero. Check the account, folder and in-flight uploads before investigating any discrepancy. The audit performs no writes or deletes. The separate cleanup command deletes expired unlinked uploads and must never be used to produce an audit.
+
+### Export and restore originals
+
+The database dump covers ProductImage rows, versions, positions and note history. Cloudinary holds the uploaded originals. Neither the PDF archive nor the picture cache is a substitute for them.
+
+1. Pause catalog edits while taking a matching database backup and export. Use a trusted workstation with [Cloudinary CLI](https://cloudinary.com/documentation/cloudinary_cli) credentials supplied through its protected environment. Check the account and folder mode. For a folder matching the public ID hierarchy, create an empty dated directory and run `cld sync --pull --keep-unique ./pictures-2026-12-16 italian-notes/products`. Substitute the actual path and folder. Use pull only.
+2. For dynamic folders where asset folders differ from public IDs, use the Admin API to list image uploads by public ID prefix, following every `next_cursor`. Download each returned original `secure_url` without transformations. Include older prefixes referenced by rows. Keep a manifest of public IDs, versions, formats, file paths and checksums. Compare counts and sample files before encrypting the export and copying it off-host with the matching backup.
+3. Restore to an isolated account first. Verify the restored public IDs and versions against the dump. Reuploads can assign new versions. Reconcile changed versions explicitly before switching traffic. Run the inventory again, open an old issued PDF and preview a new note from a cold cache. The inventory checks ID existence only.
+
 ## Back up and restore
 
 The backup container writes a PostgreSQL custom-format dump and a PDF archive on startup and every 24 hours, with 14 days of retention. The backup volume is on the same server. Copy completed backup directories off-server. Keep an encrypted copy of `.env.prod` separately.

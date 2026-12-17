@@ -6,6 +6,14 @@ An Egyptian Arabic, right-to-left warehouse app for drafting issue notes by voic
 
 The [Ubuntu deployment guide](docs/DEPLOY.md) covers the Compose stack, HTTPS, owner setup, backups, restores and updates. See the [QA report](docs/QA-REPORT.md) for verification.
 
+## English notes with pictures
+
+The website issues `ARABIC_STANDARD` and `ENGLISH_PICTURE` notes from one counter. Set the customer default, then add English print names, Arabic aliases and up to three pictures per piece in the English catalog. The keeper can change templates before confirmation, enter an optional Arabic recipient per line and preview seven rows per page without spending a number. See the [Arabic picture administration guide](docs/ADMIN-GUIDE-PICTURES.md) and [keeper instructions](docs/KEEPER-GUIDE.md).
+
+Set the server variables in [Deployment](docs/DEPLOY.md#product-pictures) for Cloudinary. Tests use `IMAGE_STORE=fake` and fake AI. Thumbnail optimization is automatic. The PDF service fits the artwork without background removal or other enhancement switches. Missing pictures leave empty cells. Once the pictures are ready the owner can approve a new version from the issued note. Run `pnpm images:audit` for a read-only inventory.
+
+See [measurements](docs/EN-PICTURE-PERFORMANCE.md), [scenarios](docs/EN-PICTURE-QA.md) and [test results](docs/EN-PICTURE-QA-REPORT.md).
+
 ## Offline drafts and sharing
 
 After signing in on a phone over HTTPS, install the app from the browser to open it from the home screen. When the connection drops, finish recording or save typed note text. The app keeps the input on the device and sends it for analysis when the connection returns and the keeper has the app open. Review and confirm each draft online to allocate its number.
