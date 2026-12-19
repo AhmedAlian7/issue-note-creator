@@ -16,6 +16,7 @@ export async function loadAiContext(
       select: {
         displayName: true,
         defaultCustomerId: true,
+        singleLineSet: true,
         id: true,
         aliases: true,
         kind: true,
@@ -50,15 +51,17 @@ export async function loadAiContext(
       ...(catalog === "ENGLISH_PICTURE" ? { english: true } : {}),
       products: products
         .filter((p) => p.active)
-        .map(({ id, displayName, aliases, kind, components }) => ({
-          id,
-          nameAr: displayName,
-          aliases,
-          kind,
-          ...(kind === "SET"
-            ? { components: reviewComponents(components) }
-            : {}),
-        })),
+        .map(
+          ({ id, displayName, aliases, kind, components, singleLineSet }) => ({
+            id,
+            nameAr: displayName,
+            aliases,
+            kind,
+            ...(kind === "SET"
+              ? { components: reviewComponents(components), singleLineSet }
+              : {}),
+          }),
+        ),
       customers: customers.map(({ id, nameAr, aliases }) => ({
         id,
         nameAr,
@@ -67,7 +70,7 @@ export async function loadAiContext(
     },
     sets: new Map(
       products
-        .filter((p) => p.kind === "SET")
+        .filter((p) => p.kind === "SET" && !p.singleLineSet)
         .map((p) => [p.id, p.active ? reviewComponents(p.components) : []]),
     ),
     limits: thresholds.parse(setting?.value ?? defaults),

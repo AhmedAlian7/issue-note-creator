@@ -27,6 +27,7 @@ export type Item = {
   active: boolean;
 };
 export type ReviewProduct = Item & {
+  singleLineSet?: boolean;
   defaultCustomerId?: string | null;
   thumbnail?: string;
   kind?: "PIECE" | "SET";
@@ -68,6 +69,7 @@ export function expandReviewLine(
     product.active ? (product.components ?? []) : [],
     line.quantity,
   );
+  if (product.singleLineSet) return pieces && available >= 1 ? [line] : null;
   return pieces && pieces.length <= available
     ? pieces.map(({ id, nameAr, quantity }, index) => ({
         ...line,

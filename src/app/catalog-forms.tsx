@@ -10,6 +10,7 @@ import { ar } from "@/lib/i18n";
 import type { NoteTemplate, Role } from "@/generated/prisma/enums";
 export type Entity = "product" | "customer" | "user";
 type RecordFields = {
+  singleLineSet?: boolean;
   defaultCustomerId?: string | null;
   id: string;
   defaultTemplate?: NoteTemplate;
@@ -218,6 +219,7 @@ export function CatalogForm({
                 fields: pieces
                   ? {
                       ...data,
+                      singleLineSet: fields.singleLineSet === "single",
                       components: components.map(({ pieceId, quantity }) => ({
                         pieceId,
                         quantity,
@@ -353,7 +355,23 @@ export function CatalogForm({
                   </label>
                 )}
                 {pieces ? (
-                  <small>{ar.productSet.hint}</small>
+                  <>
+                    <small>{ar.productSet.hint}</small>
+                    <label>
+                      {ar.productSet.defaultLayout}
+                      <select
+                        name="singleLineSet"
+                        defaultValue={
+                          row?.singleLineSet ? "single" : "separate"
+                        }
+                      >
+                        <option value="separate">
+                          {ar.productSet.separate}
+                        </option>
+                        <option value="single">{ar.productSet.single}</option>
+                      </select>
+                    </label>
+                  </>
                 ) : (
                   <>
                     {" "}

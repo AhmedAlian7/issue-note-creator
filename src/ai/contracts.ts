@@ -6,6 +6,7 @@ export type Entry = {
   nameEn?: string | null;
   aliases: string[];
   kind?: "SET" | "PIECE";
+  singleLineSet?: boolean;
   components?: import("@/lib/product-sets").SetComponent[];
 };
 export type Catalog = {

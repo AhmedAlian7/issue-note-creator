@@ -129,6 +129,7 @@ export function Editor({
   const [pendingSet, setPendingSet] = useState<{
     id: string;
     quantity: string;
+    single: boolean;
   }>();
   const [removed, setRemoved] = useState<{ line: Line; index: number }>();
   const picker = useRef<HTMLInputElement>(null);
@@ -241,17 +242,23 @@ export function Editor({
       quantity,
       source,
       created,
+      single,
     }: {
       key?: string | null;
       quantity?: number;
       source?: string;
       created?: Product;
+      single?: boolean;
     } = {},
   ) {
     const product = created ?? products.find((item) => item.id === productId);
     const line = key ? data.lines.find((l) => l.key === key) : undefined;
     if (!line && product?.kind === "SET" && quantity === undefined) {
-      setPendingSet({ id: productId, quantity: "1" });
+      setPendingSet({
+        id: productId,
+        quantity: "1",
+        single: !!product.singleLineSet,
+      });
       closePicker();
       return;
     }
@@ -292,7 +299,9 @@ export function Editor({
     }
     const expanded = expandReviewLine(
       selected,
-      product,
+      product && single !== undefined
+        ? { ...product, singleLineSet: single }
+        : product,
       500 - data.lines.length + (line ? 1 : 0),
     );
     if (!expanded) {
@@ -320,6 +329,7 @@ export function Editor({
     if (key) {
       if (
         !created &&
+        single === undefined &&
         line?.spokenText &&
         (line.level !== "GREEN" || line.productId !== productId)
       )
@@ -403,12 +413,18 @@ export function Editor({
     if (set && product) return formatItemText(set.nameAr, product.nameAr, null);
     return product?.nameAr;
   };
-  const blocker = blockers(data);
+  const invalidCount = (line: Line) =>
+    byId.get(line.productId ?? "")?.kind === "SET" &&
+    !Number.isInteger(line.quantity);
+  const blocker =
+    blockers(data) ||
+    (data.lines.some(invalidCount) ? ar.productSet.wholeCount : "");
   const rows = data.lines.map((line, index) => ({ line, index }));
   const needsAttention = (line: Line) =>
     !line.productId ||
     line.level === "YELLOW" ||
     line.level === "RED" ||
+    invalidCount(line) ||
     line.quantity <= 0;
   const flagged = rows.filter(({ line }) => needsAttention(line));
   const canSaveDraft =
@@ -564,6 +580,22 @@ export function Editor({
                       setRemoved({ line, index: i });
                     }}
                   />
+                  {line.productId &&
+                    byId.get(line.productId)?.kind === "SET" &&
+                    !needsAttention(line) && (
+                      <button
+                        type="button"
+                        className="secondary"
+                        onClick={() =>
+                          select(line.productId!, {
+                            key: line.key,
+                            single: false,
+                          })
+                        }
+                      >
+                        {ar.productSet.split}
+                      </button>
+                    )}
                 </div>
               ))}
               <section className="picker">
@@ -697,6 +729,23 @@ export function Editor({
                   <div className="fields">
                     <bdi>{name(pendingSet.id)}</bdi>
                     <label>
+                      {ar.productSet.layout}
+                      <select
+                        value={pendingSet.single ? "single" : "separate"}
+                        onChange={(e) =>
+                          setPendingSet({
+                            ...pendingSet,
+                            single: e.target.value === "single",
+                          })
+                        }
+                      >
+                        <option value="separate">
+                          {ar.productSet.separate}
+                        </option>
+                        <option value="single">{ar.productSet.single}</option>
+                      </select>
+                    </label>
+                    <label>
                       {ar.productSet.count}
                       <input
                         inputMode="numeric"
@@ -713,12 +762,15 @@ export function Editor({
                       onClick={() =>
                         select(pendingSet.id, {
                           key: null,
+                          single: pendingSet.single,
                           quantity:
                             parseNumericQuantity(pendingSet.quantity) ?? 0,
                         })
                       }
                     >
-                      {ar.productSet.expand}
+                      {pendingSet.single
+                        ? ar.productSet.addSingle
+                        : ar.productSet.expand}
                     </button>
                     <button
                       className="secondary"

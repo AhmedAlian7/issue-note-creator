@@ -93,6 +93,7 @@ model Product {
   lines           NoteLine[] @relation("LineProduct")
   sourcedLines    NoteLine[] @relation("LineSourceSet")
   kind            ProductKind @default(PIECE)
+  singleLineSet   Boolean @default(false)
   components      ProductComponent[] @relation("SetComponents")
   usedInSets      ProductComponent[] @relation("ComponentPiece")
 

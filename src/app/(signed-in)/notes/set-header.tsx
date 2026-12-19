@@ -39,6 +39,36 @@ export function SetHeader({
   )
     ? (first.recipientName ?? "")
     : "";
+  const canCollapse =
+    count !== null &&
+    count > 0 &&
+    members.length === components.length &&
+    new Set(members.map((l) => l.productId)).size === components.length &&
+    members.every(
+      (l) =>
+        l.level !== "RED" &&
+        l.level !== "YELLOW" &&
+        l.remarks === first.remarks &&
+        l.redRemark === first.redRemark &&
+        (l.recipientName ?? "") === (first.recipientName ?? ""),
+    );
+  function collapse() {
+    if (!canCollapse) return;
+    const line: Line = {
+      ...first,
+      productId: set.id,
+      quantity: count,
+      sourceSetId: null,
+      setGroupId: null,
+      spokenText: set.nameAr,
+      candidates: [{ id: set.id, nameAr: set.nameAr, score: 1 }],
+    };
+    update(
+      lines.flatMap((l) =>
+        l === first ? [line] : l.setGroupId === group ? [] : [l],
+      ),
+    );
+  }
   function rescale(text: string) {
     setEditing(text);
     const pieces = expandSet(components, parseNumericQuantity(text) ?? 0);
@@ -130,6 +160,11 @@ export function SetHeader({
               ))}
             </select>
           </label>
+        )}
+        {canCollapse && (
+          <button type="button" className="secondary" onClick={collapse}>
+            {t.collapse}
+          </button>
         )}
         <button
           className="secondary"

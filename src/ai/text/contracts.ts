@@ -36,7 +36,13 @@ export const parsedDraft = z.strictObject({
   originalText: z.string(),
   customer: z.strictObject({ id, spokenText: phrase, ...matchDetails }),
   lines: z
-    .array(textExtraction.shape.lines.element.extend(matchDetails))
+    .array(
+      textExtraction.shape.lines.element.extend({
+        ...matchDetails,
+        sourceSetId: z.uuid().optional(),
+        setGroupId: z.uuid().optional(),
+      }),
+    )
     .max(100),
   flags: z.strictObject({
     multipleNotesDetected: z.boolean(),

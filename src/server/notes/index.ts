@@ -68,11 +68,16 @@ async function find(tx: Tx, actor: Actor, key: string, lock = false) {
 function reviewed(note: Note) {
   return {
     ...note,
-    unmatchedLines: note.lines.filter((l) => l.product.kind !== "PIECE"),
+    unmatchedLines: note.lines.filter(
+      (l) =>
+        l.product.kind === "SET" &&
+        (!l.product.active || !Number.isInteger(l.quantity) || l.sourceSetId),
+    ),
   };
 }
 type Origin = {
   productId: string;
+  quantity: number;
   sourceSetId?: string | null;
   setGroupId?: string | null;
 };
@@ -88,15 +93,15 @@ async function validateOrigins(tx: Tx, lines: Origin[]) {
       throw new NoteConflict();
     groups.set(setGroupId, sourceSetId);
   }
-  if (!groups.size) return new Map<string, string>();
+  // A direct SET product is one row. Only expanded pieces carry group metadata.
   const sets = await tx.product.findMany({
     where: {
-      id: { in: [...groups.values()] },
+      id: { in: [...groups.values(), ...lines.map((l) => l.productId)] },
       kind: "SET",
-      active: true,
     },
     select: {
       id: true,
+      active: true,
       displayName: true,
       components: {
         where: {
@@ -107,9 +112,17 @@ async function validateOrigins(tx: Tx, lines: Origin[]) {
     },
   });
   const names = new Map<string, string>();
-  for (const set of sets)
-    if (set.displayName) names.set(set.id, set.displayName);
-  for (const line of lines)
+  for (const set of sets) {
+    if (!set.active || !set.displayName || !set.components.length)
+      throw new NoteConflict();
+    names.set(set.id, set.displayName);
+  }
+  for (const line of lines) {
+    if (
+      names.has(line.productId) &&
+      (line.sourceSetId || !Number.isInteger(line.quantity))
+    )
+      throw new NoteConflict();
     if (
       line.sourceSetId &&
       !sets
@@ -117,6 +130,7 @@ async function validateOrigins(tx: Tx, lines: Origin[]) {
         ?.components.some((c) => c.pieceId === line.productId)
     )
       throw new NoteConflict();
+  }
   return names;
 }
 async function fields(tx: Tx, input: unknown, fallback?: NoteTemplate) {
@@ -130,14 +144,6 @@ async function fields(tx: Tx, input: unknown, fallback?: NoteTemplate) {
         select: { defaultTemplate: true },
       })
     ).defaultTemplate;
-  const set = await tx.product.findFirst({
-    where: {
-      kind: "SET",
-      id: { in: data.lines.map((line) => line.productId) },
-    },
-    select: { id: true },
-  });
-  if (set) throw new NoteConflict();
   await validateOrigins(tx, data.lines);
   return {
     template,
@@ -275,7 +281,6 @@ export async function englishLines(
   const products = await tx.product.findMany({
     where: {
       id: { in: lines.map((line) => line.productId) },
-      kind: "PIECE",
     },
     select: { id: true, displayName: true, images: true },
   });
@@ -317,7 +322,7 @@ export async function previewNote(actor: Actor, input: unknown) {
   });
   if (data.template === "ARABIC_STANDARD") {
     const products = await db.product.findMany({
-      where: { id: { in: data.lines.map((l) => l.productId) }, kind: "PIECE" },
+      where: { id: { in: data.lines.map((l) => l.productId) } },
       select: { id: true, displayName: true },
     });
     const names = new Map(products.map((p) => [p.id, p.displayName]));
@@ -792,6 +797,7 @@ export async function noteCatalog(actor: Actor, piecesOnly = false) {
         kind: true,
         components: componentSelect,
         defaultCustomerId: true,
+        singleLineSet: true,
       },
     }),
     db.setting.findUnique({

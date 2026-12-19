@@ -345,11 +345,15 @@ async function apply(
           telegramUserId: chatId,
           fields: {
             customerId: draft.customer.id,
-            lines: draft.lines.map(({ productId, quantity, remarks }) => ({
-              productId,
-              quantity,
-              remarks,
-            })),
+            lines: draft.lines.map(
+              ({ productId, quantity, remarks, sourceSetId, setGroupId }) => ({
+                productId,
+                quantity,
+                remarks,
+                sourceSetId,
+                setGroupId,
+              }),
+            ),
           },
           checkpoint: async (issueTx, noteId) => {
             await save(issueTx, chatId, actor.id, {

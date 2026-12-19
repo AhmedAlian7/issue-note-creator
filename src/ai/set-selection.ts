@@ -415,9 +415,10 @@ export function verifySelections(
       (familyMatch?.rest ||
         Boolean(omit) !== Boolean(ids.length) ||
         (omit && fragments.length !== ids.length));
+    const single = product.singleLineSet && !specific && !ids.length;
     if (
       !pieces ||
-      lines.length + pieces.length > 500 ||
+      lines.length + (single ? 1 : pieces.length) > 500 ||
       !setOk ||
       childMatch ||
       unsafe ||
@@ -434,6 +435,17 @@ export function verifySelections(
           specific && childMatch
             ? choices(childMatch.candidates, catalog, product)
             : result.candidates,
+      });
+      continue;
+    }
+    if (single) {
+      lines.push({
+        ...base,
+        productId: product.id,
+        level: "GREEN",
+        unmatched: false,
+        confidence: setResult.confidence,
+        candidates: setResult.candidates,
       });
       continue;
     }

@@ -31,7 +31,14 @@ const product = (
     candidates,
     level,
   } = match(spokenText, proposed, catalog.catalog.products, catalog.limits);
-  return { spokenText, productId, candidates, level };
+  return {
+    spokenText,
+    productId,
+    candidates,
+    level,
+    sourceSetId: undefined,
+    setGroupId: undefined,
+  };
 };
 
 // Recognize common single corrections when the shared AI extractor is unavailable.

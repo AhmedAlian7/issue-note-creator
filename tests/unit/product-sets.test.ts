@@ -7,7 +7,12 @@ import { promisify } from "node:util";
 import { groqExtractor } from "@/ai/groq";
 import { db } from "@/server/db";
 import { changeCatalog } from "@/server/catalog";
-import { createDraft, NoteConflict } from "@/server/notes";
+import {
+  createDraft,
+  duplicateNote,
+  englishLines,
+  NoteConflict,
+} from "@/server/notes";
 import { Denied } from "@/server/permissions";
 import { ProductSetConflict } from "@/server/product-sets";
 import { processVoice } from "@/server/voice";
@@ -32,6 +37,7 @@ it("uses the first active customer default in selection order and allows clearin
       ...fields,
       displayName: "مجموعة الورد",
       defaultCustomerId: other.id,
+      singleLineSet: true,
       components: [{ pieceId: id, quantity: 2 }],
     },
   });
@@ -43,6 +49,36 @@ it("uses the first active customer default in selection order and allows clearin
   expect(
     context.defaultCustomerFor([{ ...piece, level: "YELLOW" }]),
   ).toBeUndefined();
+  const extractor = vi.spyOn(groqExtractor, "extract").mockResolvedValue({
+    tokens: 0,
+    draft: {
+      customerId: null,
+      customerText: "",
+      lines: [
+        {
+          productId: set,
+          spokenText: "مجموعة الورد",
+          quantity: 2,
+          quantityText: "٢",
+          confidence: 1,
+          remarks: "فرع المعادي",
+        },
+      ],
+    },
+  });
+  try {
+    const result = await processVoice(
+      owner,
+      "٢ مجموعة الورد فرع المعادي",
+      () => {},
+    );
+    expect(result.draft.customer.customerId).toBe(other.id);
+    expect(result.draft.lines).toMatchObject([
+      { productId: set, quantity: 2, level: "GREEN", remarks: "فرع المعادي" },
+    ]);
+  } finally {
+    extractor.mockRestore();
+  }
   await changeCatalog(owner, {
     kind: "state",
     entity: "customer",
@@ -103,6 +139,22 @@ it("resolves each composition and reuses the stored pieces when an offline draft
   ).rejects.toBeInstanceOf(Denied);
   const first = await changeCatalog(owner, { kind: "product", fields: mocha });
   const second = await changeCatalog(owner, { kind: "product", fields: amber });
+  const whole = await createDraft(keeper, {
+    customerId: customer.id,
+    lines: [{ productId: first, quantity: 2, recipientName: "منى" }],
+  });
+  expect(whole.unmatchedLines).toHaveLength(0);
+  expect((await duplicateNote(keeper, whole.id)).lines).toMatchObject([
+    { productId: first, quantity: 2, sourceSetId: null },
+  ]);
+  expect(await englishLines(db, whole.lines)).toEqual([
+    {
+      productNameEn: mocha.displayName,
+      quantity: 2,
+      recipientName: "منى",
+      pictures: [],
+    },
+  ]);
   await expect(
     changeCatalog(owner, {
       kind: "state",
@@ -114,7 +166,7 @@ it("resolves each composition and reuses the stored pieces when an offline draft
   await expect(
     createDraft(keeper, {
       customerId: customer.id,
-      lines: [{ productId: first, quantity: 1 }],
+      lines: [{ productId: first, quantity: 1.5 }],
     }),
   ).rejects.toBeInstanceOf(NoteConflict);
   const transcript = "عميل الأطقم ٢ طقم الموكا وأنتريه العنبر وفوتيه الموكا";

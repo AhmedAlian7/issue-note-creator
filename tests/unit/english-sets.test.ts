@@ -5,6 +5,26 @@ import { fixtureProviders } from "@/ai/fixture-provider";
 import { verifySelections, fallbackSelections } from "@/ai/set-selection";
 import { formatItemText } from "@/lib/item-text";
 import { expandSet } from "@/lib/product-sets";
+it("keeps the preferred set row only for a complete picture set", () => {
+  const catalog = setCatalog();
+  catalog.products.find((p) => p.id === "B")!.singleLineSet = true;
+  const parse = (text: string) =>
+    verifySelections(fallbackSelections(text, catalog), catalog).lines;
+  expect(parse("اذن 2 ركنة برلين")).toMatchObject([
+    { productId: "B", quantity: 2, level: "GREEN" },
+  ]);
+  expect(parse("ركنة برلين من غير الاوتومان").map((l) => l.productId)).toEqual([
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+  ]);
+  expect(
+    parse("اذن بشازلونج ركنة برلين وكرسي برلين").map((l) => l.productId),
+  ).toEqual(["4", "5"]);
+});
 it.each(setCases)("resolves $transcript", async ({ transcript, lines }) => {
   const catalog = setCatalog();
   const fake = fixtureProviders(catalog);
