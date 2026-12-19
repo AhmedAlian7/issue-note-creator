@@ -15,7 +15,7 @@ export async function recentLearnedAliases(actor: Actor) {
   return db.$queryRaw<LearnedAlias[]>`
     SELECT * FROM (
       SELECT DISTINCT ON (p.id, learned.alias)
-        p.id AS "productId", p."nameAr" AS product, learned.alias,
+        p.id AS "productId", p."displayName" AS product, learned.alias,
         a."createdAt" AS "learnedAt", u.name AS "learnedBy"
       FROM "AuditLog" a
       JOIN "Product" p ON p.id = a."entityId"
