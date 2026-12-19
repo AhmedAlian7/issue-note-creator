@@ -138,6 +138,7 @@ export function Editor({
   const mounted = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const customer = useRef<HTMLSelectElement>(null);
+  const templateChosen = useRef(!!initial.template);
   const currentId = useRef(noteId),
     timestamp = useRef(updatedAt),
     saved = useRef(noteId && !queueId ? data : null),
@@ -224,6 +225,7 @@ export function Editor({
     return () => clearTimeout(timer);
   }, [removed]);
   function chooseTemplate(next: typeof template) {
+    templateChosen.current = true;
     setData((d) => switchTemplate(d, next));
   }
   function changeLine(key: string, patch: Partial<Line>) {
@@ -234,12 +236,19 @@ export function Editor({
   }
   function select(
     productId: string,
-    key = replacing,
-    learn = true,
-    quantity?: number,
-    source?: string,
+    {
+      key = replacing,
+      quantity,
+      source,
+      created,
+    }: {
+      key?: string | null;
+      quantity?: number;
+      source?: string;
+      created?: Product;
+    } = {},
   ) {
-    const product = products.find((item) => item.id === productId);
+    const product = created ?? products.find((item) => item.id === productId);
     const line = key ? data.lines.find((l) => l.key === key) : undefined;
     if (!line && product?.kind === "SET" && quantity === undefined) {
       setPendingSet({ id: productId, quantity: "1" });
@@ -290,15 +299,27 @@ export function Editor({
       setMessage(ar.productSet.invalid);
       return;
     }
+    const fallback = customers.find(
+      (c) => c.active && c.id === product?.defaultCustomerId,
+    );
+    const useTemplate = !templateChosen.current;
     setData((d) => ({
       ...d,
+      ...(!d.customerId && fallback
+        ? {
+            customerId: fallback.id,
+            template: useTemplate
+              ? (fallback.defaultTemplate ?? d.template)
+              : d.template,
+          }
+        : {}),
       lines: line
         ? d.lines.flatMap((item) => (item.key === key ? expanded : [item]))
         : [...d.lines, ...expanded],
     }));
     if (key) {
       if (
-        learn &&
+        !created &&
         line?.spokenText &&
         (line.level !== "GREEN" || line.productId !== productId)
       )
@@ -430,7 +451,9 @@ export function Editor({
                       ...data,
                       customerId,
                       template:
-                        !data.customerId && !data.lines.length
+                        !templateChosen.current &&
+                        !data.customerId &&
+                        !data.lines.length
                           ? (customers.find((c) => c.id === customerId)
                               ?.defaultTemplate ?? template)
                           : template,
@@ -519,7 +542,7 @@ export function Editor({
                       picker.current?.focus();
                     }}
                     onMatch={(id, source) =>
-                      select(id, line.key, true, undefined, source)
+                      select(id, { key: line.key, source })
                     }
                     onCreate={() => {
                       setReplacing(line.key);
@@ -688,12 +711,11 @@ export function Editor({
                     </label>
                     <button
                       onClick={() =>
-                        select(
-                          pendingSet.id,
-                          null,
-                          false,
-                          parseNumericQuantity(pendingSet.quantity) ?? 0,
-                        )
+                        select(pendingSet.id, {
+                          key: null,
+                          quantity:
+                            parseNumericQuantity(pendingSet.quantity) ?? 0,
+                        })
                       }
                     >
                       {ar.productSet.expand}
@@ -710,6 +732,7 @@ export function Editor({
                   <div ref={productNameInput}>
                     <CatalogForm
                       entity="product"
+                      customers={customers}
                       initialName={query.trim()}
                       available={picturesAvailable}
                       existing={products.map((p) => ({
@@ -718,17 +741,16 @@ export function Editor({
                         aliases: p.aliases,
                       }))}
                       onCreated={(p) => {
-                        setProducts((prev) => [
-                          ...prev,
-                          {
-                            id: p.id,
-                            nameAr: p.displayName,
-                            thumbnail: p.thumbnail,
-                            active: true,
-                            aliases: p.aliases ?? [],
-                          },
-                        ]);
-                        select(p.id, replacing, false);
+                        const created = {
+                          id: p.id,
+                          defaultCustomerId: p.defaultCustomerId,
+                          nameAr: p.displayName,
+                          thumbnail: p.thumbnail,
+                          active: true,
+                          aliases: p.aliases ?? [],
+                        };
+                        setProducts((prev) => [...prev, created]);
+                        select(p.id, { created });
                       }}
                     />
                   </div>

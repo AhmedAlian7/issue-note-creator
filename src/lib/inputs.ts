@@ -26,6 +26,7 @@ const optionalText = z
 const aliases = z.array(name).max(50);
 export const noteTemplate = z.enum(["ARABIC_STANDARD", "ENGLISH_PICTURE"]);
 export const productInput = z.strictObject({
+  defaultCustomerId: id.nullish(),
   displayName: name,
   aliases: z.array(name).max(51).default([]),
   pictureFileName: optionalText.optional(),

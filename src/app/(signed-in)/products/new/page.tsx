@@ -10,7 +10,7 @@ export default async function NewProduct({
   searchParams: Promise<{ name?: string | string[] }>;
 }) {
   const actor = await guard("product.add");
-  const { products } = await noteCatalog(actor);
+  const { products, customers } = await noteCatalog(actor);
   const { name } = await searchParams;
   return (
     <main className="desk narrow">
@@ -19,6 +19,7 @@ export default async function NewProduct({
         <h1>{ar.addProduct}</h1>
       </header>
       <CatalogForm
+        customers={customers}
         entity="product"
         available={!!imageStore()}
         existing={products.filter((p) => p.active)}

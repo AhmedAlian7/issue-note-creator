@@ -111,6 +111,14 @@ export async function changeCatalog(
       const include = { components: { orderBy: { position: "asc" } } } as const;
       if (command.kind === "product") {
         const { components, ...fields } = productInput.parse(command.fields);
+        if (
+          fields.defaultCustomerId &&
+          !(await tx.customer.findUnique({
+            where: { id: fields.defaultCustomerId, active: true },
+            select: { id: true },
+          }))
+        )
+          throw new ProductSetConflict();
         const kind = components ? "SET" : "PIECE";
         if (before && before.kind !== kind) throw new ProductSetConflict();
         if (before?.active !== false)

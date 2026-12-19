@@ -6,6 +6,7 @@ import { SearchForm } from "@/app/brand/search-form";
 import { ar } from "@/lib/i18n";
 import { filterCatalog, listCatalog } from "@/server/catalog-list";
 import { guard } from "@/server/session";
+import { db } from "@/server/db";
 import { allowed } from "@/server/permissions";
 import { CatalogForm, EditCatalogRow, StateButton } from "@/app/catalog-forms";
 const sections = {
@@ -39,9 +40,16 @@ export default async function Catalog({
     .safeParse((await searchParams).filter);
   if (!query.success || !selected.success) notFound();
   const filter = selected.data;
-  const [missing, rows] = await Promise.all([
+  const [missing, rows, customers] = await Promise.all([
     entity === "product" ? missingProducts(actor) : [],
     listCatalog(actor, entity, entity === "product" ? "" : (query.data ?? "")),
+    entity === "product"
+      ? db.customer.findMany({
+          where: { active: true },
+          select: { id: true, nameAr: true, active: true },
+          orderBy: { nameAr: "asc" },
+        })
+      : undefined,
   ]);
   const store = entity === "product" ? imageStore() : null;
   const matches =
@@ -82,6 +90,7 @@ export default async function Catalog({
         <details className="add">
           <summary>{ar[add]}</summary>
           <CatalogForm
+            customers={customers}
             available={!!store}
             existing={pieces}
             canSuggest
@@ -93,6 +102,7 @@ export default async function Catalog({
           <details className="add">
             <summary>{ar.productSet.add}</summary>
             <CatalogForm
+              customers={customers}
               available={!!store}
               entity="product"
               existing={pieces}
@@ -217,6 +227,7 @@ export default async function Catalog({
             )}
             <div className="tools">
               <EditCatalogRow
+                customers={customers}
                 entity={entity}
                 canSuggest
                 existing={pieces}

@@ -10,6 +10,7 @@ import { ar } from "@/lib/i18n";
 import type { NoteTemplate, Role } from "@/generated/prisma/enums";
 export type Entity = "product" | "customer" | "user";
 type RecordFields = {
+  defaultCustomerId?: string | null;
   id: string;
   defaultTemplate?: NoteTemplate;
   displayName?: string | null;
@@ -24,6 +25,7 @@ type RecordFields = {
   components?: { pieceId: string; quantity: number }[];
 };
 type Piece = {
+  defaultCustomerId?: string | null;
   id: string;
   displayName: string;
   aliases?: string[];
@@ -105,6 +107,7 @@ export function EditCatalogRow(
 }
 export function CatalogForm({
   entity,
+  customers,
   row,
   existing = [],
   canSuggest = false,
@@ -118,6 +121,7 @@ export function CatalogForm({
   requirePin = false,
 }: {
   entity: Entity;
+  customers?: { id: string; nameAr: string; active: boolean }[];
   row?: RecordFields;
   inlinePiece?: boolean;
   existing?: Piece[];
@@ -198,6 +202,9 @@ export function CatalogForm({
               ? { ...fields, pin: fields.pin || undefined }
               : {
                   ...fields,
+                  ...(product && customers
+                    ? { defaultCustomerId: fields.defaultCustomerId || null }
+                    : {}),
                   aliases: String(fields.aliases)
                     .split(/[,،\n]/)
                     .map((v) => v.trim())
@@ -224,6 +231,8 @@ export function CatalogForm({
                     onCreated?.({
                       id,
                       thumbnail,
+                      defaultCustomerId:
+                        String(fields.defaultCustomerId ?? "") || null,
                       displayName: String(fields.displayName).trim(),
                       aliases: String(fields.aliases).split(/[,،]/),
                     });
@@ -324,6 +333,25 @@ export function CatalogForm({
             {entity === "product" ? (
               <>
                 {canSuggest && <AliasSuggestions />}
+                {customers && (
+                  <label>
+                    {ar.defaultCustomer}
+                    <select
+                      name="defaultCustomerId"
+                      disabled={!!partial}
+                      defaultValue={row?.defaultCustomerId ?? ""}
+                    >
+                      <option value="">{ar.noDefaultCustomer}</option>
+                      {customers
+                        .filter((c) => c.active)
+                        .map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.nameAr}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                )}
                 {pieces ? (
                   <small>{ar.productSet.hint}</small>
                 ) : (
@@ -556,6 +584,7 @@ export function CatalogForm({
           <CatalogForm
             entity="product"
             inlinePiece
+            customers={customers}
             existing={availablePieces}
             canSuggest={canSuggest}
             copy={inline.copy}

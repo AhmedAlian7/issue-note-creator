@@ -791,6 +791,7 @@ export async function noteCatalog(actor: Actor, piecesOnly = false) {
         active: true,
         kind: true,
         components: componentSelect,
+        defaultCustomerId: true,
       },
     }),
     db.setting.findUnique({

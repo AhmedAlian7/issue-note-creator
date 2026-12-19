@@ -11,6 +11,61 @@ import { createDraft, NoteConflict } from "@/server/notes";
 import { Denied } from "@/server/permissions";
 import { ProductSetConflict } from "@/server/product-sets";
 import { processVoice } from "@/server/voice";
+import { loadAiContext } from "@/server/ai-catalog";
+
+it("uses the first active customer default in selection order and allows clearing it", async () => {
+  const owner = await db.user.create({
+    data: { username: "default_owner", name: "Owner", role: "OWNER" },
+  });
+  const customer = await db.customer.create({ data: { nameAr: "شركة الورد" } });
+  const other = await db.customer.create({ data: { nameAr: "شركة النخيل" } });
+  const fields = {
+    displayName: "مقعد الورد",
+    aliases: [],
+    category: null,
+    defaultCustomerId: customer.id,
+  };
+  const id = await changeCatalog(owner, { kind: "product", fields });
+  const set = await changeCatalog(owner, {
+    kind: "product",
+    fields: {
+      ...fields,
+      displayName: "مجموعة الورد",
+      defaultCustomerId: other.id,
+      components: [{ pieceId: id, quantity: 2 }],
+    },
+  });
+  const piece = { productId: id, level: "GREEN" };
+  const group = { ...piece, sourceSetId: set };
+  const context = await loadAiContext();
+  expect(context.defaultCustomerFor([piece, group])?.id).toBe(customer.id);
+  expect(context.defaultCustomerFor([group, piece])?.id).toBe(other.id);
+  expect(
+    context.defaultCustomerFor([{ ...piece, level: "YELLOW" }]),
+  ).toBeUndefined();
+  await changeCatalog(owner, {
+    kind: "state",
+    entity: "customer",
+    operation: "archive",
+    id: other.id,
+  });
+  await expect(
+    changeCatalog(owner, {
+      kind: "product",
+      id,
+      fields: { ...fields, defaultCustomerId: other.id },
+    }),
+  ).rejects.toBeInstanceOf(ProductSetConflict);
+  expect((await loadAiContext()).defaultCustomerFor([group, piece])?.id).toBe(
+    customer.id,
+  );
+  await changeCatalog(owner, {
+    kind: "product",
+    id,
+    fields: { ...fields, defaultCustomerId: null },
+  });
+  expect((await loadAiContext()).defaultCustomerFor([piece])).toBeUndefined();
+});
 
 it("resolves each composition and reuses the stored pieces when an offline draft retries", async () => {
   const owner = await db.user.create({

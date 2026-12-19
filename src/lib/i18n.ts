@@ -623,6 +623,8 @@ export const ar = {
   aliases: "أسماء أخرى (افصل بينها بفاصلة)",
   category: "الفئة",
   destination: "جهة التسليم الافتراضية",
+  defaultCustomer: "العميل الافتراضي",
+  noDefaultCustomer: "بدون عميل افتراضي",
   whatsapp: "مجموعة واتساب",
   role: "الصلاحية",
   ADMIN: "مدير البيانات",

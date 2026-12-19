@@ -674,7 +674,7 @@ async function apply(
 }
 
 async function parseNotes(input: NonNullable<Session["parse"]>) {
-  const { catalog, limits, sets } = await loadAiContext();
+  const { catalog, limits, sets, defaultCustomerFor } = await loadAiContext();
   const notes: ParsedDraft[] = [];
   const deadline = Date.now() + 10_000;
   let fallback = false;
@@ -697,6 +697,18 @@ async function parseNotes(input: NonNullable<Session["parse"]>) {
         },
       },
     );
+    if (!note.customer.id && !note.customer.spokenText.trim()) {
+      const fallback = defaultCustomerFor(note.lines);
+      if (fallback) {
+        const { id, nameAr } = fallback;
+        note.customer = {
+          id,
+          spokenText: "",
+          level: "GREEN",
+          candidates: [{ id, nameAr, score: 1 }],
+        };
+      }
+    }
     notes.push({ ...note, lines: expandMatchedSets(note.lines, sets, 100) });
     text = input.target === "append" ? part.remainingText : "";
   } while (text);

@@ -47,6 +47,16 @@ export function SpeechTools({
     let customerId = draft.customerId;
     const changes: string[] = [];
     let invalidSet = false;
+    function expand(line: Draft["lines"][number], available: number) {
+      const product = products.find((p) => p.id === line.productId);
+      const expanded = expandReviewLine(line, product, available, products);
+      if (expanded && !customerId && line.level === "GREEN") {
+        customerId =
+          customers.find((c) => c.active && c.id === product?.defaultCustomerId)
+            ?.id ?? null;
+      }
+      return expanded;
+    }
     for (const op of result.operations) {
       if (op.op === "changeCustomer") {
         customerId = op.customerId;
@@ -57,12 +67,7 @@ export function SpeechTools({
         );
       } else if (op.op === "addLine") {
         const line = reviewLine(op.line);
-        const expanded = expandReviewLine(
-          line,
-          products.find((p) => p.id === line.productId),
-          500 - lines.length,
-          products,
-        );
+        const expanded = expand(line, 500 - lines.length);
         if (!expanded) {
           invalidSet = true;
           continue;
@@ -94,12 +99,7 @@ export function SpeechTools({
             remarks: line.remarks,
             redRemark: line.redRemark,
           };
-          const expanded = expandReviewLine(
-            replacement,
-            products.find((p) => p.id === replacement.productId),
-            501 - lines.length,
-            products,
-          );
+          const expanded = expand(replacement, 501 - lines.length);
           if (!expanded) {
             invalidSet = true;
             continue;
@@ -224,6 +224,7 @@ export function SpeechTools({
                   mode === "append"
                     ? {
                         ...draft,
+                        customerId: draft.customerId || next.customerId,
                         lines: [...draft.lines, ...next.lines],
                         transcript: [draft.transcript, next.transcript]
                           .filter(Boolean)

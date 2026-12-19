@@ -40,6 +40,7 @@ export async function processVoice(
     ? await storedRecording(actor.id, draftId, template)
     : null;
   if (saved) return saved;
+  const selectedTemplate = template;
   // Without a selection, identify a named picture customer before sending any catalog to extraction.
   if (!template) {
     const customers = await db.customer.findMany({
@@ -73,12 +74,31 @@ export async function processVoice(
     );
     template = matches.length === 1 ? "ENGLISH_PICTURE" : "ARABIC_STANDARD";
   }
-  const { catalog, limits, sets } = await loadAiContext(db, template);
+  const { catalog, limits, sets, defaultCustomerFor } = await loadAiContext(
+    db,
+    template,
+  );
   const providers =
     process.env.AI_PROVIDER === "fake"
       ? fixtureProviders(catalog)
       : { extractor: groqExtractor, transcriber: groqTranscriber };
   const result = await parseVoice(input, catalog, providers, limits, usage);
+  const customer = result.draft.customer;
+  if (!customer.customerId && !customer.spokenText.trim()) {
+    const fallback = defaultCustomerFor(result.draft.lines);
+    if (fallback) {
+      const { id, nameAr } = fallback;
+      result.draft.customer = {
+        customerId: id,
+        spokenText: "",
+        level: "GREEN",
+        unmatched: false,
+        confidence: 1,
+        candidates: [{ id, nameAr, score: 1 }],
+      };
+      template = selectedTemplate ?? fallback.defaultTemplate;
+    }
+  }
   if (!catalog.english)
     result.draft.lines = expandMatchedSets(result.draft.lines, sets, 500).map(
       (line) =>

@@ -25,6 +25,7 @@ test("web and Telegram show the pieces for two sets before approval", async ({
   const customer = await db.customer.create({
     data: { nameAr: "شركة البلوط", aliases: ["البلوط"] },
   });
+  const other = await db.customer.create({ data: { nameAr: "شركة القطن" } });
   const sofa = await db.product.create({ data: { displayName: "كنبة كتان" } });
   const chair = await db.product.create({
     data: { displayName: "فوتيه كتان" },
@@ -35,6 +36,7 @@ test("web and Telegram show the pieces for two sets before approval", async ({
     kind: "product",
     fields: {
       displayName,
+      defaultCustomerId: other.id,
       category: null,
       aliases: [alias],
       components: [
@@ -62,6 +64,9 @@ test("web and Telegram show the pieces for two sets before approval", async ({
   else await expand.click();
   const lines = page.locator(".line-card");
   await expect(lines).toHaveCount(2);
+  await expect(
+    page.getByRole("combobox", { name: ar.notes.customer, exact: true }),
+  ).toHaveValue(customer.id);
   await expect(lines.nth(0)).toContainText(sofa.displayName);
   await expect(lines.nth(1)).toContainText(chair.displayName);
   await expect(
@@ -85,4 +90,11 @@ test("web and Telegram show the pieces for two sets before approval", async ({
   expect(message).toContain(sofa.displayName);
   expect(message).toContain(chair.displayName);
   expect(message).toContain(ar.telegram.previewTotal(6));
+  await page.goto("/notes/new");
+  await page.getByRole("combobox", { name: ar.notes.product }).fill(alias);
+  await page.getByRole("option", { name: new RegExp(displayName) }).click();
+  await expand.click();
+  await expect(
+    page.getByRole("combobox", { name: ar.notes.customer, exact: true }),
+  ).toHaveValue(other.id);
 });

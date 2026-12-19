@@ -9,12 +9,13 @@ export async function loadAiContext(
 ) {
   const query = {
     where: { active: true },
-    select: { id: true, nameAr: true, aliases: true },
+    select: { id: true, nameAr: true, aliases: true, defaultTemplate: true },
   };
   const [products, customers, setting] = await Promise.all([
     client.product.findMany({
       select: {
         displayName: true,
+        defaultCustomerId: true,
         id: true,
         aliases: true,
         kind: true,
@@ -27,7 +28,24 @@ export async function loadAiContext(
     }),
     client.setting.findUnique({ where: { key: "voiceThresholds" } }),
   ]);
+  const defaultsByProduct = new Map(
+    products.filter((p) => p.active).map((p) => [p.id, p.defaultCustomerId]),
+  );
   return {
+    defaultCustomerFor(
+      lines: {
+        productId: string | null;
+        sourceSetId?: string;
+        level: string;
+      }[],
+    ) {
+      for (const line of lines) {
+        if (line.level !== "GREEN" || !line.productId) continue;
+        const id = defaultsByProduct.get(line.sourceSetId ?? line.productId);
+        const customer = id && customers.find((c) => c.id === id);
+        if (customer) return customer;
+      }
+    },
     catalog: {
       ...(catalog === "ENGLISH_PICTURE" ? { english: true } : {}),
       products: products
@@ -41,7 +59,11 @@ export async function loadAiContext(
             ? { components: reviewComponents(components) }
             : {}),
         })),
-      customers,
+      customers: customers.map(({ id, nameAr, aliases }) => ({
+        id,
+        nameAr,
+        aliases,
+      })),
     },
     sets: new Map(
       products

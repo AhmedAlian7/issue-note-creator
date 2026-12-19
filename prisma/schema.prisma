@@ -76,6 +76,8 @@ model ProductImage {
 }
 
 model Product {
+  defaultCustomerId String?
+  defaultCustomer Customer? @relation(fields: [defaultCustomerId], references: [id], onDelete: SetNull)
   displayName String
   registeredById String?
   registeredAt DateTime @default(now())
@@ -93,6 +95,8 @@ model Product {
   kind            ProductKind @default(PIECE)
   components      ProductComponent[] @relation("SetComponents")
   usedInSets      ProductComponent[] @relation("ComponentPiece")
+
+  @@index([defaultCustomerId])
 }
 
 model ProductComponent {
@@ -109,6 +113,7 @@ model ProductComponent {
 }
 
 model Customer {
+  defaultForProducts Product[]
   defaultTemplate NoteTemplate @default(ARABIC_STANDARD)
   id                 String      @id @default(uuid())
   nameAr             String

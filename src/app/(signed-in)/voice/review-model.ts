@@ -27,6 +27,7 @@ export type Item = {
   active: boolean;
 };
 export type ReviewProduct = Item & {
+  defaultCustomerId?: string | null;
   thumbnail?: string;
   kind?: "PIECE" | "SET";
   components?: SetComponent[];
