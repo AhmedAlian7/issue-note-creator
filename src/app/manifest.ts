@@ -11,8 +11,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/workspace",
     scope: "/",
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#123769",
+    background_color: "#f3ede4",
+    theme_color: "#1a1a1a",
     icons: [
       {
         src: "/icons/warehouse-192.png",

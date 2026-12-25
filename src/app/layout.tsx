@@ -6,7 +6,7 @@ import { ar } from "@/lib/i18n";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: ar.appName,
+  title: `${ar.appName} | ${ar.brandName}`,
   manifest: "/manifest.webmanifest",
   icons: {
     icon: "/icons/warehouse-192.png",

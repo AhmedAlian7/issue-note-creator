@@ -78,7 +78,13 @@ export default async function Login({
         </form>
       </div>
       <div className="sign-in-image">
-        <Image src={banner} alt="" fill sizes="55vw" unoptimized />
+        <Image
+          src={banner}
+          alt=""
+          fill
+          sizes="(max-width: 52rem) 0px, 55vw"
+          priority
+        />
       </div>
     </main>
   );

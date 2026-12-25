@@ -23,9 +23,17 @@ test("keeper reaches the responsive intake and cannot access admin pages", async
     await page.getByLabel(ar.pin).fill("01234");
     await page.getByRole("button", { name: ar.login }).click();
     await page.getByRole("button", { name: ar.flow.skip }).click();
+    await expect(page.locator(".brand-sidebar")).toHaveCSS(
+      "background-color",
+      "rgb(26, 26, 26)",
+    );
+    await expect(page.locator("body")).toHaveCSS(
+      "background-color",
+      "rgb(243, 237, 228)",
+    );
     const profile = page.viewportSize()!;
     const mic = page.getByRole("button", { name: ar.voice.start });
-    for (const width of [320, 390, 768, 1024, 1440]) {
+    for (const width of [320, 360, 390, 768, 832, 833, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await expect(mic).toBeVisible();
       expect((await mic.boundingBox())!.height).toBeGreaterThanOrEqual(48);
@@ -42,7 +50,13 @@ test("keeper reaches the responsive intake and cannot access admin pages", async
     await page.goto("/voice");
     await expect(mic).toBeVisible();
     const menu = page.locator(".brand-mobile-nav summary");
-    if (await menu.isVisible()) await menu.click();
+    if (await menu.isVisible()) {
+      await menu.click();
+      await page.keyboard.press("Escape");
+      await expect(menu).toBeFocused();
+      await expect(page.locator(".brand-mobile-nav nav")).toBeHidden();
+      await menu.click();
+    }
     const navigation = page.getByRole("navigation", {
       name: ar.navigation.menu,
     });

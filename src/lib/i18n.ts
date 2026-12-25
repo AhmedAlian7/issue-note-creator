@@ -1,4 +1,5 @@
 export const ar = {
+  brandName: "Italian Home Furniture",
   images: {
     title: "صور الصنف (اختياري)",
     disabled:

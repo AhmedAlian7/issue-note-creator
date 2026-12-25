@@ -40,10 +40,10 @@
 .owner-switch {
   display: inline-flex;
   align-self: start;
-  background: var(--stone);
+  background: var(--surface);
   border: 1px solid var(--border);
   padding: 3px;
-  border-radius: var(--corner);
+  border-radius: var(--panel);
 }
 .owner-switch :is(a, button) {
   display: inline-grid;
@@ -51,7 +51,7 @@
   background: transparent;
   color: var(--ink);
   border: 0;
-  border-radius: 2px;
+  border-radius: 6px;
   min-height: 48px;
   min-width: 48px;
   padding-inline: 0.85rem;
@@ -68,13 +68,14 @@
   cursor: pointer;
 }
 .owner-summary {
-  background: var(--graphite);
-  color: var(--surface);
+  background: var(--muted);
+  color: var(--paper);
+  --focus: var(--paper);
   padding: clamp(1rem, 2.8vw, 2.1rem);
-  border-radius: var(--corner);
+  border-radius: var(--panel);
 }
 .owner-summary .section-heading {
-  border-bottom: 1px solid var(--muted);
+  border-bottom: 1px solid var(--border);
   padding-bottom: 1rem;
 }
 .owner-summary .section-heading span,
@@ -88,7 +89,7 @@
   gap: 1rem;
 }
 .metric-strip > div {
-  border-inline-start: 1px solid var(--muted);
+  border-inline-start: 1px solid var(--border);
   padding-inline-start: 1rem;
 }
 .metric-strip > div:first-child {
@@ -96,6 +97,8 @@
   padding-inline-start: 0;
 }
 .metric-strip strong {
+  color: var(--paper);
+  font-weight: 600;
   font-size: clamp(2rem, 4vw, 3.6rem);
   line-height: 1.35;
   display: block;
@@ -106,7 +109,7 @@
   min-width: 0;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--corner);
+  border-radius: var(--panel);
 }
 .owner-analysis,
 .owner-rankings {

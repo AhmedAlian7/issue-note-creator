@@ -1,4 +1,5 @@
 "use client";
+import { Archive, Clock3, PenLine } from "lucide-react";
 import { keeperKey, type EditorDraft } from "@/app/pwa/drafts";
 import { useOnline } from "@/app/pwa/connectivity";
 import { WaitingDrafts } from "@/app/pwa/waiting-drafts";
@@ -110,6 +111,7 @@ export function VoiceFlow({
                       : "/notes/new"
                   }
                 >
+                  <PenLine size={20} aria-hidden />
                   {ar.navigation.manual}
                 </Link>
               )
@@ -125,9 +127,11 @@ export function VoiceFlow({
               aria-label={ar.navigation.dispatch}
             >
               <a className="shortcut-link" href="#pending-drafts">
+                <Clock3 size={20} aria-hidden />
                 {ar.pwa.waiting}
               </a>
               <Link className="shortcut-link" href="/archive">
+                <Archive size={20} aria-hidden />
                 {ar.notes.archive}
               </Link>
             </nav>

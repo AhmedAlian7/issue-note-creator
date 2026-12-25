@@ -1,26 +1,31 @@
 @import "tailwindcss";
 @import "@fontsource-variable/cairo";
+@import "@fontsource-variable/montserrat";
 
 :root {
-  --paper: #f8f7f5;
-  --surface: #ffffff;
-  --graphite: #242424;
-  --ink: #171717;
-  --stone: #efeeeb;
-  --border: #d7d5d0;
-  --muted: #5d5b57;
+  --paper: #f3ede4;
+  --surface: #fffcf8;
+  --graphite: #1a1a1a;
+  --ink: var(--graphite);
+  --stone: #eee3d6;
+  --border: #d8c6b4;
+  --muted: #4b4038;
   --error: #932b42;
   --focus: #75644d;
   --success: #226144;
   --warning: #835800;
   --sync: #31516f;
-  --corner: 4px;
+  --control-edge: #8c7968;
+  --corner: 8px;
+  --panel: 12px;
 }
 
 body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
+  line-height: 1.6;
+  accent-color: var(--graphite);
   font-variant-numeric: tabular-nums;
 }
 
@@ -47,7 +52,7 @@ body {
 }
 .report-panel {
   min-width: 0;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--corner);
   padding: 1rem;
@@ -133,11 +138,7 @@ body {
   min-height: 6rem;
   font-size: 1.5rem;
 }
-.fields textarea {
-  padding: 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: var(--corner);
-}
+
 .fields meter {
   width: 100%;
 }
@@ -151,14 +152,14 @@ body {
 .desk {
   max-width: 48rem;
   margin: 0 auto;
-  padding: clamp(1rem, 4vw, 3rem);
+  padding: clamp(1rem, 3vw, 2rem);
   color: var(--ink);
 }
 .desk.narrow {
   max-width: 32rem;
 }
 .desk header {
-  border-block-end: 2px solid var(--ink);
+  border-block-end: 1px solid var(--border);
   padding-block-end: 1rem;
   margin: 0 0 1.5rem;
 }
@@ -167,9 +168,9 @@ body {
 }
 
 .desk h1 {
-  font-size: clamp(2rem, 7vw, 3.4rem);
-  font-weight: 800;
-  line-height: 1.5;
+  font-size: clamp(1.75rem, 4vw, 2rem);
+  font-weight: 750;
+  line-height: 1.6;
 }
 .desk h2 {
   font-size: 1.35rem;
@@ -187,19 +188,20 @@ body {
 .fields {
   gap: 1rem;
   margin: 1rem 0;
-  background: white;
+  background: var(--surface);
   padding: clamp(1rem, 3vw, 1.5rem);
   border: 1px solid var(--border);
-  border-radius: var(--corner);
+  border-radius: var(--panel);
 }
 .desk input,
-.desk select {
+.desk select,
+.fields textarea {
   width: 100%;
   min-width: 0;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-edge);
   border-radius: var(--corner);
   padding: 0.55rem 0.8rem;
-  background: white;
+  background: var(--surface);
   color: var(--ink);
 }
 .desk button,
@@ -264,12 +266,38 @@ body {
 .desk output:empty {
   display: none;
 }
+
+.desk button:enabled:hover,
+.home-entry:hover {
+  background: var(--muted);
+  color: var(--surface);
+}
+.desk button:enabled:active,
+.home-entry:active {
+  background: var(--graphite);
+}
+.desk .secondary {
+  border: 1px solid var(--control-edge);
+  background: var(--surface);
+}
+.desk input[readonly] {
+  background: var(--stone);
+}
+.desk label {
+  font-weight: 600;
+}
+.desk :is(input, select, textarea) {
+  font-weight: 400;
+  font-size: 1rem;
+}
 .desk button:disabled {
+  cursor: not-allowed;
   opacity: 0.6;
 }
 
 @theme {
-  --font-sans: "Cairo Variable", Tahoma, Arial, sans-serif;
+  --font-sans:
+    "Montserrat Variable", "Cairo Variable", Tahoma, Arial, sans-serif;
 }
 
 @layer base {
@@ -346,11 +374,11 @@ body {
   position: absolute;
   inset: calc(100% + 0.25rem) 0 auto;
   z-index: 2;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--corner);
   padding: 0.25rem;
-  box-shadow: 0 0.4rem 1rem #102a3026;
+  box-shadow: 0 0.4rem 1rem #1a1a1a26;
 }
 .product-picker-dropdown [role="listbox"] {
   max-height: min(16rem, 38dvh);
@@ -363,7 +391,7 @@ body {
   overflow-wrap: anywhere;
   padding: 0.65rem 1rem;
   color: var(--ink);
-  background: white;
+  background: var(--surface);
 }
 .desk .product-picker-dropdown button[role="option"]:hover,
 .desk .product-picker-dropdown button[aria-selected="true"] {
@@ -478,13 +506,13 @@ body {
   max-height: 85dvh;
   overflow: auto;
   padding: 1rem;
-  background: white;
+  background: var(--surface);
   color: var(--ink);
   border: 2px solid var(--graphite);
   border-radius: var(--corner);
 }
 .desk dialog::backdrop {
-  background: #102a30a6;
+  background: #1a1a1aa6;
 }
 .note-number-control {
   display: flex;
@@ -508,7 +536,7 @@ body {
 }
 .review-line {
   border-inline-start: 5px solid var(--match);
-  background: white;
+  background: var(--surface);
 }
 .review-line h2 {
   font-weight: 800;
@@ -544,7 +572,7 @@ body {
 
 .brand-shell {
   display: grid;
-  grid-template-columns: 15rem minmax(0, 1fr);
+  grid-template-columns: 16rem minmax(0, 1fr);
   min-height: 100dvh;
 }
 
@@ -555,10 +583,26 @@ body {
   height: 100dvh;
   overflow-y: auto;
   padding: 1.5rem 1rem;
-  background: var(--surface);
-  border-inline-end: 1px solid var(--border);
+  background: var(--graphite);
+  color: var(--paper);
+  --focus: var(--border);
 }
 
+.brand-sidebar > a:not(.brand-skip) {
+  display: flex;
+  justify-content: center;
+}
+.brand-sidebar .brand-wordmark,
+.entry .brand-wordmark {
+  filter: invert(1);
+  mix-blend-mode: screen;
+}
+.brand-sidebar nav a,
+.brand-sidebar summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
 .brand-sidebar nav {
   display: grid;
   gap: 0.25rem;
@@ -587,7 +631,8 @@ body {
 
 .brand-nav-group > span,
 .brand-account > span {
-  color: var(--muted);
+  color: var(--border);
+  padding-inline: 0.75rem;
   font-size: 0.875rem;
 }
 
@@ -608,14 +653,17 @@ body {
 }
 
 .brand-sidebar nav a:hover,
-.brand-account button:hover,
+.brand-account button:hover {
+  background: var(--muted);
+}
 .shortcut-link:hover {
   background: var(--stone);
 }
 
 .brand-sidebar nav a[aria-current="page"] {
-  background: var(--graphite);
-  color: var(--surface);
+  background: var(--border);
+  color: var(--graphite);
+  font-weight: 700;
 }
 
 .brand-account {
@@ -627,7 +675,8 @@ body {
 }
 
 .brand-account bdi {
-  color: var(--muted);
+  padding-inline: 0.75rem;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
@@ -655,18 +704,46 @@ body {
   border-block-end: 0;
 }
 
+.capture-customer label {
+  display: grid;
+  gap: 0.5rem;
+}
 .capture-panel {
-  margin-block-start: 0;
+  margin-block-start: 1rem;
   padding: clamp(0.75rem, 3vw, 1.5rem);
 }
 
 .desk .capture-panel .voice-mic {
-  min-block-size: clamp(7rem, 14vw, 10rem);
+  min-block-size: clamp(8rem, 14vw, 10rem);
+  box-shadow: none;
+  margin: 0;
+  color: var(--paper);
   inline-size: 100%;
   aspect-ratio: auto;
   border-radius: var(--corner);
 }
 
+.capture-panel .voice-mic .action-label {
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.voice-mic svg {
+  color: var(--border);
+}
+.desk .voice-mic[data-recording="true"] {
+  background: var(--error);
+  color: white;
+}
+.voice-mic[data-recording="true"] svg {
+  color: inherit;
+}
+.intake-links .shortcut-link {
+  background: transparent;
+  border: 0;
+}
+.shortcut-link {
+  gap: 0.5rem;
+}
 .capture-alternatives {
   display: flex;
   flex-wrap: wrap;
@@ -742,6 +819,38 @@ body {
   overflow-wrap: anywhere;
 }
 
+.ledger-empty {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--muted);
+  padding: 1.5rem 0;
+}
+.note-ledger,
+.management-ledger {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--panel);
+  padding-inline: clamp(0.75rem, 2vw, 1.5rem);
+}
+.desk .note-ledger-entry:last-child,
+.desk .management-ledger > li:last-child {
+  border-bottom: none;
+}
+.note-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.note-state::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+}
 .note-ledger .note-row:hover {
   background: var(--stone);
 }
@@ -800,7 +909,6 @@ body {
 }
 
 .management-ledger > li {
-  border-block-start: 1px solid var(--border);
   padding-block: 0.75rem;
 }
 
@@ -874,16 +982,15 @@ body {
     inset-block-start: 1.5rem;
     padding: 0.85rem;
     background: var(--surface);
-    border-block-start: 2px solid var(--graphite);
+    border-block-start: 3px solid var(--muted);
+    border-radius: var(--panel);
   }
 }
 
 .note-desk .line-card {
   background: var(--surface);
-  border-inline-end: 0;
-  border-block-end: 0;
-  border-radius: 0;
-  margin-block: 0;
+  border-radius: var(--panel);
+  margin-block: 0.75rem;
 }
 
 .review-entry > .ledger-heading {
@@ -897,6 +1004,9 @@ body {
 }
 
 .line-index {
+  background: var(--stone);
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--corner);
   color: var(--muted);
   font-size: 0.95rem;
   min-inline-size: 2ch;
@@ -908,6 +1018,7 @@ body {
 }
 
 .note-desk .note-actions {
+  box-shadow: 0 -5px 12px #4b40380a;
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-start;
@@ -963,32 +1074,83 @@ body {
   background: var(--surface);
 }
 
+.entry,
 .sign-in {
   display: grid;
-  grid-template-columns: minmax(22rem, 0.85fr) minmax(0, 1fr);
   min-height: 100dvh;
-  background: var(--surface);
+  background: var(--graphite);
+  align-items: center;
+  padding: clamp(1rem, 4vw, 4rem);
 }
-
-.sign-in-panel {
+.entry .desk {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  color: var(--paper);
+}
+.entry .brand-wordmark {
+  width: min(19rem, 100%);
+  margin-bottom: 2.5rem;
+}
+.entry header {
+  padding-bottom: 1.5rem;
+  margin: 0;
+  border: 0;
+}
+.entry header::before {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 3px;
+  margin: 0 auto 1.5rem;
+  background: var(--border);
+}
+.entry .home-entry {
+  background: var(--border);
+  color: var(--graphite);
+  gap: 1.5rem;
+  margin: 0;
+  padding-inline: 1.5rem;
+}
+.entry .home-entry:hover {
+  background: var(--paper);
+}
+.sign-in {
+  grid-template-columns: minmax(20rem, 0.8fr) minmax(0, 1fr);
+  gap: 4vw;
+}
+.sign-in-panel.desk {
+  background: var(--paper);
+  border-radius: var(--panel);
   width: 100%;
-  align-self: center;
+  max-width: 26rem;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
 }
-
+.sign-in-panel .brand-wordmark {
+  mix-blend-mode: multiply;
+}
 .sign-in-panel header {
   margin-block-start: 2rem;
 }
-
+.sign-in-panel .fields {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.sign-in-panel .fields a {
+  justify-content: center;
+  text-decoration: underline;
+}
 .sign-in-image {
   position: relative;
+  aspect-ratio: 16/9;
   overflow: hidden;
-  background: var(--graphite);
+  border-radius: var(--panel);
 }
-
 .sign-in-image img {
-  object-fit: contain;
+  object-fit: cover;
 }
-
 @media screen and (max-width: 52rem) {
   .brand-shell {
     display: block;
@@ -1015,9 +1177,9 @@ body {
   }
 
   .brand-mobile-nav summary {
-    display: list-item;
+    display: flex;
     cursor: pointer;
-    background: var(--stone);
+    background: var(--muted);
   }
 
   .brand-sidebar .brand-mobile-nav nav {
@@ -1028,14 +1190,16 @@ body {
     max-block-size: calc(100dvh - 5rem);
     overflow-y: auto;
     padding: 0.75rem 1rem;
-    background: var(--surface);
+    background: var(--graphite);
     border-block-end: 1px solid var(--border);
     box-shadow: 0 0.5rem 1rem #17171718;
   }
 
+  .brand-sidebar .brand-wordmark {
+    width: 8rem;
+  }
   .sign-in {
-    display: block;
-    background: var(--paper);
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .sign-in-image {

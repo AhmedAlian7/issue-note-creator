@@ -1,3 +1,4 @@
+import { Files } from "lucide-react";
 import Link from "@/app/brand/pending-link";
 import { ar } from "@/lib/i18n";
 import { hasPdf } from "@/server/pdf-storage";
@@ -82,6 +83,9 @@ export function NoteList({
       })}
     </ul>
   ) : (
-    <p>{empty}</p>
+    <p className="ledger-empty">
+      <Files size={28} aria-hidden />
+      {empty}
+    </p>
   );
 }

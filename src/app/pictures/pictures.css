@@ -10,7 +10,8 @@
 .picture-item,
 .picture-bulk section {
   border: 1px solid var(--border);
-  border-radius: var(--corner);
+  background: var(--surface);
+  border-radius: var(--panel);
   padding: 1rem;
 }
 .picture-editor input[hidden] {
@@ -22,7 +23,11 @@
   background: var(--stone);
 }
 .picture-drop {
-  min-height: 6rem;
+  min-height: 8rem;
+  display: grid;
+  place-content: center;
+  border-radius: var(--corner);
+  background: var(--stone);
   border: 2px dashed var(--muted);
 }
 .picture-aliases input {

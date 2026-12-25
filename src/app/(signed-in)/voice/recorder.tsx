@@ -161,6 +161,7 @@ export function VoiceRecorder({
         busy={state === "opening" || (state === "busy" && !typedRequest)}
         pendingLabel={state === "opening" ? labels.waiting : labels.busy}
         className={label ? "voice-small" : "voice-mic"}
+        data-recording={recording}
         disabled={!recording && state !== "idle"}
         onClick={() => (recording ? active.current?.stop() : void start())}
       >
@@ -173,8 +174,21 @@ export function VoiceRecorder({
           stroke="currentColor"
           strokeWidth="2"
         >
-          <rect x="9" y="2" width="6" height="13" rx="3" />
-          <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8" />
+          {recording ? (
+            <rect
+              x="4"
+              y="4"
+              width="16"
+              height="16"
+              rx="3"
+              fill="currentColor"
+            />
+          ) : (
+            <>
+              <rect x="9" y="2" width="6" height="13" rx="3" />
+              <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8" />
+            </>
+          )}
         </svg>
         {recording ? labels.stop : (label ?? labels.start)}
       </ActionButton>

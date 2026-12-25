@@ -13,6 +13,7 @@ describe("Arabic home page", () => {
 
     expect(html).toContain('<html lang="ar-EG" dir="rtl">');
     expect(html).toContain(`${ar.appName}</h1>`);
-    expect(metadata.title).toBe(ar.appName);
+    expect(metadata.title).toBe(`${ar.appName} | ${ar.brandName}`);
+    expect(html).toContain(`alt="${ar.brandName}"`);
   });
 });
