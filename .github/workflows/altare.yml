@@ -40,7 +40,9 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm exec playwright install --with-deps chromium
       - run: sudo apt-get install -y poppler-utils
-      - run: pnpm test --maxWorkers=2 --testTimeout=60000 --hookTimeout=60000
+      - run: node --test deploy/altare.test.mjs
+      # The isolated database has a single shared note counter.
+      - run: pnpm test --maxWorkers=1 --testTimeout=60000 --hookTimeout=60000
       - run: pnpm build
       - run: pnpm test:e2e tests/e2e/api-security.spec.ts tests/e2e/home.spec.ts
         env:
