@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { ar } from "@/lib/i18n";
+import { appUrl, isLoopbackOrigin } from "@/server/app-url";
 import { requestOrigin } from "@/server/request-origin";
 
 const development = process.env.NODE_ENV === "development";
@@ -30,9 +31,19 @@ export function proxy(request: NextRequest) {
     path === "/api/cron/reports" || path === "/api/telegram/webhook";
   const safe = ["GET", "HEAD", "OPTIONS"].includes(request.method);
   const origin = request.headers.get("origin");
-  const expected = requestOrigin(request.headers) ?? request.nextUrl.origin;
+  // TLS can terminate upstream, leaving only the internal HTTP hop visible.
+  const base = process.env.APP_BASE_URL?.trim();
+  const publicUrl = base && !isLoopbackOrigin(base) ? appUrl("/") : null;
+  const expected =
+    publicUrl?.origin ??
+    requestOrigin(request.headers) ??
+    request.nextUrl.origin;
   const sameOrigin = origin === expected;
   const action = request.headers.has("next-action");
+  if (publicUrl && sameOrigin && action) {
+    headers.set("x-forwarded-host", publicUrl.host);
+    headers.set("x-forwarded-proto", publicUrl.protocol.slice(0, -1));
+  }
   const response =
     (api || action) && !safe && !serviceEndpoint && !sameOrigin
       ? NextResponse.json({ error: ar.denied }, { status: 403 })

@@ -29,3 +29,34 @@ it("rejects cross-origin server actions", () => {
 
   expect(response.status).toBe(403);
 });
+
+it.each(["/login", "/api/notes"])(
+  "requires the public HTTPS origin behind a TLS proxy on %s",
+  (path) => {
+    vi.stubEnv("APP_BASE_URL", "https://notes.example.test/");
+    function submit(origin?: string) {
+      const headers = new Headers({
+        host: "internal:3000",
+        "x-forwarded-proto": "http",
+      });
+      if (path === "/login") headers.set("next-action", "test-action");
+      if (origin) headers.set("origin", origin);
+      return proxy(
+        new NextRequest("http://internal:3000" + path, {
+          method: "POST",
+          headers,
+        }),
+      );
+    }
+    const accepted = submit("https://notes.example.test");
+    expect(accepted.status).toBe(200);
+    if (path === "/login") {
+      expect(
+        accepted.headers.get("x-middleware-request-x-forwarded-host"),
+      ).toBe("notes.example.test");
+    }
+    expect(submit("http://internal:3000").status).toBe(403);
+    expect(submit("https://other.example.test").status).toBe(403);
+    expect(submit().status).toBe(403);
+  },
+);
