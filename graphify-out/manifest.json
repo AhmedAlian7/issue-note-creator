@@ -875,8 +875,8 @@
     "semantic_hash": ""
   },
   "src/proxy.ts": {
-    "mtime": 1797261779.950582,
-    "ast_hash": "3ea708e57af3a2658db6f88a54f25ba7",
+    "mtime": 1798232198.4674547,
+    "ast_hash": "e2b9050887ec97d78a601ce46bef33ab",
     "semantic_hash": ""
   },
   "src/server/app-redirect.ts": {
@@ -1000,8 +1000,8 @@
     "semantic_hash": ""
   },
   "tests/unit/proxy.test.ts": {
-    "mtime": 1795867498.945198,
-    "ast_hash": "0136a8e7cf7f12e21a38402f1477863a",
+    "mtime": 1798232198.5230026,
+    "ast_hash": "1f2fdbb9b232526af3b6c2801445e4cf",
     "semantic_hash": ""
   },
   "docs/TECHNICAL-AUDIT.md": {
