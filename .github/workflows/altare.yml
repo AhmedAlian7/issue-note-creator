@@ -1,0 +1,76 @@
+name: Validate and promote to Altare
+
+on:
+  push:
+    branches: [deploy/altare]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: altare-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/deploy/altare' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: postgresql://postgres:test@localhost:5432/warehouse
+    services:
+      db:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: warehouse
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v6
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: sudo apt-get install -y poppler-utils
+      - run: pnpm test --maxWorkers=2 --testTimeout=60000 --hookTimeout=60000
+      - run: pnpm build
+      - run: pnpm test:e2e tests/e2e/api-security.spec.ts tests/e2e/home.spec.ts
+        env:
+          E2E_SKIP_BUILD: "1"
+      - run: pnpm test:e2e tests/e2e/api-security.spec.ts tests/e2e/home.spec.ts
+        env:
+          E2E_SKIP_BUILD: "1"
+          E2E_DESKTOP: "1"
+
+  promote:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - name: Publish only the verified revision, never credentials or build output
+        run: |
+          set -euo pipefail
+          test "$(git ls-remote origin refs/heads/deploy/altare | cut -f1)" = "$GITHUB_SHA"
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          if git ls-remote --exit-code origin refs/heads/altare-verified; then
+            git fetch --depth=1 origin refs/heads/altare-verified
+            git switch --detach FETCH_HEAD
+          else
+            git switch --orphan altare-verified
+          fi
+          printf '%s %s %s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > revision
+          git add revision
+          git commit -m "Promote $GITHUB_SHA"
+          git push origin HEAD:refs/heads/altare-verified
