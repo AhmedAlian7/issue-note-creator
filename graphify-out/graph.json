@@ -62,7 +62,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "deploy_bootstrap_owner",
-      "community": 52,
+      "community": 57,
       "norm_label": "bootstrap-owner.ts"
     },
     {
@@ -72,7 +72,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "deploy_bootstrap_owner_owner",
-      "community": 52,
+      "community": 57,
       "norm_label": "owner"
     },
     {
@@ -82,7 +82,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "deploy_bootstrap_owner_name",
-      "community": 52,
+      "community": 57,
       "norm_label": "name"
     },
     {
@@ -556,10 +556,20 @@
       "norm_label": "@fontsource-variable/cairo"
     },
     {
-      "label": "@node-rs/argon2",
+      "label": "@fontsource-variable/montserrat",
       "file_type": "code",
       "source_file": "package.json",
       "source_location": "L39",
+      "_origin": "ast",
+      "id": "package_dependencies_fontsource_variable_montserrat",
+      "community": 2,
+      "norm_label": "@fontsource-variable/montserrat"
+    },
+    {
+      "label": "@node-rs/argon2",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L40",
       "_origin": "ast",
       "id": "package_dependencies_node_rs_argon2",
       "community": 2,
@@ -569,7 +579,7 @@
       "label": "@prisma/adapter-pg",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L40",
+      "source_location": "L41",
       "_origin": "ast",
       "id": "package_dependencies_prisma_adapter_pg",
       "community": 2,
@@ -579,7 +589,7 @@
       "label": "@prisma/client",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L41",
+      "source_location": "L42",
       "_origin": "ast",
       "id": "package_dependencies_prisma_client",
       "community": 2,
@@ -589,7 +599,7 @@
       "label": "@types/nodemailer",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L42",
+      "source_location": "L43",
       "_origin": "ast",
       "id": "package_dependencies_types_nodemailer",
       "community": 2,
@@ -599,7 +609,7 @@
       "label": "cloudinary",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L43",
+      "source_location": "L44",
       "_origin": "ast",
       "id": "package_dependencies_cloudinary",
       "community": 2,
@@ -609,7 +619,7 @@
       "label": "csv-parse",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L44",
+      "source_location": "L45",
       "_origin": "ast",
       "id": "package_dependencies_csv_parse",
       "community": 2,
@@ -619,7 +629,7 @@
       "label": "exceljs",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L45",
+      "source_location": "L46",
       "_origin": "ast",
       "id": "package_dependencies_exceljs",
       "community": 2,
@@ -629,17 +639,27 @@
       "label": "grammy",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L46",
+      "source_location": "L47",
       "_origin": "ast",
       "id": "package_dependencies_grammy",
       "community": 2,
       "norm_label": "grammy"
     },
     {
+      "label": "lucide-react",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L48",
+      "_origin": "ast",
+      "id": "package_dependencies_lucide_react",
+      "community": 2,
+      "norm_label": "lucide-react"
+    },
+    {
       "label": "next",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L47",
+      "source_location": "L49",
       "_origin": "ast",
       "id": "package_dependencies_next",
       "community": 2,
@@ -649,7 +669,7 @@
       "label": "nodemailer",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L48",
+      "source_location": "L50",
       "_origin": "ast",
       "id": "package_dependencies_nodemailer",
       "community": 2,
@@ -659,7 +679,7 @@
       "label": "pdf-lib",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L49",
+      "source_location": "L51",
       "_origin": "ast",
       "id": "package_dependencies_pdf_lib",
       "community": 2,
@@ -669,7 +689,7 @@
       "label": "pdfjs-dist",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L50",
+      "source_location": "L52",
       "_origin": "ast",
       "id": "package_dependencies_pdfjs_dist",
       "community": 2,
@@ -679,7 +699,7 @@
       "label": "pg-boss",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L51",
+      "source_location": "L53",
       "_origin": "ast",
       "id": "package_dependencies_pg_boss",
       "community": 2,
@@ -689,7 +709,7 @@
       "label": "pino",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L52",
+      "source_location": "L54",
       "_origin": "ast",
       "id": "package_dependencies_pino",
       "community": 2,
@@ -699,7 +719,7 @@
       "label": "playwright",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L53",
+      "source_location": "L55",
       "_origin": "ast",
       "id": "package_dependencies_playwright",
       "community": 2,
@@ -709,7 +729,7 @@
       "label": "react",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L54",
+      "source_location": "L56",
       "_origin": "ast",
       "id": "package_dependencies_react",
       "community": 2,
@@ -719,7 +739,7 @@
       "label": "react-dom",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L55",
+      "source_location": "L57",
       "_origin": "ast",
       "id": "package_dependencies_react_dom",
       "community": 2,
@@ -729,7 +749,7 @@
       "label": "recharts",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L56",
+      "source_location": "L58",
       "_origin": "ast",
       "id": "package_dependencies_recharts",
       "community": 2,
@@ -739,7 +759,7 @@
       "label": "sharp",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L57",
+      "source_location": "L59",
       "_origin": "ast",
       "id": "package_dependencies_sharp",
       "community": 2,
@@ -749,7 +769,7 @@
       "label": "tsx",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L58",
+      "source_location": "L60",
       "_origin": "ast",
       "id": "package_dependencies_tsx",
       "community": 2,
@@ -759,7 +779,7 @@
       "label": "zod",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L59",
+      "source_location": "L61",
       "_origin": "ast",
       "id": "package_dependencies_zod",
       "community": 2,
@@ -769,7 +789,7 @@
       "label": "devDependencies",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L61",
+      "source_location": "L63",
       "_origin": "ast",
       "id": "package_devdependencies",
       "community": 32,
@@ -779,7 +799,7 @@
       "label": "@axe-core/playwright",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L62",
+      "source_location": "L64",
       "_origin": "ast",
       "id": "package_devdependencies_axe_core_playwright",
       "community": 32,
@@ -789,7 +809,7 @@
       "label": "@playwright/test",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L63",
+      "source_location": "L65",
       "_origin": "ast",
       "id": "package_devdependencies_playwright_test",
       "community": 32,
@@ -799,7 +819,7 @@
       "label": "@tailwindcss/postcss",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L64",
+      "source_location": "L66",
       "_origin": "ast",
       "id": "package_devdependencies_tailwindcss_postcss",
       "community": 32,
@@ -809,7 +829,7 @@
       "label": "@types/node",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L65",
+      "source_location": "L67",
       "_origin": "ast",
       "id": "package_devdependencies_types_node",
       "community": 32,
@@ -819,7 +839,7 @@
       "label": "@types/pngjs",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L66",
+      "source_location": "L68",
       "_origin": "ast",
       "id": "package_devdependencies_types_pngjs",
       "community": 32,
@@ -829,7 +849,7 @@
       "label": "@types/react",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L67",
+      "source_location": "L69",
       "_origin": "ast",
       "id": "package_devdependencies_types_react",
       "community": 32,
@@ -839,7 +859,7 @@
       "label": "@types/react-dom",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L68",
+      "source_location": "L70",
       "_origin": "ast",
       "id": "package_devdependencies_types_react_dom",
       "community": 32,
@@ -849,7 +869,7 @@
       "label": "dotenv",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L69",
+      "source_location": "L71",
       "_origin": "ast",
       "id": "package_devdependencies_dotenv",
       "community": 32,
@@ -859,7 +879,7 @@
       "label": "esbuild",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L70",
+      "source_location": "L72",
       "_origin": "ast",
       "id": "package_devdependencies_esbuild",
       "community": 32,
@@ -869,7 +889,7 @@
       "label": "eslint",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L71",
+      "source_location": "L73",
       "_origin": "ast",
       "id": "package_devdependencies_eslint",
       "community": 32,
@@ -879,7 +899,7 @@
       "label": "eslint-config-next",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L72",
+      "source_location": "L74",
       "_origin": "ast",
       "id": "package_devdependencies_eslint_config_next",
       "community": 32,
@@ -889,7 +909,7 @@
       "label": "eslint-config-prettier",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L73",
+      "source_location": "L75",
       "_origin": "ast",
       "id": "package_devdependencies_eslint_config_prettier",
       "community": 32,
@@ -899,7 +919,7 @@
       "label": "pixelmatch",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L74",
+      "source_location": "L76",
       "_origin": "ast",
       "id": "package_devdependencies_pixelmatch",
       "community": 32,
@@ -909,7 +929,7 @@
       "label": "pngjs",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L75",
+      "source_location": "L77",
       "_origin": "ast",
       "id": "package_devdependencies_pngjs",
       "community": 32,
@@ -919,7 +939,7 @@
       "label": "postcss",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L76",
+      "source_location": "L78",
       "_origin": "ast",
       "id": "package_devdependencies_postcss",
       "community": 32,
@@ -929,7 +949,7 @@
       "label": "prettier",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L77",
+      "source_location": "L79",
       "_origin": "ast",
       "id": "package_devdependencies_prettier",
       "community": 32,
@@ -939,7 +959,7 @@
       "label": "prisma",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L78",
+      "source_location": "L80",
       "_origin": "ast",
       "id": "package_devdependencies_prisma",
       "community": 32,
@@ -949,7 +969,7 @@
       "label": "tailwindcss",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L79",
+      "source_location": "L81",
       "_origin": "ast",
       "id": "package_devdependencies_tailwindcss",
       "community": 32,
@@ -959,7 +979,7 @@
       "label": "typescript",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L80",
+      "source_location": "L82",
       "_origin": "ast",
       "id": "package_devdependencies_typescript",
       "community": 32,
@@ -969,7 +989,7 @@
       "label": "vitest",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L81",
+      "source_location": "L83",
       "_origin": "ast",
       "id": "package_devdependencies_vitest",
       "community": 32,
@@ -1352,7 +1372,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "scripts_telegram",
-      "community": 84,
+      "community": 64,
       "norm_label": "telegram.ts"
     },
     {
@@ -1362,7 +1382,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "scripts_telegram_main",
-      "community": 65,
+      "community": 64,
       "norm_label": "main()"
     },
     {
@@ -1382,7 +1402,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "ai_contracts_entry",
-      "community": 6,
+      "community": 86,
       "norm_label": "entry"
     },
     {
@@ -1462,7 +1482,7 @@
       "source_location": "L56",
       "_origin": "ast",
       "id": "ai_contracts_thresholds",
-      "community": 6,
+      "community": 82,
       "norm_label": "thresholds"
     },
     {
@@ -1472,7 +1492,7 @@
       "source_location": "L59",
       "_origin": "ast",
       "id": "ai_contracts_defaults",
-      "community": 6,
+      "community": 82,
       "norm_label": "defaults"
     },
     {
@@ -1482,7 +1502,7 @@
       "source_location": "L60",
       "_origin": "ast",
       "id": "ai_contracts_transcriptinput",
-      "community": 82,
+      "community": 6,
       "norm_label": "transcriptinput"
     },
     {
@@ -1502,7 +1522,7 @@
       "source_location": "L67",
       "_origin": "ast",
       "id": "ai_contracts_extractor",
-      "community": 68,
+      "community": 6,
       "norm_label": "extractor"
     },
     {
@@ -1652,7 +1672,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "ai_fixture_provider_fixtureproviders",
-      "community": 6,
+      "community": 82,
       "norm_label": "fixtureproviders()"
     },
     {
@@ -1732,7 +1752,7 @@
       "source_location": "L71",
       "_origin": "ast",
       "id": "ai_groq_providerquotaexhausted",
-      "community": 86,
+      "community": 68,
       "norm_label": "providerquotaexhausted"
     },
     {
@@ -1752,7 +1772,7 @@
       "source_location": "L133",
       "_origin": "ast",
       "id": "ai_groq_usage",
-      "community": 6,
+      "community": 56,
       "norm_label": "usage"
     },
     {
@@ -1812,7 +1832,7 @@
       "source_location": "L255",
       "_origin": "ast",
       "id": "ai_groq_groqextractor",
-      "community": 86,
+      "community": 82,
       "norm_label": "groqextractor"
     },
     {
@@ -1832,7 +1852,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ai_matching",
-      "community": 6,
+      "community": 51,
       "norm_label": "matching.ts"
     },
     {
@@ -1842,7 +1862,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "ai_matching_normalizearabic",
-      "community": 68,
+      "community": 51,
       "norm_label": "normalizearabic()"
     },
     {
@@ -1852,7 +1872,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "ai_matching_words",
-      "community": 45,
+      "community": 51,
       "norm_label": "words()"
     },
     {
@@ -1862,7 +1882,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "ai_matching_normalize",
-      "community": 45,
+      "community": 51,
       "norm_label": "normalize()"
     },
     {
@@ -1872,7 +1892,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "ai_matching_similarity",
-      "community": 6,
+      "community": 51,
       "norm_label": "similarity()"
     },
     {
@@ -1882,7 +1902,7 @@
       "source_location": "L37",
       "_origin": "ast",
       "id": "ai_matching_match",
-      "community": 45,
+      "community": 51,
       "norm_label": "match()"
     },
     {
@@ -1912,7 +1932,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ai_pipeline",
-      "community": 45,
+      "community": 6,
       "norm_label": "pipeline.ts"
     },
     {
@@ -1922,7 +1942,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "ai_pipeline_verifyline",
-      "community": 45,
+      "community": 6,
       "norm_label": "verifyline()"
     },
     {
@@ -1932,7 +1952,7 @@
       "source_location": "L50",
       "_origin": "ast",
       "id": "ai_pipeline_parsevoice",
-      "community": 45,
+      "community": 82,
       "norm_label": "parsevoice()"
     },
     {
@@ -1942,7 +1962,7 @@
       "source_location": "L133",
       "_origin": "ast",
       "id": "ai_pipeline_parsed",
-      "community": 45,
+      "community": 6,
       "norm_label": "parsed"
     },
     {
@@ -2022,7 +2042,7 @@
       "source_location": "L66",
       "_origin": "ast",
       "id": "ai_quantity_recoverquantity",
-      "community": 45,
+      "community": 6,
       "norm_label": "recoverquantity()"
     },
     {
@@ -2052,7 +2072,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "ai_set_selection_pictureline",
-      "community": 45,
+      "community": 6,
       "norm_label": "pictureline"
     },
     {
@@ -2152,7 +2172,7 @@
       "source_location": "L251",
       "_origin": "ast",
       "id": "ai_set_selection_fallbackselections",
-      "community": 6,
+      "community": 45,
       "norm_label": "fallbackselections()"
     },
     {
@@ -2292,7 +2312,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "text_index",
-      "community": 68,
+      "community": 51,
       "norm_label": "index.ts"
     },
     {
@@ -2302,7 +2322,7 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "text_index_textcontext",
-      "community": 68,
+      "community": 51,
       "norm_label": "textcontext"
     },
     {
@@ -2312,7 +2332,7 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "text_index_extract",
-      "community": 68,
+      "community": 51,
       "norm_label": "extract()"
     },
     {
@@ -2332,7 +2352,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "text_rules",
-      "community": 68,
+      "community": 51,
       "norm_label": "rules.ts"
     },
     {
@@ -2342,7 +2362,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "text_rules_normalizeissuetext",
-      "community": 68,
+      "community": 51,
       "norm_label": "normalizeissuetext()"
     },
     {
@@ -2352,7 +2372,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "text_rules_tokenize",
-      "community": 68,
+      "community": 58,
       "norm_label": "tokenize()"
     },
     {
@@ -2362,7 +2382,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "text_rules_itemtokens",
-      "community": 68,
+      "community": 51,
       "norm_label": "itemtokens"
     },
     {
@@ -2372,7 +2392,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "text_rules_isquantitylabel",
-      "community": 68,
+      "community": 51,
       "norm_label": "isquantitylabel()"
     },
     {
@@ -2382,7 +2402,7 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "text_rules_filler",
-      "community": 68,
+      "community": 51,
       "norm_label": "filler"
     },
     {
@@ -2392,7 +2412,7 @@
       "source_location": "L39",
       "_origin": "ast",
       "id": "text_rules_trimfiller",
-      "community": 68,
+      "community": 51,
       "norm_label": "trimfiller()"
     },
     {
@@ -2412,7 +2432,7 @@
       "source_location": "L63",
       "_origin": "ast",
       "id": "text_rules_lookslikeissuenote",
-      "community": 68,
+      "community": 58,
       "norm_label": "lookslikeissuenote()"
     },
     {
@@ -2422,7 +2442,7 @@
       "source_location": "L89",
       "_origin": "ast",
       "id": "text_rules_quantityatedge",
-      "community": 68,
+      "community": 51,
       "norm_label": "quantityatedge()"
     },
     {
@@ -2432,7 +2452,7 @@
       "source_location": "L123",
       "_origin": "ast",
       "id": "text_rules_splititems",
-      "community": 68,
+      "community": 51,
       "norm_label": "splititems()"
     },
     {
@@ -2442,7 +2462,7 @@
       "source_location": "L160",
       "_origin": "ast",
       "id": "text_rules_preparse",
-      "community": 68,
+      "community": 51,
       "norm_label": "preparse()"
     },
     {
@@ -2452,7 +2472,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "section_page",
-      "community": 48,
+      "community": 44,
       "norm_label": "page.tsx"
     },
     {
@@ -2462,7 +2482,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "section_page_sections",
-      "community": 48,
+      "community": 44,
       "norm_label": "sections"
     },
     {
@@ -2472,7 +2492,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "section_page_catalog",
-      "community": 48,
+      "community": 44,
       "norm_label": "catalog()"
     },
     {
@@ -2502,7 +2522,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "pictures_bulk",
-      "community": 41,
+      "community": 76,
       "norm_label": "bulk.tsx"
     },
     {
@@ -2512,7 +2532,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "pictures_bulk_selection",
-      "community": 41,
+      "community": 76,
       "norm_label": "selection"
     },
     {
@@ -2522,7 +2542,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "pictures_bulk_preview",
-      "community": 41,
+      "community": 76,
       "norm_label": "preview"
     },
     {
@@ -2532,7 +2552,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "pictures_bulk_bulk",
-      "community": 41,
+      "community": 76,
       "norm_label": "bulk()"
     },
     {
@@ -2542,7 +2562,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "pictures_page",
-      "community": 48,
+      "community": 44,
       "norm_label": "page.tsx"
     },
     {
@@ -2552,7 +2572,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "pictures_page_pictures",
-      "community": 48,
+      "community": 44,
       "norm_label": "pictures()"
     },
     {
@@ -2612,7 +2632,7 @@
       "source_location": "L44",
       "_origin": "ast",
       "id": "telegram_actions_registerwebhook",
-      "community": 84,
+      "community": 64,
       "norm_label": "registerwebhook()"
     },
     {
@@ -2622,7 +2642,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "telegram_generate_form",
-      "community": 72,
+      "community": 64,
       "norm_label": "generate-form.tsx"
     },
     {
@@ -2662,7 +2682,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "quality_page",
-      "community": 48,
+      "community": 42,
       "norm_label": "page.tsx"
     },
     {
@@ -2672,7 +2692,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "quality_page_format",
-      "community": 48,
+      "community": 42,
       "norm_label": "format"
     },
     {
@@ -2682,7 +2702,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "quality_page_columns",
-      "community": 48,
+      "community": 42,
       "norm_label": "columns"
     },
     {
@@ -2692,7 +2712,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "quality_page_labels",
-      "community": 48,
+      "community": 42,
       "norm_label": "labels"
     },
     {
@@ -2702,7 +2722,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "quality_page_qualitypage",
-      "community": 48,
+      "community": 42,
       "norm_label": "qualitypage()"
     },
     {
@@ -2712,7 +2732,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "telegram_webhook_form",
-      "community": 72,
+      "community": 64,
       "norm_label": "webhook-form.tsx"
     },
     {
@@ -2732,7 +2752,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "archive_archive_search",
-      "community": 72,
+      "community": 48,
       "norm_label": "archive-search.tsx"
     },
     {
@@ -2742,7 +2762,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "archive_archive_search_archivesearch",
-      "community": 72,
+      "community": 48,
       "norm_label": "archivesearch()"
     },
     {
@@ -2772,7 +2792,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "archive_page",
-      "community": 72,
+      "community": 48,
       "norm_label": "page.tsx"
     },
     {
@@ -2792,7 +2812,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "dashboard_charts",
-      "community": 74,
+      "community": 65,
       "norm_label": "charts.tsx"
     },
     {
@@ -2802,7 +2822,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "dashboard_charts_days",
-      "community": 74,
+      "community": 65,
       "norm_label": "days"
     },
     {
@@ -2812,7 +2832,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "dashboard_charts_chart",
-      "community": 74,
+      "community": 65,
       "norm_label": "chart()"
     },
     {
@@ -2822,7 +2842,7 @@
       "source_location": "L92",
       "_origin": "ast",
       "id": "dashboard_charts_daycells",
-      "community": 74,
+      "community": 65,
       "norm_label": "daycells()"
     },
     {
@@ -2842,7 +2862,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "dashboard_export_link_exportlink",
-      "community": 37,
+      "community": 72,
       "norm_label": "exportlink()"
     },
     {
@@ -2962,7 +2982,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "dashboard_rankings",
-      "community": 72,
+      "community": 37,
       "norm_label": "rankings.tsx"
     },
     {
@@ -2982,7 +3002,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "dashboard_report_bars",
-      "community": 74,
+      "community": 65,
       "norm_label": "report-bars.tsx"
     },
     {
@@ -2992,7 +3012,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "dashboard_report_bars_chartday",
-      "community": 74,
+      "community": 65,
       "norm_label": "chartday"
     },
     {
@@ -3002,7 +3022,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "dashboard_report_bars_reportbars",
-      "community": 74,
+      "community": 65,
       "norm_label": "reportbars()"
     },
     {
@@ -3012,7 +3032,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "dashboard_report_plot",
-      "community": 74,
+      "community": 65,
       "norm_label": "report-plot.tsx"
     },
     {
@@ -3022,7 +3042,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "dashboard_report_plot_reportplot",
-      "community": 74,
+      "community": 65,
       "norm_label": "reportplot"
     },
     {
@@ -3062,7 +3082,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "id_page",
-      "community": 95,
+      "community": 48,
       "norm_label": "page.tsx"
     },
     {
@@ -3082,7 +3102,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "notes_command",
-      "community": 95,
+      "community": 72,
       "norm_label": "command.ts"
     },
     {
@@ -3092,7 +3112,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "notes_command_commanderror",
-      "community": 95,
+      "community": 72,
       "norm_label": "commanderror"
     },
     {
@@ -3102,7 +3122,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "notes_command_commanderror_constructor",
-      "community": 95,
+      "community": 72,
       "norm_label": ".constructor()"
     },
     {
@@ -3112,7 +3132,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "notes_command_noteresult",
-      "community": 95,
+      "community": 72,
       "norm_label": "noteresult"
     },
     {
@@ -3122,7 +3142,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "notes_command_counterresult",
-      "community": 95,
+      "community": 72,
       "norm_label": "counterresult"
     },
     {
@@ -3132,7 +3152,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "notes_command_command",
-      "community": 95,
+      "community": 72,
       "norm_label": "command()"
     },
     {
@@ -3252,37 +3272,37 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "notes_note_list",
-      "community": 72,
+      "community": 48,
       "norm_label": "note-list.tsx"
     },
     {
       "label": "ArchiveRow",
       "file_type": "code",
       "source_file": "src/app/(signed-in)/notes/note-list.tsx",
-      "source_location": "L6",
+      "source_location": "L7",
       "_origin": "ast",
       "id": "notes_note_list_archiverow",
-      "community": 72,
+      "community": 48,
       "norm_label": "archiverow"
     },
     {
       "label": "NoteRow",
       "file_type": "code",
       "source_file": "src/app/(signed-in)/notes/note-list.tsx",
-      "source_location": "L7",
+      "source_location": "L8",
       "_origin": "ast",
       "id": "notes_note_list_noterow",
-      "community": 72,
+      "community": 48,
       "norm_label": "noterow"
     },
     {
       "label": "NoteList()",
       "file_type": "code",
       "source_file": "src/app/(signed-in)/notes/note-list.tsx",
-      "source_location": "L16",
+      "source_location": "L17",
       "_origin": "ast",
       "id": "notes_note_list_notelist",
-      "community": 72,
+      "community": 48,
       "norm_label": "notelist()"
     },
     {
@@ -3312,7 +3332,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "notes_pdf_preview",
-      "community": 95,
+      "community": 72,
       "norm_label": "pdf-preview.tsx"
     },
     {
@@ -3322,7 +3342,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "notes_pdf_preview_sender",
-      "community": 95,
+      "community": 72,
       "norm_label": "sender"
     },
     {
@@ -3332,7 +3352,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "notes_pdf_preview_pdfpreview",
-      "community": 95,
+      "community": 61,
       "norm_label": "pdfpreview()"
     },
     {
@@ -3372,7 +3392,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "notes_retry_pictures",
-      "community": 95,
+      "community": 72,
       "norm_label": "retry-pictures.tsx"
     },
     {
@@ -3382,7 +3402,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "notes_retry_pictures_retrypictures",
-      "community": 95,
+      "community": 72,
       "norm_label": "retrypictures()"
     },
     {
@@ -3412,7 +3432,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "notes_void_form",
-      "community": 95,
+      "community": 72,
       "norm_label": "void-form.tsx"
     },
     {
@@ -3422,7 +3442,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "notes_void_form_voidform",
-      "community": 95,
+      "community": 72,
       "norm_label": "voidform()"
     },
     {
@@ -3432,7 +3452,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "new_page",
-      "community": 72,
+      "community": 48,
       "norm_label": "page.tsx"
     },
     {
@@ -3462,7 +3482,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "settings_actions_savetelegram",
-      "community": 97,
+      "community": 29,
       "norm_label": "savetelegram()"
     },
     {
@@ -3562,7 +3582,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "settings_telegram_settings_form",
-      "community": 97,
+      "community": 29,
       "norm_label": "telegram-settings-form.tsx"
     },
     {
@@ -3572,7 +3592,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "settings_telegram_settings_form_numbers",
-      "community": 97,
+      "community": 29,
       "norm_label": "numbers"
     },
     {
@@ -3582,7 +3602,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "settings_telegram_settings_form_telegramsettingsform",
-      "community": 97,
+      "community": 29,
       "norm_label": "telegramsettingsform()"
     },
     {
@@ -3619,10 +3639,10 @@
       "label": "VoiceFlow()",
       "file_type": "code",
       "source_file": "src/app/(signed-in)/voice/flow.tsx",
-      "source_location": "L12",
+      "source_location": "L13",
       "_origin": "ast",
       "id": "voice_flow_voiceflow",
-      "community": 72,
+      "community": 48,
       "norm_label": "voiceflow()"
     },
     {
@@ -3672,7 +3692,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "voice_page",
-      "community": 72,
+      "community": 48,
       "norm_label": "page.tsx"
     },
     {
@@ -3892,7 +3912,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "workspace_intake",
-      "community": 72,
+      "community": 48,
       "norm_label": "intake.tsx"
     },
     {
@@ -3912,7 +3932,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "workspace_page",
-      "community": 72,
+      "community": 48,
       "norm_label": "page.tsx"
     },
     {
@@ -3932,7 +3952,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "reports_route",
-      "community": 29,
+      "community": 42,
       "norm_label": "route.ts"
     },
     {
@@ -3942,7 +3962,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "reports_route_handle",
-      "community": 29,
+      "community": 42,
       "norm_label": "handle"
     },
     {
@@ -3952,7 +3972,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_app_api_customers_id_aliases_route_ts_aliases_route",
-      "community": 48,
+      "community": 73,
       "norm_label": "route.ts"
     },
     {
@@ -3962,7 +3982,7 @@
       "source_location": "L2",
       "_origin": "ast",
       "id": "src_app_api_customers_id_aliases_route_ts_aliases_route_post",
-      "community": 48,
+      "community": 73,
       "norm_label": "post"
     },
     {
@@ -4022,7 +4042,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_app_api_products_id_aliases_route_ts_aliases_route",
-      "community": 48,
+      "community": 73,
       "norm_label": "route.ts"
     },
     {
@@ -4032,7 +4052,7 @@
       "source_location": "L2",
       "_origin": "ast",
       "id": "src_app_api_products_id_aliases_route_ts_aliases_route_post",
-      "community": 48,
+      "community": 73,
       "norm_label": "post"
     },
     {
@@ -4162,7 +4182,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "export_route",
-      "community": 100,
+      "community": 37,
       "norm_label": "route.ts"
     },
     {
@@ -4172,7 +4192,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "export_route_get",
-      "community": 100,
+      "community": 69,
       "norm_label": "get"
     },
     {
@@ -4202,7 +4222,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "webhook_route",
-      "community": 44,
+      "community": 73,
       "norm_label": "route.ts"
     },
     {
@@ -4212,7 +4232,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "webhook_route_post",
-      "community": 44,
+      "community": 73,
       "norm_label": "post()"
     },
     {
@@ -4222,7 +4242,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "users_route",
-      "community": 48,
+      "community": 44,
       "norm_label": "route.ts"
     },
     {
@@ -4232,7 +4252,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "users_route_get",
-      "community": 48,
+      "community": 44,
       "norm_label": "get"
     },
     {
@@ -4242,7 +4262,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "voice_alias_handler",
-      "community": 48,
+      "community": 73,
       "norm_label": "alias-handler.ts"
     },
     {
@@ -4252,7 +4272,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "voice_alias_handler_body",
-      "community": 48,
+      "community": 73,
       "norm_label": "body"
     },
     {
@@ -4262,7 +4282,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "voice_alias_handler_aliashandler",
-      "community": 48,
+      "community": 73,
       "norm_label": "aliashandler()"
     },
     {
@@ -4272,7 +4292,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "edit_route",
-      "community": 82,
+      "community": 73,
       "norm_label": "route.ts"
     },
     {
@@ -4282,7 +4302,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "edit_route_post",
-      "community": 82,
+      "community": 73,
       "norm_label": "post"
     },
     {
@@ -4292,7 +4312,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "parse_route",
-      "community": 82,
+      "community": 73,
       "norm_label": "route.ts"
     },
     {
@@ -4302,7 +4322,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "parse_route_post",
-      "community": 82,
+      "community": 73,
       "norm_label": "post"
     },
     {
@@ -4332,7 +4352,7 @@
       "source_location": "L78",
       "_origin": "ast",
       "id": "warehouse_route_post",
-      "community": 80,
+      "community": 57,
       "norm_label": "post"
     },
     {
@@ -4342,14 +4362,24 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "brand_navigation",
-      "community": 72,
+      "community": 48,
       "norm_label": "navigation.tsx"
+    },
+    {
+      "label": "icons",
+      "file_type": "code",
+      "source_file": "src/app/brand/navigation.tsx",
+      "source_location": "L21",
+      "_origin": "ast",
+      "id": "brand_navigation_icons",
+      "community": 48,
+      "norm_label": "icons"
     },
     {
       "label": "Destination",
       "file_type": "code",
       "source_file": "src/app/brand/navigation.tsx",
-      "source_location": "L7",
+      "source_location": "L34",
       "_origin": "ast",
       "id": "brand_navigation_destination",
       "community": 48,
@@ -4359,7 +4389,7 @@
       "label": "Navigation()",
       "file_type": "code",
       "source_file": "src/app/brand/navigation.tsx",
-      "source_location": "L13",
+      "source_location": "L40",
       "_origin": "ast",
       "id": "brand_navigation_navigation",
       "community": 48,
@@ -4392,7 +4422,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "brand_pending_link",
-      "community": 72,
+      "community": 48,
       "norm_label": "pending-link.tsx"
     },
     {
@@ -4402,7 +4432,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "brand_pending_link_linkfeedback",
-      "community": 72,
+      "community": 48,
       "norm_label": "linkfeedback()"
     },
     {
@@ -4412,7 +4442,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "brand_pending_link_pendinglink",
-      "community": 72,
+      "community": 48,
       "norm_label": "pendinglink()"
     },
     {
@@ -4482,7 +4512,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "brand_submit_button_actionbutton",
-      "community": 95,
+      "community": 72,
       "norm_label": "actionbutton()"
     },
     {
@@ -4492,7 +4522,7 @@
       "source_location": "L46",
       "_origin": "ast",
       "id": "brand_submit_button_submitbutton",
-      "community": 72,
+      "community": 64,
       "norm_label": "submitbutton()"
     },
     {
@@ -4502,7 +4532,7 @@
       "source_location": "L51",
       "_origin": "ast",
       "id": "brand_submit_button_inlinefeedback",
-      "community": 42,
+      "community": 29,
       "norm_label": "inlinefeedback()"
     },
     {
@@ -4519,7 +4549,7 @@
       "label": "Wordmark()",
       "file_type": "code",
       "source_file": "src/app/brand/wordmark.tsx",
-      "source_location": "L4",
+      "source_location": "L5",
       "_origin": "ast",
       "id": "brand_wordmark_wordmark",
       "community": 48,
@@ -4552,7 +4582,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "app_catalog_forms",
-      "community": 42,
+      "community": 41,
       "norm_label": "catalog-forms.tsx"
     },
     {
@@ -4562,7 +4592,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "app_catalog_forms_entity",
-      "community": 42,
+      "community": 41,
       "norm_label": "entity"
     },
     {
@@ -4572,7 +4602,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "app_catalog_forms_recordfields",
-      "community": 42,
+      "community": 41,
       "norm_label": "recordfields"
     },
     {
@@ -4582,7 +4612,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "app_catalog_forms_piece",
-      "community": 42,
+      "community": 41,
       "norm_label": "piece"
     },
     {
@@ -4592,7 +4622,7 @@
       "source_location": "L35",
       "_origin": "ast",
       "id": "app_catalog_forms_usemutation",
-      "community": 42,
+      "community": 41,
       "norm_label": "usemutation()"
     },
     {
@@ -4602,7 +4632,7 @@
       "source_location": "L94",
       "_origin": "ast",
       "id": "app_catalog_forms_editcatalogrow",
-      "community": 48,
+      "community": 41,
       "norm_label": "editcatalogrow()"
     },
     {
@@ -4612,7 +4642,7 @@
       "source_location": "L109",
       "_origin": "ast",
       "id": "app_catalog_forms_catalogform",
-      "community": 42,
+      "community": 41,
       "norm_label": "catalogform()"
     },
     {
@@ -4622,7 +4652,7 @@
       "source_location": "L637",
       "_origin": "ast",
       "id": "app_catalog_forms_statebutton",
-      "community": 42,
+      "community": 41,
       "norm_label": "statebutton()"
     },
     {
@@ -4812,7 +4842,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "app_not_found",
-      "community": 72,
+      "community": 48,
       "norm_label": "not-found.tsx"
     },
     {
@@ -4822,7 +4852,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "app_not_found_missingpage",
-      "community": 72,
+      "community": 48,
       "norm_label": "missingpage()"
     },
     {
@@ -4839,7 +4869,7 @@
       "label": "OfflinePage()",
       "file_type": "code",
       "source_file": "src/app/offline/page.tsx",
-      "source_location": "L4",
+      "source_location": "L5",
       "_origin": "ast",
       "id": "offline_page_offlinepage",
       "community": 5,
@@ -4882,17 +4912,17 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "app_page",
-      "community": 72,
+      "community": 48,
       "norm_label": "page.tsx"
     },
     {
       "label": "Home()",
       "file_type": "code",
       "source_file": "src/app/page.tsx",
-      "source_location": "L5",
+      "source_location": "L6",
       "_origin": "ast",
       "id": "app_page_home",
-      "community": 88,
+      "community": 48,
       "norm_label": "home()"
     },
     {
@@ -5202,7 +5232,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_instrumentation",
-      "community": 84,
+      "community": 64,
       "norm_label": "instrumentation.ts"
     },
     {
@@ -5212,7 +5242,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_instrumentation_register",
-      "community": 84,
+      "community": 64,
       "norm_label": "register()"
     },
     {
@@ -5222,7 +5252,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "lib_i18n",
-      "community": 72,
+      "community": 52,
       "norm_label": "i18n.ts"
     },
     {
@@ -5242,7 +5272,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "lib_images",
-      "community": 41,
+      "community": 76,
       "norm_label": "images.ts"
     },
     {
@@ -5252,7 +5282,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "lib_images_imagemime",
-      "community": 41,
+      "community": 76,
       "norm_label": "imagemime"
     },
     {
@@ -5292,7 +5322,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "lib_images_imagesize",
-      "community": 41,
+      "community": 29,
       "norm_label": "imagesize"
     },
     {
@@ -5322,7 +5352,7 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "lib_images_upload",
-      "community": 41,
+      "community": 76,
       "norm_label": "upload"
     },
     {
@@ -5342,7 +5372,7 @@
       "source_location": "L40",
       "_origin": "ast",
       "id": "lib_images_importproduct",
-      "community": 41,
+      "community": 76,
       "norm_label": "importproduct"
     },
     {
@@ -5352,7 +5382,7 @@
       "source_location": "L47",
       "_origin": "ast",
       "id": "lib_images_matchfile",
-      "community": 41,
+      "community": 76,
       "norm_label": "matchfile()"
     },
     {
@@ -5362,7 +5392,7 @@
       "source_location": "L57",
       "_origin": "ast",
       "id": "lib_images_csvrow",
-      "community": 41,
+      "community": 76,
       "norm_label": "csvrow"
     },
     {
@@ -5412,7 +5442,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "lib_inputs_logininput",
-      "community": 52,
+      "community": 57,
       "norm_label": "logininput"
     },
     {
@@ -5422,7 +5452,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "lib_inputs_id",
-      "community": 57,
+      "community": 48,
       "norm_label": "id"
     },
     {
@@ -5432,7 +5462,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "lib_inputs_name",
-      "community": 57,
+      "community": 61,
       "norm_label": "name"
     },
     {
@@ -5462,7 +5492,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "lib_inputs_notetemplate",
-      "community": 82,
+      "community": 37,
       "norm_label": "notetemplate"
     },
     {
@@ -5562,7 +5592,7 @@
       "source_location": "L95",
       "_origin": "ast",
       "id": "lib_inputs_notenumbertext",
-      "community": 99,
+      "community": 61,
       "norm_label": "notenumbertext"
     },
     {
@@ -5572,7 +5602,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "lib_item_text",
-      "community": 0,
+      "community": 45,
       "norm_label": "item-text.ts"
     },
     {
@@ -5582,7 +5612,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "lib_item_text_formatitemtext",
-      "community": 0,
+      "community": 45,
       "norm_label": "formatitemtext()"
     },
     {
@@ -5592,7 +5622,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "lib_note_filters",
-      "community": 95,
+      "community": 48,
       "norm_label": "note-filters.ts"
     },
     {
@@ -5602,7 +5632,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "lib_note_filters_filters",
-      "community": 95,
+      "community": 48,
       "norm_label": "filters"
     },
     {
@@ -5622,7 +5652,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "lib_note_pdf_name",
-      "community": 95,
+      "community": 81,
       "norm_label": "note-pdf-name.ts"
     },
     {
@@ -5632,7 +5662,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "lib_note_pdf_name_notepdfname",
-      "community": 95,
+      "community": 81,
       "norm_label": "notepdfname()"
     },
     {
@@ -5662,7 +5692,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "lib_product_sets_setcomponent",
-      "community": 61,
+      "community": 45,
       "norm_label": "setcomponent"
     },
     {
@@ -5702,7 +5732,7 @@
       "source_location": "L43",
       "_origin": "ast",
       "id": "lib_product_sets_expandmatchedsets",
-      "community": 51,
+      "community": 82,
       "norm_label": "expandmatchedsets()"
     },
     {
@@ -5982,7 +6012,7 @@
       "source_location": "L122",
       "_origin": "ast",
       "id": "pdf_chromium_renderimagewithchromium",
-      "community": 0,
+      "community": 58,
       "norm_label": "renderimagewithchromium()"
     },
     {
@@ -6512,7 +6542,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_ai_catalog",
-      "community": 6,
+      "community": 82,
       "norm_label": "ai-catalog.ts"
     },
     {
@@ -6522,7 +6552,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "server_ai_catalog_loadaicontext",
-      "community": 51,
+      "community": 82,
       "norm_label": "loadaicontext()"
     },
     {
@@ -6582,7 +6612,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_audit",
-      "community": 64,
+      "community": 57,
       "norm_label": "audit.ts"
     },
     {
@@ -6592,7 +6622,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "server_audit_snapshot",
-      "community": 64,
+      "community": 57,
       "norm_label": "snapshot()"
     },
     {
@@ -6602,7 +6632,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "server_audit_audit",
-      "community": 64,
+      "community": 57,
       "norm_label": "audit()"
     },
     {
@@ -6622,7 +6652,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "server_auth_digest",
-      "community": 52,
+      "community": 48,
       "norm_label": "digest()"
     },
     {
@@ -6652,7 +6682,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "server_auth_login",
-      "community": 52,
+      "community": 48,
       "norm_label": "login()"
     },
     {
@@ -6662,7 +6692,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_catalog_list",
-      "community": 48,
+      "community": 44,
       "norm_label": "catalog-list.ts"
     },
     {
@@ -6672,7 +6702,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "server_catalog_list_listusers",
-      "community": 48,
+      "community": 44,
       "norm_label": "listusers()"
     },
     {
@@ -6682,7 +6712,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "server_catalog_list_listcatalog",
-      "community": 48,
+      "community": 44,
       "norm_label": "listcatalog()"
     },
     {
@@ -6692,7 +6722,7 @@
       "source_location": "L35",
       "_origin": "ast",
       "id": "server_catalog_list_filtercatalog",
-      "community": 48,
+      "community": 44,
       "norm_label": "filtercatalog()"
     },
     {
@@ -6752,7 +6782,7 @@
       "source_location": "L33",
       "_origin": "ast",
       "id": "server_catalog_changecatalog",
-      "community": 80,
+      "community": 82,
       "norm_label": "changecatalog()"
     },
     {
@@ -6772,7 +6802,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "server_counter_notenumbertaken",
-      "community": 79,
+      "community": 98,
       "norm_label": "notenumbertaken"
     },
     {
@@ -6952,7 +6982,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "images_cache_pdfsize",
-      "community": 75,
+      "community": 85,
       "norm_label": "pdfsize()"
     },
     {
@@ -7032,7 +7062,7 @@
       "source_location": "L113",
       "_origin": "ast",
       "id": "images_cache_cleanupimagecache",
-      "community": 75,
+      "community": 85,
       "norm_label": "cleanupimagecache()"
     },
     {
@@ -7042,7 +7072,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "images_http",
-      "community": 73,
+      "community": 75,
       "norm_label": "http.ts"
     },
     {
@@ -7202,7 +7232,7 @@
       "source_location": "L68",
       "_origin": "ast",
       "id": "images_index_signupload",
-      "community": 85,
+      "community": 76,
       "norm_label": "signupload()"
     },
     {
@@ -7272,7 +7302,7 @@
       "source_location": "L246",
       "_origin": "ast",
       "id": "images_index_productpicturesforpdf",
-      "community": 75,
+      "community": 85,
       "norm_label": "productpicturesforpdf()"
     },
     {
@@ -7282,7 +7312,7 @@
       "source_location": "L296",
       "_origin": "ast",
       "id": "images_index_warmpicture",
-      "community": 75,
+      "community": 79,
       "norm_label": "warmpicture()"
     },
     {
@@ -7292,7 +7322,7 @@
       "source_location": "L312",
       "_origin": "ast",
       "id": "images_index_missingproducts",
-      "community": 79,
+      "community": 44,
       "norm_label": "missingproducts()"
     },
     {
@@ -7352,7 +7382,7 @@
       "source_location": "L295",
       "_origin": "ast",
       "id": "images_store_imagestore",
-      "community": 79,
+      "community": 44,
       "norm_label": "imagestore"
     },
     {
@@ -7382,7 +7412,7 @@
       "source_location": "L53",
       "_origin": "ast",
       "id": "images_store_inspectbytes",
-      "community": 102,
+      "community": 70,
       "norm_label": "inspectbytes()"
     },
     {
@@ -7512,7 +7542,7 @@
       "source_location": "L225",
       "_origin": "ast",
       "id": "images_store_fakeimagestore",
-      "community": 102,
+      "community": 70,
       "norm_label": "fakeimagestore"
     },
     {
@@ -7522,7 +7552,7 @@
       "source_location": "L230",
       "_origin": "ast",
       "id": "images_store_fakeimagestore_constructor",
-      "community": 102,
+      "community": 70,
       "norm_label": ".constructor()"
     },
     {
@@ -7542,7 +7572,7 @@
       "source_location": "L240",
       "_origin": "ast",
       "id": "images_store_fakeimagestore_upload",
-      "community": 102,
+      "community": 70,
       "norm_label": ".upload()"
     },
     {
@@ -7552,7 +7582,7 @@
       "source_location": "L247",
       "_origin": "ast",
       "id": "images_store_fakeimagestore_inspect",
-      "community": 102,
+      "community": 70,
       "norm_label": ".inspect()"
     },
     {
@@ -7562,7 +7592,7 @@
       "source_location": "L252",
       "_origin": "ast",
       "id": "images_store_fakeimagestore_destroy",
-      "community": 102,
+      "community": 70,
       "norm_label": ".destroy()"
     },
     {
@@ -7602,7 +7632,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_log",
-      "community": 44,
+      "community": 73,
       "norm_label": "log.ts"
     },
     {
@@ -7612,7 +7642,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "server_log_requests",
-      "community": 44,
+      "community": 73,
       "norm_label": "requests"
     },
     {
@@ -7632,7 +7662,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "server_log_log",
-      "community": 44,
+      "community": 73,
       "norm_label": "log"
     },
     {
@@ -7692,7 +7722,7 @@
       "source_location": "L39",
       "_origin": "ast",
       "id": "notes_index_noteconflict",
-      "community": 79,
+      "community": 82,
       "norm_label": "noteconflict"
     },
     {
@@ -7722,7 +7752,7 @@
       "source_location": "L47",
       "_origin": "ast",
       "id": "notes_index_scope",
-      "community": 99,
+      "community": 81,
       "norm_label": "scope()"
     },
     {
@@ -7732,7 +7762,7 @@
       "source_location": "L49",
       "_origin": "ast",
       "id": "notes_index_archivestatus",
-      "community": 79,
+      "community": 48,
       "norm_label": "archivestatus()"
     },
     {
@@ -7742,7 +7772,7 @@
       "source_location": "L59",
       "_origin": "ast",
       "id": "notes_index_find",
-      "community": 99,
+      "community": 3,
       "norm_label": "find()"
     },
     {
@@ -7802,7 +7832,7 @@
       "source_location": "L168",
       "_origin": "ast",
       "id": "notes_index_createdraft",
-      "community": 79,
+      "community": 44,
       "norm_label": "createdraft()"
     },
     {
@@ -7812,7 +7842,7 @@
       "source_location": "L176",
       "_origin": "ast",
       "id": "notes_index_duplicatenote",
-      "community": 79,
+      "community": 44,
       "norm_label": "duplicatenote()"
     },
     {
@@ -7922,7 +7952,7 @@
       "source_location": "L499",
       "_origin": "ast",
       "id": "notes_index_recentissuednotes",
-      "community": 99,
+      "community": 64,
       "norm_label": "recentissuednotes()"
     },
     {
@@ -7932,7 +7962,7 @@
       "source_location": "L513",
       "_origin": "ast",
       "id": "notes_index_issuednotebynumber",
-      "community": 99,
+      "community": 81,
       "norm_label": "issuednotebynumber()"
     },
     {
@@ -7942,7 +7972,7 @@
       "source_location": "L527",
       "_origin": "ast",
       "id": "notes_index_issuednotebyid",
-      "community": 99,
+      "community": 81,
       "norm_label": "issuednotebyid()"
     },
     {
@@ -7982,7 +8012,7 @@
       "source_location": "L626",
       "_origin": "ast",
       "id": "notes_index_voidnote",
-      "community": 79,
+      "community": 98,
       "norm_label": "voidnote()"
     },
     {
@@ -8002,7 +8032,7 @@
       "source_location": "L652",
       "_origin": "ast",
       "id": "notes_index_listnotes",
-      "community": 79,
+      "community": 48,
       "norm_label": "listnotes()"
     },
     {
@@ -8042,7 +8072,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "server_pdf_storage_pdftarget",
-      "community": 99,
+      "community": 81,
       "norm_label": "pdftarget"
     },
     {
@@ -8102,7 +8132,7 @@
       "source_location": "L51",
       "_origin": "ast",
       "id": "server_pdf_storage_haspdf",
-      "community": 81,
+      "community": 48,
       "norm_label": "haspdf()"
     },
     {
@@ -8112,7 +8142,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_permissions",
-      "community": 80,
+      "community": 75,
       "norm_label": "permissions.ts"
     },
     {
@@ -8122,7 +8152,7 @@
       "source_location": "L2",
       "_origin": "ast",
       "id": "server_permissions_actor",
-      "community": 80,
+      "community": 75,
       "norm_label": "actor"
     },
     {
@@ -8142,7 +8172,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "server_permissions_denied",
-      "community": 79,
+      "community": 75,
       "norm_label": "denied"
     },
     {
@@ -8162,7 +8192,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "server_permissions_authorize",
-      "community": 80,
+      "community": 75,
       "norm_label": "authorize()"
     },
     {
@@ -8172,7 +8202,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_picture_product",
-      "community": 80,
+      "community": 56,
       "norm_label": "picture-product.ts"
     },
     {
@@ -8182,7 +8212,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "server_picture_product_spokenname",
-      "community": 80,
+      "community": 56,
       "norm_label": "spokenname"
     },
     {
@@ -8192,7 +8222,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "server_picture_product_printname",
-      "community": 80,
+      "community": 56,
       "norm_label": "printname"
     },
     {
@@ -8202,7 +8232,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "server_picture_product_suggestprintname",
-      "community": 80,
+      "community": 56,
       "norm_label": "suggestprintname()"
     },
     {
@@ -8222,7 +8252,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "server_product_sets_productsetconflict",
-      "community": 79,
+      "community": 57,
       "norm_label": "productsetconflict"
     },
     {
@@ -8242,7 +8272,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "server_product_sets_checksetnames",
-      "community": 80,
+      "community": 57,
       "norm_label": "checksetnames()"
     },
     {
@@ -8262,7 +8292,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "reports_aggregate",
-      "community": 69,
+      "community": 65,
       "norm_label": "aggregate.ts"
     },
     {
@@ -8272,7 +8302,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "reports_aggregate_item",
-      "community": 69,
+      "community": 65,
       "norm_label": "item"
     },
     {
@@ -8282,7 +8312,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "reports_aggregate_reportnote",
-      "community": 69,
+      "community": 65,
       "norm_label": "reportnote"
     },
     {
@@ -8292,7 +8322,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "reports_aggregate_bucket",
-      "community": 74,
+      "community": 65,
       "norm_label": "bucket"
     },
     {
@@ -8342,7 +8372,7 @@
       "source_location": "L65",
       "_origin": "ast",
       "id": "reports_confirmation_retryconfirmations",
-      "community": 29,
+      "community": 42,
       "norm_label": "retryconfirmations()"
     },
     {
@@ -8352,7 +8382,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "reports_cron_auth",
-      "community": 29,
+      "community": 42,
       "norm_label": "cron-auth.ts"
     },
     {
@@ -8362,7 +8392,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "reports_cron_auth_authorizedcron",
-      "community": 29,
+      "community": 42,
       "norm_label": "authorizedcron()"
     },
     {
@@ -8432,7 +8462,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "reports_delivery",
-      "community": 29,
+      "community": 69,
       "norm_label": "delivery.ts"
     },
     {
@@ -8442,7 +8472,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "reports_delivery_key",
-      "community": 29,
+      "community": 69,
       "norm_label": "key"
     },
     {
@@ -8452,7 +8482,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "reports_delivery_deliveryresult",
-      "community": 29,
+      "community": 69,
       "norm_label": "deliveryresult"
     },
     {
@@ -8482,7 +8512,7 @@
       "source_location": "L91",
       "_origin": "ast",
       "id": "reports_delivery_sendreport",
-      "community": 29,
+      "community": 42,
       "norm_label": "sendreport()"
     },
     {
@@ -8492,7 +8522,7 @@
       "source_location": "L132",
       "_origin": "ast",
       "id": "reports_delivery_retryreport",
-      "community": 29,
+      "community": 42,
       "norm_label": "retryreport()"
     },
     {
@@ -8562,7 +8592,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "reports_export",
-      "community": 100,
+      "community": 69,
       "norm_label": "export.ts"
     },
     {
@@ -8572,7 +8602,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "reports_export_notes",
-      "community": 100,
+      "community": 69,
       "norm_label": "notes()"
     },
     {
@@ -8582,7 +8612,7 @@
       "source_location": "L32",
       "_origin": "ast",
       "id": "reports_export_csv",
-      "community": 100,
+      "community": 69,
       "norm_label": "csv()"
     },
     {
@@ -8592,7 +8622,7 @@
       "source_location": "L52",
       "_origin": "ast",
       "id": "reports_export_workbook",
-      "community": 100,
+      "community": 69,
       "norm_label": "workbook()"
     },
     {
@@ -8652,7 +8682,7 @@
       "source_location": "L105",
       "_origin": "ast",
       "id": "reports_index_report",
-      "community": 37,
+      "community": 69,
       "norm_label": "report"
     },
     {
@@ -8662,7 +8692,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "reports_links",
-      "community": 69,
+      "community": 48,
       "norm_label": "links.ts"
     },
     {
@@ -8672,7 +8702,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "reports_links_signature",
-      "community": 69,
+      "community": 48,
       "norm_label": "signature()"
     },
     {
@@ -8682,7 +8712,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "reports_links_signedpdf",
-      "community": 69,
+      "community": 48,
       "norm_label": "signedpdf()"
     },
     {
@@ -8692,7 +8722,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "reports_links_validpdf",
-      "community": 69,
+      "community": 48,
       "norm_label": "validpdf()"
     },
     {
@@ -8782,7 +8812,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "reports_period",
-      "community": 94,
+      "community": 42,
       "norm_label": "period.ts"
     },
     {
@@ -8792,7 +8822,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "reports_period_formatter",
-      "community": 94,
+      "community": 42,
       "norm_label": "formatter"
     },
     {
@@ -8802,7 +8832,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "reports_period_cairoday",
-      "community": 94,
+      "community": 42,
       "norm_label": "cairoday()"
     },
     {
@@ -8812,7 +8842,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "reports_period_shift",
-      "community": 94,
+      "community": 42,
       "norm_label": "shift()"
     },
     {
@@ -8822,7 +8852,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "reports_period_rangeschema",
-      "community": 100,
+      "community": 37,
       "norm_label": "rangeschema"
     },
     {
@@ -8832,7 +8862,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "reports_period_range",
-      "community": 37,
+      "community": 65,
       "norm_label": "range"
     },
     {
@@ -8842,7 +8872,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "reports_period_daysin",
-      "community": 94,
+      "community": 37,
       "norm_label": "daysin()"
     },
     {
@@ -8852,7 +8882,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "reports_period_previous",
-      "community": 94,
+      "community": 37,
       "norm_label": "previous()"
     },
     {
@@ -8862,7 +8892,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "reports_period_preset",
-      "community": 94,
+      "community": 42,
       "norm_label": "preset()"
     },
     {
@@ -8872,7 +8902,7 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "reports_period_reportperiod",
-      "community": 94,
+      "community": 42,
       "norm_label": "reportperiod()"
     },
     {
@@ -8882,7 +8912,7 @@
       "source_location": "L45",
       "_origin": "ast",
       "id": "reports_period_clock",
-      "community": 94,
+      "community": 42,
       "norm_label": "clock"
     },
     {
@@ -8892,7 +8922,7 @@
       "source_location": "L51",
       "_origin": "ast",
       "id": "reports_period_cairotime",
-      "community": 29,
+      "community": 42,
       "norm_label": "cairotime()"
     },
     {
@@ -8902,7 +8932,7 @@
       "source_location": "L54",
       "_origin": "ast",
       "id": "reports_period_scheduledday",
-      "community": 94,
+      "community": 42,
       "norm_label": "scheduledday()"
     },
     {
@@ -8912,7 +8942,7 @@
       "source_location": "L66",
       "_origin": "ast",
       "id": "reports_period_dashboardcomparison",
-      "community": 94,
+      "community": 37,
       "norm_label": "dashboardcomparison()"
     },
     {
@@ -8922,7 +8952,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "reports_schedule",
-      "community": 29,
+      "community": 42,
       "norm_label": "schedule.ts"
     },
     {
@@ -8932,7 +8962,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "reports_schedule_reportrun",
-      "community": 29,
+      "community": 42,
       "norm_label": "reportrun"
     },
     {
@@ -8942,7 +8972,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "reports_schedule_shouldcheckreports",
-      "community": 29,
+      "community": 42,
       "norm_label": "shouldcheckreports()"
     },
     {
@@ -8952,7 +8982,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "reports_schedule_runduereports",
-      "community": 29,
+      "community": 42,
       "norm_label": "runduereports()"
     },
     {
@@ -9022,7 +9052,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "server_settings_confirmationemailinput",
-      "community": 60,
+      "community": 29,
       "norm_label": "confirmationemailinput"
     },
     {
@@ -9052,7 +9082,7 @@
       "source_location": "L64",
       "_origin": "ast",
       "id": "server_settings_reporttimes",
-      "community": 29,
+      "community": 42,
       "norm_label": "reporttimes()"
     },
     {
@@ -9062,7 +9092,7 @@
       "source_location": "L78",
       "_origin": "ast",
       "id": "server_settings_savesetting",
-      "community": 29,
+      "community": 57,
       "norm_label": "savesetting()"
     },
     {
@@ -9252,7 +9282,7 @@
       "source_location": "L87",
       "_origin": "ast",
       "id": "telegram_accounts_redeem",
-      "community": 44,
+      "community": 64,
       "norm_label": "redeem()"
     },
     {
@@ -9312,7 +9342,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "telegram_api",
-      "community": 78,
+      "community": 64,
       "norm_label": "api.ts"
     },
     {
@@ -9322,7 +9352,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "telegram_api_keyboard",
-      "community": 78,
+      "community": 64,
       "norm_label": "keyboard"
     },
     {
@@ -9332,7 +9362,7 @@
       "source_location": "L83",
       "_origin": "ast",
       "id": "telegram_api_telegramapi",
-      "community": 78,
+      "community": 64,
       "norm_label": "telegramapi"
     },
     {
@@ -9342,7 +9372,7 @@
       "source_location": "L45",
       "_origin": "ast",
       "id": "telegram_api_sleep",
-      "community": 78,
+      "community": 64,
       "norm_label": "sleep()"
     },
     {
@@ -9352,7 +9382,7 @@
       "source_location": "L48",
       "_origin": "ast",
       "id": "telegram_api_retryafter",
-      "community": 78,
+      "community": 64,
       "norm_label": "retryafter()"
     },
     {
@@ -9362,7 +9392,7 @@
       "source_location": "L57",
       "_origin": "ast",
       "id": "telegram_api_retryable",
-      "community": 78,
+      "community": 64,
       "norm_label": "retryable()"
     },
     {
@@ -9372,7 +9402,7 @@
       "source_location": "L65",
       "_origin": "ast",
       "id": "telegram_api_withtelegramretry",
-      "community": 78,
+      "community": 64,
       "norm_label": "withtelegramretry()"
     },
     {
@@ -9382,7 +9412,7 @@
       "source_location": "L78",
       "_origin": "ast",
       "id": "telegram_api_telegramclient",
-      "community": 84,
+      "community": 64,
       "norm_label": "telegramclient()"
     },
     {
@@ -9392,7 +9422,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "telegram_documents",
-      "community": 99,
+      "community": 81,
       "norm_label": "documents.ts"
     },
     {
@@ -9402,7 +9432,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "telegram_documents_issuednote",
-      "community": 99,
+      "community": 81,
       "norm_label": "issuednote"
     },
     {
@@ -9412,7 +9442,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "telegram_documents_sendnotepdf",
-      "community": 99,
+      "community": 81,
       "norm_label": "sendnotepdf()"
     },
     {
@@ -9422,7 +9452,7 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "telegram_documents_listrecent",
-      "community": 99,
+      "community": 64,
       "norm_label": "listrecent()"
     },
     {
@@ -9432,7 +9462,7 @@
       "source_location": "L59",
       "_origin": "ast",
       "id": "telegram_documents_resend",
-      "community": 99,
+      "community": 81,
       "norm_label": "resend()"
     },
     {
@@ -9462,7 +9492,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "engine_answers_interpretanswer",
-      "community": 51,
+      "community": 58,
       "norm_label": "interpretanswer()"
     },
     {
@@ -9502,7 +9532,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "engine_index_render",
-      "community": 0,
+      "community": 58,
       "norm_label": "render"
     },
     {
@@ -9822,7 +9852,7 @@
       "source_location": "L159",
       "_origin": "ast",
       "id": "engine_model_resolution",
-      "community": 58,
+      "community": 64,
       "norm_label": "resolution"
     },
     {
@@ -9962,7 +9992,7 @@
       "source_location": "L41",
       "_origin": "ast",
       "id": "engine_worker_settings",
-      "community": 97,
+      "community": 29,
       "norm_label": "settings()"
     },
     {
@@ -10012,7 +10042,7 @@
       "source_location": "L155",
       "_origin": "ast",
       "id": "engine_worker_findduplicate",
-      "community": 69,
+      "community": 48,
       "norm_label": "findduplicate()"
     },
     {
@@ -10052,7 +10082,7 @@
       "source_location": "L297",
       "_origin": "ast",
       "id": "engine_worker_apply",
-      "community": 51,
+      "community": 58,
       "norm_label": "apply()"
     },
     {
@@ -10102,7 +10132,7 @@
       "source_location": "L748",
       "_origin": "ast",
       "id": "engine_worker_converse",
-      "community": 44,
+      "community": 64,
       "norm_label": "converse()"
     },
     {
@@ -10122,7 +10152,7 @@
       "source_location": "L819",
       "_origin": "ast",
       "id": "engine_worker_recoverpendingupdate",
-      "community": 58,
+      "community": 64,
       "norm_label": "recoverpendingupdate()"
     },
     {
@@ -10132,7 +10162,7 @@
       "source_location": "L849",
       "_origin": "ast",
       "id": "engine_worker_sweepsessions",
-      "community": 65,
+      "community": 64,
       "norm_label": "sweepsessions()"
     },
     {
@@ -10142,7 +10172,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "telegram_handler",
-      "community": 44,
+      "community": 64,
       "norm_label": "handler.ts"
     },
     {
@@ -10152,7 +10182,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "telegram_handler_handleupdate",
-      "community": 44,
+      "community": 64,
       "norm_label": "handleupdate()"
     },
     {
@@ -10162,7 +10192,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "telegram_preview_image",
-      "community": 0,
+      "community": 58,
       "norm_label": "preview-image.ts"
     },
     {
@@ -10172,7 +10202,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "telegram_preview_image_renderpreviewpng",
-      "community": 0,
+      "community": 58,
       "norm_label": "renderpreviewpng()"
     },
     {
@@ -10182,7 +10212,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "telegram_preview",
-      "community": 0,
+      "community": 58,
       "norm_label": "preview.ts"
     },
     {
@@ -10192,7 +10222,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "telegram_preview_previewdate",
-      "community": 0,
+      "community": 58,
       "norm_label": "previewdate"
     },
     {
@@ -10202,7 +10232,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "telegram_preview_isolate",
-      "community": 0,
+      "community": 58,
       "norm_label": "isolate()"
     },
     {
@@ -10212,7 +10242,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "telegram_preview_shorten",
-      "community": 0,
+      "community": 58,
       "norm_label": "shorten()"
     },
     {
@@ -10222,7 +10252,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "telegram_preview_clean",
-      "community": 0,
+      "community": 58,
       "norm_label": "clean()"
     },
     {
@@ -10232,7 +10262,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "telegram_preview_serial",
-      "community": 0,
+      "community": 58,
       "norm_label": "serial()"
     },
     {
@@ -10242,7 +10272,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "telegram_preview_customername",
-      "community": 0,
+      "community": 58,
       "norm_label": "customername()"
     },
     {
@@ -10262,7 +10292,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "telegram_preview_previewmode",
-      "community": 0,
+      "community": 58,
       "norm_label": "previewmode"
     },
     {
@@ -10272,7 +10302,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "telegram_preview_formatpreview",
-      "community": 0,
+      "community": 58,
       "norm_label": "formatpreview()"
     },
     {
@@ -10282,7 +10312,7 @@
       "source_location": "L97",
       "_origin": "ast",
       "id": "telegram_preview_reviewmessage",
-      "community": 0,
+      "community": 58,
       "norm_label": "reviewmessage()"
     },
     {
@@ -10292,7 +10322,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "telegram_quality",
-      "community": 94,
+      "community": 42,
       "norm_label": "quality.ts"
     },
     {
@@ -10312,7 +10342,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "telegram_quality_telegramquality",
-      "community": 94,
+      "community": 42,
       "norm_label": "telegramquality()"
     },
     {
@@ -10322,7 +10352,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "telegram_queue",
-      "community": 44,
+      "community": 64,
       "norm_label": "queue.ts"
     },
     {
@@ -10332,7 +10362,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "telegram_queue_openqueue",
-      "community": 65,
+      "community": 64,
       "norm_label": "openqueue()"
     },
     {
@@ -10342,7 +10372,7 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "telegram_queue_getproducer",
-      "community": 65,
+      "community": 64,
       "norm_label": "getproducer()"
     },
     {
@@ -10352,7 +10382,7 @@
       "source_location": "L42",
       "_origin": "ast",
       "id": "telegram_queue_acceptupdate",
-      "community": 44,
+      "community": 64,
       "norm_label": "acceptupdate()"
     },
     {
@@ -10362,7 +10392,7 @@
       "source_location": "L87",
       "_origin": "ast",
       "id": "telegram_queue_startconsumer",
-      "community": 65,
+      "community": 64,
       "norm_label": "startconsumer()"
     },
     {
@@ -10372,7 +10402,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "telegram_settings",
-      "community": 97,
+      "community": 29,
       "norm_label": "settings.ts"
     },
     {
@@ -10382,7 +10412,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "telegram_settings_previewmodes",
-      "community": 97,
+      "community": 29,
       "norm_label": "previewmodes"
     },
     {
@@ -10392,7 +10422,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "telegram_settings_telegramsettingsinput",
-      "community": 97,
+      "community": 29,
       "norm_label": "telegramsettingsinput"
     },
     {
@@ -10402,7 +10432,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "telegram_settings_telegramsettings",
-      "community": 97,
+      "community": 29,
       "norm_label": "telegramsettings"
     },
     {
@@ -10412,7 +10442,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "telegram_settings_telegramdefaults",
-      "community": 97,
+      "community": 29,
       "norm_label": "telegramdefaults"
     },
     {
@@ -10422,7 +10452,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "telegram_settings_keys",
-      "community": 97,
+      "community": 29,
       "norm_label": "keys"
     },
     {
@@ -10432,7 +10462,7 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "telegram_settings_client",
-      "community": 97,
+      "community": 29,
       "norm_label": "client"
     },
     {
@@ -10442,7 +10472,7 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "telegram_settings_read",
-      "community": 97,
+      "community": 29,
       "norm_label": "read()"
     },
     {
@@ -10452,7 +10482,7 @@
       "source_location": "L48",
       "_origin": "ast",
       "id": "telegram_settings_loadtelegramsettings",
-      "community": 97,
+      "community": 29,
       "norm_label": "loadtelegramsettings()"
     },
     {
@@ -10462,7 +10492,7 @@
       "source_location": "L94",
       "_origin": "ast",
       "id": "telegram_settings_savetelegramsettings",
-      "community": 97,
+      "community": 29,
       "norm_label": "savetelegramsettings()"
     },
     {
@@ -10472,7 +10502,7 @@
       "source_location": "L121",
       "_origin": "ast",
       "id": "telegram_settings_telegramnotifyowner",
-      "community": 60,
+      "community": 29,
       "norm_label": "telegramnotifyowner()"
     },
     {
@@ -10482,7 +10512,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "telegram_update",
-      "community": 44,
+      "community": 64,
       "norm_label": "update.ts"
     },
     {
@@ -10492,7 +10522,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "telegram_update_allowedupdates",
-      "community": 84,
+      "community": 64,
       "norm_label": "allowedupdates"
     },
     {
@@ -10502,7 +10532,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "telegram_update_sender",
-      "community": 44,
+      "community": 64,
       "norm_label": "sender"
     },
     {
@@ -10512,7 +10542,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "telegram_update_message",
-      "community": 44,
+      "community": 64,
       "norm_label": "message"
     },
     {
@@ -10522,7 +10552,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "telegram_update_updateinput",
-      "community": 44,
+      "community": 64,
       "norm_label": "updateinput"
     },
     {
@@ -10532,7 +10562,7 @@
       "source_location": "L29",
       "_origin": "ast",
       "id": "telegram_update_projectupdate",
-      "community": 44,
+      "community": 64,
       "norm_label": "projectupdate()"
     },
     {
@@ -10542,7 +10572,7 @@
       "source_location": "L80",
       "_origin": "ast",
       "id": "telegram_update_telegramjob",
-      "community": 44,
+      "community": 64,
       "norm_label": "telegramjob"
     },
     {
@@ -10552,7 +10582,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "telegram_webhook",
-      "community": 84,
+      "community": 64,
       "norm_label": "webhook.ts"
     },
     {
@@ -10562,7 +10592,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "telegram_webhook_telegramconfigured",
-      "community": 84,
+      "community": 64,
       "norm_label": "telegramconfigured()"
     },
     {
@@ -10572,7 +10602,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "telegram_webhook_registertelegramwebhook",
-      "community": 84,
+      "community": 64,
       "norm_label": "registertelegramwebhook()"
     },
     {
@@ -10582,7 +10612,7 @@
       "source_location": "L49",
       "_origin": "ast",
       "id": "telegram_webhook_redact",
-      "community": 84,
+      "community": 64,
       "norm_label": "redact()"
     },
     {
@@ -10592,7 +10622,7 @@
       "source_location": "L62",
       "_origin": "ast",
       "id": "telegram_webhook_telegramwebhookinfo",
-      "community": 84,
+      "community": 64,
       "norm_label": "telegramwebhookinfo()"
     },
     {
@@ -10602,7 +10632,7 @@
       "source_location": "L81",
       "_origin": "ast",
       "id": "telegram_webhook_telegramhealth",
-      "community": 84,
+      "community": 64,
       "norm_label": "telegramhealth()"
     },
     {
@@ -10612,7 +10642,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_voice_alias",
-      "community": 80,
+      "community": 57,
       "norm_label": "voice-alias.ts"
     },
     {
@@ -10622,7 +10652,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "server_voice_alias_learnalias",
-      "community": 48,
+      "community": 73,
       "norm_label": "learnalias()"
     },
     {
@@ -10632,7 +10662,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_voice_body",
-      "community": 82,
+      "community": 73,
       "norm_label": "voice-body.ts"
     },
     {
@@ -10642,7 +10672,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "server_voice_body_inputfailure",
-      "community": 82,
+      "community": 73,
       "norm_label": "inputfailure"
     },
     {
@@ -10652,7 +10682,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "server_voice_body_inputfailure_constructor",
-      "community": 82,
+      "community": 73,
       "norm_label": ".constructor()"
     },
     {
@@ -10662,7 +10692,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "server_voice_body_mime",
-      "community": 82,
+      "community": 73,
       "norm_label": "mime"
     },
     {
@@ -10672,7 +10702,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "server_voice_body_voicebody",
-      "community": 82,
+      "community": 73,
       "norm_label": "voicebody()"
     },
     {
@@ -10682,7 +10712,7 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "server_voice_body_boundedblob",
-      "community": 82,
+      "community": 73,
       "norm_label": "boundedblob()"
     },
     {
@@ -10692,7 +10722,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_voice",
-      "community": 6,
+      "community": 82,
       "norm_label": "voice.ts"
     },
     {
@@ -10702,7 +10732,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "server_voice_windows",
-      "community": 6,
+      "community": 82,
       "norm_label": "windows"
     },
     {
@@ -10712,7 +10742,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "server_voice_allowvoicerequest",
-      "community": 82,
+      "community": 73,
       "norm_label": "allowvoicerequest()"
     },
     {
@@ -10722,7 +10752,7 @@
       "source_location": "L31",
       "_origin": "ast",
       "id": "server_voice_processvoice",
-      "community": 6,
+      "community": 82,
       "norm_label": "processvoice()"
     },
     {
@@ -10732,7 +10762,7 @@
       "source_location": "L133",
       "_origin": "ast",
       "id": "server_voice_storedrecording",
-      "community": 6,
+      "community": 82,
       "norm_label": "storedrecording()"
     },
     {
@@ -10802,7 +10832,7 @@
       "source_location": "L115",
       "_origin": "ast",
       "id": "e2e_english_sets_spec_type",
-      "community": 52,
+      "community": 58,
       "norm_label": "type()"
     },
     {
@@ -10939,7 +10969,7 @@
       "label": "issued()",
       "file_type": "code",
       "source_file": "tests/e2e/reports.spec.ts",
-      "source_location": "L101",
+      "source_location": "L102",
       "_origin": "ast",
       "id": "e2e_reports_spec_issued",
       "community": 52,
@@ -10952,7 +10982,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "e2e_telegram_pilot_spec",
-      "community": 65,
+      "community": 64,
       "norm_label": "telegram-pilot.spec.ts"
     },
     {
@@ -10962,7 +10992,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "e2e_telegram_pilot_spec_input",
-      "community": 65,
+      "community": 64,
       "norm_label": "input()"
     },
     {
@@ -10972,7 +11002,7 @@
       "source_location": "L59",
       "_origin": "ast",
       "id": "e2e_telegram_pilot_spec_post",
-      "community": 65,
+      "community": 64,
       "norm_label": "post()"
     },
     {
@@ -10982,7 +11012,7 @@
       "source_location": "L68",
       "_origin": "ast",
       "id": "e2e_telegram_pilot_spec_dispatch",
-      "community": 65,
+      "community": 64,
       "norm_label": "dispatch()"
     },
     {
@@ -10992,7 +11022,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "e2e_telegram_spec",
-      "community": 65,
+      "community": 64,
       "norm_label": "telegram.spec.ts"
     },
     {
@@ -11052,7 +11082,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "fakes_telegram_conversation",
-      "community": 78,
+      "community": 64,
       "norm_label": "telegram-conversation.ts"
     },
     {
@@ -11062,7 +11092,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "fakes_telegram_conversation_conversation",
-      "community": 65,
+      "community": 64,
       "norm_label": "conversation()"
     },
     {
@@ -11072,7 +11102,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "fakes_telegram",
-      "community": 78,
+      "community": 64,
       "norm_label": "telegram.ts"
     },
     {
@@ -11082,7 +11112,7 @@
       "source_location": "L2",
       "_origin": "ast",
       "id": "fakes_telegram_faketelegramapi",
-      "community": 78,
+      "community": 64,
       "norm_label": "faketelegramapi"
     },
     {
@@ -11092,7 +11122,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "fakes_telegram_faketelegramapi_sendmessage",
-      "community": 78,
+      "community": 64,
       "norm_label": ".sendmessage()"
     },
     {
@@ -11102,7 +11132,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "fakes_telegram_faketelegramapi_editmessagetext",
-      "community": 78,
+      "community": 64,
       "norm_label": ".editmessagetext()"
     },
     {
@@ -11112,7 +11142,7 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "fakes_telegram_faketelegramapi_answercallbackquery",
-      "community": 78,
+      "community": 64,
       "norm_label": ".answercallbackquery()"
     },
     {
@@ -11122,7 +11152,7 @@
       "source_location": "L37",
       "_origin": "ast",
       "id": "fakes_telegram_faketelegramapi_sendphoto",
-      "community": 78,
+      "community": 64,
       "norm_label": ".sendphoto()"
     },
     {
@@ -11132,7 +11162,7 @@
       "source_location": "L47",
       "_origin": "ast",
       "id": "fakes_telegram_faketelegramapi_editphoto",
-      "community": 78,
+      "community": 64,
       "norm_label": ".editphoto()"
     },
     {
@@ -11142,7 +11172,7 @@
       "source_location": "L60",
       "_origin": "ast",
       "id": "fakes_telegram_faketelegramapi_editphotocaption",
-      "community": 78,
+      "community": 64,
       "norm_label": ".editphotocaption()"
     },
     {
@@ -11152,7 +11182,7 @@
       "source_location": "L67",
       "_origin": "ast",
       "id": "fakes_telegram_faketelegramapi_senddocument",
-      "community": 78,
+      "community": 64,
       "norm_label": ".senddocument()"
     },
     {
@@ -11162,7 +11192,7 @@
       "source_location": "L75",
       "_origin": "ast",
       "id": "fakes_telegram_faketelegramapi_getme",
-      "community": 78,
+      "community": 64,
       "norm_label": ".getme()"
     },
     {
@@ -11302,7 +11332,7 @@
       "source_location": "L92",
       "_origin": "ast",
       "id": "telegram_cases_fixtures",
-      "community": 65,
+      "community": 68,
       "norm_label": "fixtures"
     },
     {
@@ -11312,7 +11342,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "telegram_catalog",
-      "community": 65,
+      "community": 68,
       "norm_label": "catalog.ts"
     },
     {
@@ -11322,7 +11352,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "telegram_catalog_entry",
-      "community": 65,
+      "community": 68,
       "norm_label": "entry()"
     },
     {
@@ -11332,7 +11362,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "telegram_catalog_catalog",
-      "community": 65,
+      "community": 68,
       "norm_label": "catalog"
     },
     {
@@ -11442,7 +11472,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "voice_sets",
-      "community": 45,
+      "community": 86,
       "norm_label": "sets.ts"
     },
     {
@@ -11452,7 +11482,7 @@
       "source_location": "L2",
       "_origin": "ast",
       "id": "voice_sets_berlin",
-      "community": 52,
+      "community": 86,
       "norm_label": "berlin"
     },
     {
@@ -11462,7 +11492,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "voice_sets_setcatalog",
-      "community": 45,
+      "community": 86,
       "norm_label": "setcatalog()"
     },
     {
@@ -11472,7 +11502,7 @@
       "source_location": "L59",
       "_origin": "ast",
       "id": "voice_sets_example",
-      "community": 45,
+      "community": 86,
       "norm_label": "example()"
     },
     {
@@ -11482,7 +11512,7 @@
       "source_location": "L78",
       "_origin": "ast",
       "id": "voice_sets_setcases",
-      "community": 45,
+      "community": 86,
       "norm_label": "setcases"
     },
     {
@@ -11592,7 +11622,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "unit_cron_test",
-      "community": 29,
+      "community": 42,
       "norm_label": "cron.test.ts"
     },
     {
@@ -11602,7 +11632,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "unit_cron_test_sendmail",
-      "community": 29,
+      "community": 42,
       "norm_label": "sendmail"
     },
     {
@@ -11612,7 +11642,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "unit_cron_test_periods",
-      "community": 29,
+      "community": 42,
       "norm_label": "periods"
     },
     {
@@ -11662,7 +11692,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "unit_english_set_pdf_test",
-      "community": 79,
+      "community": 82,
       "norm_label": "english-set-pdf.test.ts"
     },
     {
@@ -11672,7 +11702,7 @@
       "source_location": "L39",
       "_origin": "ast",
       "id": "unit_english_set_pdf_test_register",
-      "community": 79,
+      "community": 82,
       "norm_label": "register()"
     },
     {
@@ -11682,7 +11712,7 @@
       "source_location": "L105",
       "_origin": "ast",
       "id": "unit_english_set_pdf_test_checkraster",
-      "community": 79,
+      "community": 82,
       "norm_label": "checkraster()"
     },
     {
@@ -11752,7 +11782,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "unit_images_test",
-      "community": 85,
+      "community": 76,
       "norm_label": "images.test.ts"
     },
     {
@@ -11762,7 +11792,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "unit_images_test_setup",
-      "community": 85,
+      "community": 76,
       "norm_label": "setup()"
     },
     {
@@ -11782,7 +11812,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "unit_note_templates_test",
-      "community": 79,
+      "community": 44,
       "norm_label": "note-templates.test.ts"
     },
     {
@@ -11792,7 +11822,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "unit_notes_test",
-      "community": 79,
+      "community": 98,
       "norm_label": "notes.test.ts"
     },
     {
@@ -11852,7 +11882,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "unit_picture_flow_test",
-      "community": 86,
+      "community": 82,
       "norm_label": "picture-flow.test.tsx"
     },
     {
@@ -11882,7 +11912,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "unit_product_sets_test",
-      "community": 79,
+      "community": 82,
       "norm_label": "product-sets.test.ts"
     },
     {
@@ -11992,7 +12022,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "unit_telegram_conversation_test",
-      "community": 65,
+      "community": 64,
       "norm_label": "telegram-conversation.test.ts"
     },
     {
@@ -12002,7 +12032,7 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "unit_telegram_conversation_test_mock",
-      "community": 65,
+      "community": 64,
       "norm_label": "mock"
     },
     {
@@ -12012,7 +12042,7 @@
       "source_location": "L48",
       "_origin": "ast",
       "id": "unit_telegram_conversation_test_constructor",
-      "community": 65,
+      "community": 64,
       "norm_label": "constructor()"
     },
     {
@@ -12022,7 +12052,7 @@
       "source_location": "L67",
       "_origin": "ast",
       "id": "unit_telegram_conversation_test_ids",
-      "community": 65,
+      "community": 64,
       "norm_label": "ids"
     },
     {
@@ -12032,7 +12062,7 @@
       "source_location": "L74",
       "_origin": "ast",
       "id": "unit_telegram_conversation_test_mocknote",
-      "community": 65,
+      "community": 64,
       "norm_label": "mocknote()"
     },
     {
@@ -12042,7 +12072,7 @@
       "source_location": "L76",
       "_origin": "ast",
       "id": "unit_telegram_conversation_test_questions",
-      "community": 65,
+      "community": 64,
       "norm_label": "questions()"
     },
     {
@@ -12052,7 +12082,7 @@
       "source_location": "L78",
       "_origin": "ast",
       "id": "unit_telegram_conversation_test_fixturetext",
-      "community": 65,
+      "community": 64,
       "norm_label": "fixturetext()"
     },
     {
@@ -12062,7 +12092,7 @@
       "source_location": "L107",
       "_origin": "ast",
       "id": "unit_telegram_conversation_test_linked",
-      "community": 65,
+      "community": 64,
       "norm_label": "linked()"
     },
     {
@@ -12102,7 +12132,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "unit_telegram_preview_test",
-      "community": 0,
+      "community": 58,
       "norm_label": "telegram-preview.test.ts"
     },
     {
@@ -12112,7 +12142,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "unit_telegram_preview_test_now",
-      "community": 0,
+      "community": 58,
       "norm_label": "now"
     },
     {
@@ -12122,7 +12152,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "unit_telegram_retry_test",
-      "community": 78,
+      "community": 64,
       "norm_label": "telegram-retry.test.ts"
     },
     {
@@ -12132,7 +12162,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "unit_telegram_retry_test_apierror",
-      "community": 78,
+      "community": 64,
       "norm_label": "apierror()"
     },
     {
@@ -12142,7 +12172,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "unit_telegram_webhook_test",
-      "community": 84,
+      "community": 64,
       "norm_label": "telegram-webhook.test.ts"
     },
     {
@@ -12152,7 +12182,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "unit_telegram_webhook_test_calls",
-      "community": 84,
+      "community": 64,
       "norm_label": "calls"
     },
     {
@@ -12162,7 +12192,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "unit_telegram_test",
-      "community": 44,
+      "community": 64,
       "norm_label": "telegram.test.ts"
     },
     {
@@ -12172,7 +12202,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "unit_telegram_test_api",
-      "community": 44,
+      "community": 64,
       "norm_label": "api"
     },
     {
@@ -12182,7 +12212,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "unit_telegram_test_actor",
-      "community": 44,
+      "community": 64,
       "norm_label": "actor"
     },
     {
@@ -12192,7 +12222,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "unit_telegram_test_keeper",
-      "community": 44,
+      "community": 64,
       "norm_label": "keeper"
     },
     {
@@ -12202,7 +12232,7 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "unit_telegram_test_message",
-      "community": 44,
+      "community": 64,
       "norm_label": "message()"
     },
     {
@@ -12212,7 +12242,7 @@
       "source_location": "L33",
       "_origin": "ast",
       "id": "unit_telegram_test_send",
-      "community": 44,
+      "community": 64,
       "norm_label": "send()"
     },
     {
@@ -12262,7 +12292,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "unit_voice_api_test",
-      "community": 82,
+      "community": 73,
       "norm_label": "voice-api.test.ts"
     },
     {
@@ -12272,7 +12302,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "unit_voice_api_test_post",
-      "community": 82,
+      "community": 73,
       "norm_label": "post()"
     },
     {
@@ -12332,7 +12362,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "unit_voice_test",
-      "community": 45,
+      "community": 6,
       "norm_label": "voice.test.ts"
     },
     {
@@ -16417,11 +16447,31 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "package.json",
+      "source_location": "L39",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "package_dependencies",
+      "target": "package_dependencies_fontsource_variable_montserrat"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
       "source_location": "L36",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "package_dependencies",
       "target": "package_dependencies_grammy"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L48",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "package_dependencies",
+      "target": "package_dependencies_lucide_react"
     },
     {
       "relation": "contains",
@@ -34931,6 +34981,16 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/app/brand/navigation.tsx",
+      "source_location": "L21",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "brand_navigation",
+      "target": "brand_navigation_icons"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/app/brand/navigation.tsx",
       "source_location": "L7",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -35575,6 +35635,28 @@
       "confidence_score": 1.0,
       "source": "brand_wordmark",
       "target": "brand_wordmark_wordmark"
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/app/brand/wordmark.tsx",
+      "source_location": "L1",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "brand_wordmark",
+      "target": "lib_i18n"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/app/brand/wordmark.tsx",
+      "source_location": "L1",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "brand_wordmark",
+      "target": "lib_i18n_ar"
     },
     {
       "relation": "imports_from",
@@ -42598,9 +42680,9 @@
       "source_file": "src/proxy.ts",
       "source_location": "L3",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "src_proxy",
-      "target": "server_app_url_isloopbackorigin",
-      "confidence_score": 1.0
+      "target": "server_app_url_isloopbackorigin"
     },
     {
       "relation": "imports_from",
@@ -59103,9 +59185,9 @@
       "source_file": "tests/unit/proxy.test.ts",
       "source_location": "L37",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "unit_proxy_test",
-      "target": "unit_proxy_test_submit",
-      "confidence_score": 1.0
+      "target": "unit_proxy_test_submit"
     },
     {
       "relation": "contains",
@@ -62430,5 +62512,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "6559cc9f38ded28db506baf523fee8d8c4b94375"
+  "built_at_commit": "00c7b37d6208a6c9fef6da042c66eab15d8c4a20"
 }
