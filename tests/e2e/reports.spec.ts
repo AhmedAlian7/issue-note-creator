@@ -45,7 +45,8 @@ test("owner saves a Cairo schedule and sends a report to MailHog", async ({
       headers: { authorization, "X-Report-Timer": "minute" },
     });
   // Warm the timer cache before the owner changes the schedule.
-  expect((await tick()).ok()).toBeTruthy();
+  const warmup = await tick();
+  expect(warmup.status(), await warmup.text()).toBe(200);
   const daily = page.getByRole("group", { name: t.daily });
   const time = cairoTime(new Date());
   await daily.getByLabel(t.time).fill(time);
@@ -206,7 +207,7 @@ test("owner saves a Cairo schedule and sends a report to MailHog", async ({
   await expect(page).toHaveURL(new RegExp(note.id));
   await page.goBack();
   await page.goBack();
-  await expect(page.getByRole("link", { name: t.excel })).toBeVisible();
+  await expect(page.getByRole("button", { name: t.excel })).toBeVisible();
   for (const label of [t.csv, t.excel]) {
     const href = await page
       .getByRole("button", { name: label })

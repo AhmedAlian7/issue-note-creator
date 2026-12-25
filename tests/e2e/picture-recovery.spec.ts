@@ -94,14 +94,20 @@ test("missing asset, delayed PDF, approved replacement, pagination and report fi
     0,
   );
   await page.goto("/admin/products?filter=failed");
-  await expect(
-    page.getByText(product.displayName, { exact: true }),
-  ).toBeVisible();
   const row = page.locator("#product-" + product.id);
+  await expect(
+    row.getByRole("heading").getByText(product.displayName, { exact: true }),
+  ).toBeVisible();
   await row.locator("summary").click();
   const chooser = page.waitForEvent("filechooser");
   await row.getByRole("button", { name: ar.images.replace }).click();
   await (await chooser).setFiles("tests/fixtures/en-picture/image7.png");
+  // A successful replacement removes this product from the failed filter.
+  await expect(row).toHaveCount(0);
+  await page.goto(
+    "/admin/products?q=" + encodeURIComponent(product.displayName),
+  );
+  await row.locator("summary").click();
   await expect
     .poll(() =>
       row
