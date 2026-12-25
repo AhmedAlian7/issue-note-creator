@@ -14,6 +14,382 @@
       "norm_label": ".prettierrc.json"
     },
     {
+      "label": "altare-start.sh",
+      "file_type": "code",
+      "source_file": "deploy/altare-start.sh",
+      "source_location": "L1",
+      "metadata": {
+        "language": "bash",
+        "kind": "file"
+      },
+      "_origin": "ast",
+      "id": "deploy_altare_start",
+      "community": 84,
+      "norm_label": "altare-start.sh"
+    },
+    {
+      "label": "altare-start.sh script",
+      "file_type": "code",
+      "source_file": "deploy/altare-start.sh",
+      "source_location": "L1",
+      "metadata": {
+        "language": "bash",
+        "kind": "bash_entrypoint"
+      },
+      "_origin": "ast",
+      "id": "d_projects_italian_furniture_issue_note_creator_deploy_altare_start_sh__entry",
+      "community": 84,
+      "norm_label": "altare-start.sh script"
+    },
+    {
+      "label": "HOME",
+      "file_type": "code",
+      "source_file": "deploy/altare-start.sh",
+      "source_location": "L5",
+      "metadata": {
+        "language": "bash",
+        "kind": "code"
+      },
+      "_origin": "ast",
+      "id": "deploy_altare_start_home",
+      "community": 84,
+      "norm_label": "home"
+    },
+    {
+      "label": "TZ",
+      "file_type": "code",
+      "source_file": "deploy/altare-start.sh",
+      "source_location": "L5",
+      "metadata": {
+        "language": "bash",
+        "kind": "code"
+      },
+      "_origin": "ast",
+      "id": "deploy_altare_start_tz",
+      "community": 84,
+      "norm_label": "tz"
+    },
+    {
+      "label": "NEXT_TELEMETRY_DISABLED",
+      "file_type": "code",
+      "source_file": "deploy/altare-start.sh",
+      "source_location": "L5",
+      "metadata": {
+        "language": "bash",
+        "kind": "code"
+      },
+      "_origin": "ast",
+      "id": "deploy_altare_start_next_telemetry_disabled",
+      "community": 84,
+      "norm_label": "next_telemetry_disabled"
+    },
+    {
+      "label": "PORT",
+      "file_type": "code",
+      "source_file": "deploy/altare-start.sh",
+      "source_location": "L6",
+      "metadata": {
+        "language": "bash",
+        "kind": "code"
+      },
+      "_origin": "ast",
+      "id": "deploy_altare_start_port",
+      "community": 84,
+      "norm_label": "port"
+    },
+    {
+      "label": "HOSTNAME",
+      "file_type": "code",
+      "source_file": "deploy/altare-start.sh",
+      "source_location": "L6",
+      "metadata": {
+        "language": "bash",
+        "kind": "code"
+      },
+      "_origin": "ast",
+      "id": "deploy_altare_start_hostname",
+      "community": 84,
+      "norm_label": "hostname"
+    },
+    {
+      "label": "PDF_RENDERER",
+      "file_type": "code",
+      "source_file": "deploy/altare-start.sh",
+      "source_location": "L6",
+      "metadata": {
+        "language": "bash",
+        "kind": "code"
+      },
+      "_origin": "ast",
+      "id": "deploy_altare_start_pdf_renderer",
+      "community": 84,
+      "norm_label": "pdf_renderer"
+    },
+    {
+      "label": "TMPDIR",
+      "file_type": "code",
+      "source_file": "deploy/altare-start.sh",
+      "source_location": "L7",
+      "metadata": {
+        "language": "bash",
+        "kind": "code"
+      },
+      "_origin": "ast",
+      "id": "deploy_altare_start_tmpdir",
+      "community": 84,
+      "norm_label": "tmpdir"
+    },
+    {
+      "label": "TMP",
+      "file_type": "code",
+      "source_file": "deploy/altare-start.sh",
+      "source_location": "L7",
+      "metadata": {
+        "language": "bash",
+        "kind": "code"
+      },
+      "_origin": "ast",
+      "id": "deploy_altare_start_tmp",
+      "community": 84,
+      "norm_label": "tmp"
+    },
+    {
+      "label": "TEMP",
+      "file_type": "code",
+      "source_file": "deploy/altare-start.sh",
+      "source_location": "L7",
+      "metadata": {
+        "language": "bash",
+        "kind": "code"
+      },
+      "_origin": "ast",
+      "id": "deploy_altare_start_temp",
+      "community": 84,
+      "norm_label": "temp"
+    },
+    {
+      "label": "REQUIRE_PROVISIONED_PIN",
+      "file_type": "code",
+      "source_file": "deploy/altare-start.sh",
+      "source_location": "L7",
+      "metadata": {
+        "language": "bash",
+        "kind": "code"
+      },
+      "_origin": "ast",
+      "id": "deploy_altare_start_require_provisioned_pin",
+      "community": 84,
+      "norm_label": "require_provisioned_pin"
+    },
+    {
+      "label": "PATH",
+      "file_type": "code",
+      "source_file": "deploy/altare-start.sh",
+      "source_location": "L8",
+      "metadata": {
+        "language": "bash",
+        "kind": "code"
+      },
+      "_origin": "ast",
+      "id": "deploy_altare_start_path",
+      "community": 84,
+      "norm_label": "path"
+    },
+    {
+      "label": "NODE_ENV",
+      "file_type": "code",
+      "source_file": "deploy/altare-start.sh",
+      "source_location": "L21",
+      "metadata": {
+        "language": "bash",
+        "kind": "code"
+      },
+      "_origin": "ast",
+      "id": "deploy_altare_start_node_env",
+      "community": 84,
+      "norm_label": "node_env"
+    },
+    {
+      "label": "altare.mjs",
+      "file_type": "code",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "deploy_altare",
+      "community": 96,
+      "norm_label": "altare.mjs"
+    },
+    {
+      "label": "production",
+      "file_type": "code",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L10",
+      "_origin": "ast",
+      "id": "deploy_altare_production",
+      "community": 96,
+      "norm_label": "production"
+    },
+    {
+      "label": "log()",
+      "file_type": "code",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L14",
+      "_origin": "ast",
+      "id": "deploy_altare_log",
+      "community": 96,
+      "norm_label": "log()"
+    },
+    {
+      "label": "buildEnv",
+      "file_type": "code",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L25",
+      "_origin": "ast",
+      "id": "deploy_altare_buildenv",
+      "community": 96,
+      "norm_label": "buildenv"
+    },
+    {
+      "label": "parseRevision()",
+      "file_type": "code",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L40",
+      "_origin": "ast",
+      "id": "deploy_altare_parserevision",
+      "community": 96,
+      "norm_label": "parserevision()"
+    },
+    {
+      "label": "revision()",
+      "file_type": "code",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L47",
+      "_origin": "ast",
+      "id": "deploy_altare_revision",
+      "community": 96,
+      "norm_label": "revision()"
+    },
+    {
+      "label": "build()",
+      "file_type": "code",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L57",
+      "_origin": "ast",
+      "id": "deploy_altare_build",
+      "community": 96,
+      "norm_label": "build()"
+    },
+    {
+      "label": "launch()",
+      "file_type": "code",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L93",
+      "_origin": "ast",
+      "id": "deploy_altare_launch",
+      "community": 96,
+      "norm_label": "launch()"
+    },
+    {
+      "label": "running()",
+      "file_type": "code",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L113",
+      "_origin": "ast",
+      "id": "deploy_altare_running",
+      "community": 96,
+      "norm_label": "running()"
+    },
+    {
+      "label": "stop()",
+      "file_type": "code",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L117",
+      "_origin": "ast",
+      "id": "deploy_altare_stop",
+      "community": 96,
+      "norm_label": "stop()"
+    },
+    {
+      "label": "healthy()",
+      "file_type": "code",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L129",
+      "_origin": "ast",
+      "id": "deploy_altare_healthy",
+      "community": 96,
+      "norm_label": "healthy()"
+    },
+    {
+      "label": "publicLogin()",
+      "file_type": "code",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L154",
+      "_origin": "ast",
+      "id": "deploy_altare_publiclogin",
+      "community": 96,
+      "norm_label": "publiclogin()"
+    },
+    {
+      "label": "save()",
+      "file_type": "code",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L170",
+      "_origin": "ast",
+      "id": "deploy_altare_save",
+      "community": 96,
+      "norm_label": "save()"
+    },
+    {
+      "label": "rollout()",
+      "file_type": "code",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L175",
+      "_origin": "ast",
+      "id": "deploy_altare_rollout",
+      "community": 96,
+      "norm_label": "rollout()"
+    },
+    {
+      "label": "main()",
+      "file_type": "code",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L198",
+      "_origin": "ast",
+      "id": "deploy_altare_main",
+      "community": 96,
+      "norm_label": "main()"
+    },
+    {
+      "label": "altare.test.mjs",
+      "file_type": "code",
+      "source_file": "deploy/altare.test.mjs",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "deploy_altare_test",
+      "community": 96,
+      "norm_label": "altare.test.mjs"
+    },
+    {
+      "label": "current",
+      "file_type": "code",
+      "source_file": "deploy/altare.test.mjs",
+      "source_location": "L6",
+      "_origin": "ast",
+      "id": "deploy_altare_test_current",
+      "community": 96,
+      "norm_label": "current"
+    },
+    {
+      "label": "fixture()",
+      "file_type": "code",
+      "source_file": "deploy/altare.test.mjs",
+      "source_location": "L7",
+      "_origin": "ast",
+      "id": "deploy_altare_test_fixture",
+      "community": 96,
+      "norm_label": "fixture()"
+    },
+    {
       "label": "backup.sh",
       "file_type": "code",
       "source_file": "deploy/backup.sh",
@@ -62,7 +438,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "deploy_bootstrap_owner",
-      "community": 57,
+      "community": 52,
       "norm_label": "bootstrap-owner.ts"
     },
     {
@@ -72,7 +448,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "deploy_bootstrap_owner_owner",
-      "community": 57,
+      "community": 52,
       "norm_label": "owner"
     },
     {
@@ -82,7 +458,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "deploy_bootstrap_owner_name",
-      "community": 57,
+      "community": 52,
       "norm_label": "name"
     },
     {
@@ -152,7 +528,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "functions_report_timer",
-      "community": 48,
+      "community": 42,
       "norm_label": "report-timer.ts"
     },
     {
@@ -162,7 +538,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "functions_report_timer_config",
-      "community": 48,
+      "community": 42,
       "norm_label": "config"
     },
     {
@@ -172,7 +548,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "functions_report_timer_reporttimer",
-      "community": 48,
+      "community": 42,
       "norm_label": "reporttimer()"
     },
     {
@@ -1152,7 +1528,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "scripts_ai_eval_text",
-      "community": 68,
+      "community": 74,
       "norm_label": "ai-eval-text.ts"
     },
     {
@@ -1162,7 +1538,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "scripts_ai_eval_text_evaluate",
-      "community": 68,
+      "community": 74,
       "norm_label": "evaluate()"
     },
     {
@@ -1402,7 +1778,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "ai_contracts_entry",
-      "community": 86,
+      "community": 45,
       "norm_label": "entry"
     },
     {
@@ -1462,7 +1838,7 @@
       "source_location": "L43",
       "_origin": "ast",
       "id": "ai_contracts_selections",
-      "community": 56,
+      "community": 45,
       "norm_label": "selections"
     },
     {
@@ -1472,7 +1848,7 @@
       "source_location": "L53",
       "_origin": "ast",
       "id": "ai_contracts_selection",
-      "community": 45,
+      "community": 6,
       "norm_label": "selection"
     },
     {
@@ -1502,7 +1878,7 @@
       "source_location": "L60",
       "_origin": "ast",
       "id": "ai_contracts_transcriptinput",
-      "community": 6,
+      "community": 73,
       "norm_label": "transcriptinput"
     },
     {
@@ -1752,7 +2128,7 @@
       "source_location": "L71",
       "_origin": "ast",
       "id": "ai_groq_providerquotaexhausted",
-      "community": 68,
+      "community": 56,
       "norm_label": "providerquotaexhausted"
     },
     {
@@ -1772,7 +2148,7 @@
       "source_location": "L133",
       "_origin": "ast",
       "id": "ai_groq_usage",
-      "community": 56,
+      "community": 82,
       "norm_label": "usage"
     },
     {
@@ -1802,7 +2178,7 @@
       "source_location": "L177",
       "_origin": "ast",
       "id": "ai_groq_groqtranscriber",
-      "community": 86,
+      "community": 56,
       "norm_label": "groqtranscriber"
     },
     {
@@ -1832,7 +2208,7 @@
       "source_location": "L255",
       "_origin": "ast",
       "id": "ai_groq_groqextractor",
-      "community": 82,
+      "community": 86,
       "norm_label": "groqextractor"
     },
     {
@@ -1842,7 +2218,7 @@
       "source_location": "L261",
       "_origin": "ast",
       "id": "ai_groq_extractedits",
-      "community": 51,
+      "community": 82,
       "norm_label": "extractedits()"
     },
     {
@@ -1902,7 +2278,7 @@
       "source_location": "L37",
       "_origin": "ast",
       "id": "ai_matching_match",
-      "community": 51,
+      "community": 68,
       "norm_label": "match()"
     },
     {
@@ -1952,7 +2328,7 @@
       "source_location": "L50",
       "_origin": "ast",
       "id": "ai_pipeline_parsevoice",
-      "community": 82,
+      "community": 86,
       "norm_label": "parsevoice()"
     },
     {
@@ -1972,7 +2348,7 @@
       "source_location": "L134",
       "_origin": "ast",
       "id": "ai_pipeline_voiceresult",
-      "community": 5,
+      "community": 61,
       "norm_label": "voiceresult"
     },
     {
@@ -2042,7 +2418,7 @@
       "source_location": "L66",
       "_origin": "ast",
       "id": "ai_quantity_recoverquantity",
-      "community": 6,
+      "community": 51,
       "norm_label": "recoverquantity()"
     },
     {
@@ -2172,7 +2548,7 @@
       "source_location": "L251",
       "_origin": "ast",
       "id": "ai_set_selection_fallbackselections",
-      "community": 45,
+      "community": 6,
       "norm_label": "fallbackselections()"
     },
     {
@@ -2262,7 +2638,7 @@
       "source_location": "L52",
       "_origin": "ast",
       "id": "text_contracts_parseddraft",
-      "community": 58,
+      "community": 68,
       "norm_label": "parseddraft"
     },
     {
@@ -2312,7 +2688,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "text_index",
-      "community": 51,
+      "community": 68,
       "norm_label": "index.ts"
     },
     {
@@ -2322,7 +2698,7 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "text_index_textcontext",
-      "community": 51,
+      "community": 68,
       "norm_label": "textcontext"
     },
     {
@@ -2332,7 +2708,7 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "text_index_extract",
-      "community": 51,
+      "community": 68,
       "norm_label": "extract()"
     },
     {
@@ -2352,7 +2728,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "text_rules",
-      "community": 51,
+      "community": 68,
       "norm_label": "rules.ts"
     },
     {
@@ -2362,7 +2738,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "text_rules_normalizeissuetext",
-      "community": 51,
+      "community": 68,
       "norm_label": "normalizeissuetext()"
     },
     {
@@ -2372,7 +2748,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "text_rules_tokenize",
-      "community": 58,
+      "community": 68,
       "norm_label": "tokenize()"
     },
     {
@@ -2382,7 +2758,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "text_rules_itemtokens",
-      "community": 51,
+      "community": 68,
       "norm_label": "itemtokens"
     },
     {
@@ -2392,7 +2768,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "text_rules_isquantitylabel",
-      "community": 51,
+      "community": 68,
       "norm_label": "isquantitylabel()"
     },
     {
@@ -2402,7 +2778,7 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "text_rules_filler",
-      "community": 51,
+      "community": 68,
       "norm_label": "filler"
     },
     {
@@ -2412,7 +2788,7 @@
       "source_location": "L39",
       "_origin": "ast",
       "id": "text_rules_trimfiller",
-      "community": 51,
+      "community": 68,
       "norm_label": "trimfiller()"
     },
     {
@@ -2432,7 +2808,7 @@
       "source_location": "L63",
       "_origin": "ast",
       "id": "text_rules_lookslikeissuenote",
-      "community": 58,
+      "community": 68,
       "norm_label": "lookslikeissuenote()"
     },
     {
@@ -2442,7 +2818,7 @@
       "source_location": "L89",
       "_origin": "ast",
       "id": "text_rules_quantityatedge",
-      "community": 51,
+      "community": 68,
       "norm_label": "quantityatedge()"
     },
     {
@@ -2452,7 +2828,7 @@
       "source_location": "L123",
       "_origin": "ast",
       "id": "text_rules_splititems",
-      "community": 51,
+      "community": 68,
       "norm_label": "splititems()"
     },
     {
@@ -2462,7 +2838,7 @@
       "source_location": "L160",
       "_origin": "ast",
       "id": "text_rules_preparse",
-      "community": 51,
+      "community": 68,
       "norm_label": "preparse()"
     },
     {
@@ -2472,7 +2848,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "section_page",
-      "community": 44,
+      "community": 48,
       "norm_label": "page.tsx"
     },
     {
@@ -2482,7 +2858,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "section_page_sections",
-      "community": 44,
+      "community": 48,
       "norm_label": "sections"
     },
     {
@@ -2492,7 +2868,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "section_page_catalog",
-      "community": 44,
+      "community": 48,
       "norm_label": "catalog()"
     },
     {
@@ -2522,7 +2898,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "pictures_bulk",
-      "community": 76,
+      "community": 94,
       "norm_label": "bulk.tsx"
     },
     {
@@ -2532,7 +2908,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "pictures_bulk_selection",
-      "community": 76,
+      "community": 94,
       "norm_label": "selection"
     },
     {
@@ -2542,7 +2918,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "pictures_bulk_preview",
-      "community": 76,
+      "community": 94,
       "norm_label": "preview"
     },
     {
@@ -2552,7 +2928,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "pictures_bulk_bulk",
-      "community": 76,
+      "community": 94,
       "norm_label": "bulk()"
     },
     {
@@ -2562,7 +2938,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "pictures_page",
-      "community": 44,
+      "community": 48,
       "norm_label": "page.tsx"
     },
     {
@@ -2572,7 +2948,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "pictures_page_pictures",
-      "community": 44,
+      "community": 48,
       "norm_label": "pictures()"
     },
     {
@@ -2642,7 +3018,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "telegram_generate_form",
-      "community": 64,
+      "community": 95,
       "norm_label": "generate-form.tsx"
     },
     {
@@ -2652,7 +3028,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "telegram_generate_form_generateform",
-      "community": 64,
+      "community": 95,
       "norm_label": "generateform()"
     },
     {
@@ -2662,7 +3038,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "telegram_page",
-      "community": 64,
+      "community": 95,
       "norm_label": "page.tsx"
     },
     {
@@ -2672,7 +3048,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "telegram_page_telegrampage",
-      "community": 64,
+      "community": 95,
       "norm_label": "telegrampage()"
     },
     {
@@ -2682,7 +3058,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "quality_page",
-      "community": 42,
+      "community": 48,
       "norm_label": "page.tsx"
     },
     {
@@ -2692,7 +3068,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "quality_page_format",
-      "community": 42,
+      "community": 48,
       "norm_label": "format"
     },
     {
@@ -2702,7 +3078,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "quality_page_columns",
-      "community": 42,
+      "community": 48,
       "norm_label": "columns"
     },
     {
@@ -2712,7 +3088,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "quality_page_labels",
-      "community": 42,
+      "community": 48,
       "norm_label": "labels"
     },
     {
@@ -2722,7 +3098,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "quality_page_qualitypage",
-      "community": 42,
+      "community": 48,
       "norm_label": "qualitypage()"
     },
     {
@@ -2732,7 +3108,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "telegram_webhook_form",
-      "community": 64,
+      "community": 95,
       "norm_label": "webhook-form.tsx"
     },
     {
@@ -2742,7 +3118,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "telegram_webhook_form_webhookform",
-      "community": 64,
+      "community": 95,
       "norm_label": "webhookform()"
     },
     {
@@ -2752,7 +3128,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "archive_archive_search",
-      "community": 48,
+      "community": 72,
       "norm_label": "archive-search.tsx"
     },
     {
@@ -2762,7 +3138,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "archive_archive_search_archivesearch",
-      "community": 48,
+      "community": 72,
       "norm_label": "archivesearch()"
     },
     {
@@ -3052,7 +3428,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "dashboard_set_breakdown",
-      "community": 37,
+      "community": 80,
       "norm_label": "set-breakdown.tsx"
     },
     {
@@ -3062,7 +3438,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "dashboard_set_breakdown_setbreakdown",
-      "community": 37,
+      "community": 80,
       "norm_label": "setbreakdown()"
     },
     {
@@ -3362,7 +3738,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "notes_remark_fields",
-      "community": 101,
+      "community": 61,
       "norm_label": "remark-fields.tsx"
     },
     {
@@ -3372,7 +3748,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "notes_remark_fields_remark",
-      "community": 101,
+      "community": 61,
       "norm_label": "remark"
     },
     {
@@ -3382,7 +3758,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "notes_remark_fields_remarkfields",
-      "community": 101,
+      "community": 61,
       "norm_label": "remarkfields()"
     },
     {
@@ -3472,7 +3848,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "settings_actions",
-      "community": 29,
+      "community": 79,
       "norm_label": "actions.ts"
     },
     {
@@ -3482,7 +3858,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "settings_actions_savetelegram",
-      "community": 29,
+      "community": 79,
       "norm_label": "savetelegram()"
     },
     {
@@ -3492,7 +3868,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "settings_actions_save",
-      "community": 29,
+      "community": 79,
       "norm_label": "save()"
     },
     {
@@ -3502,7 +3878,7 @@
       "source_location": "L35",
       "_origin": "ast",
       "id": "settings_actions_testreport",
-      "community": 29,
+      "community": 79,
       "norm_label": "testreport()"
     },
     {
@@ -3562,7 +3938,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "settings_settings_form",
-      "community": 29,
+      "community": 72,
       "norm_label": "settings-form.tsx"
     },
     {
@@ -3582,7 +3958,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "settings_telegram_settings_form",
-      "community": 29,
+      "community": 79,
       "norm_label": "telegram-settings-form.tsx"
     },
     {
@@ -3592,7 +3968,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "settings_telegram_settings_form_numbers",
-      "community": 29,
+      "community": 79,
       "norm_label": "numbers"
     },
     {
@@ -3612,7 +3988,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "voice_capture",
-      "community": 5,
+      "community": 61,
       "norm_label": "capture.ts"
     },
     {
@@ -3622,7 +3998,7 @@
       "source_location": "L2",
       "_origin": "ast",
       "id": "voice_capture_capture",
-      "community": 5,
+      "community": 61,
       "norm_label": "capture()"
     },
     {
@@ -3632,7 +4008,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "voice_flow",
-      "community": 5,
+      "community": 61,
       "norm_label": "flow.tsx"
     },
     {
@@ -3652,7 +4028,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "voice_help",
-      "community": 5,
+      "community": 61,
       "norm_label": "help.tsx"
     },
     {
@@ -3662,7 +4038,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "voice_help_firsthelp",
-      "community": 5,
+      "community": 61,
       "norm_label": "firsthelp()"
     },
     {
@@ -3712,7 +4088,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "voice_recorder",
-      "community": 5,
+      "community": 61,
       "norm_label": "recorder.tsx"
     },
     {
@@ -3722,7 +4098,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "voice_recorder_props",
-      "community": 5,
+      "community": 61,
       "norm_label": "props"
     },
     {
@@ -3732,7 +4108,7 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "voice_recorder_voicerecorder",
-      "community": 5,
+      "community": 61,
       "norm_label": "voicerecorder()"
     },
     {
@@ -4112,7 +4488,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "sign_route",
-      "community": 73,
+      "community": 94,
       "norm_label": "route.ts"
     },
     {
@@ -4122,7 +4498,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "sign_route_post",
-      "community": 73,
+      "community": 94,
       "norm_label": "post"
     },
     {
@@ -4132,7 +4508,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "import_route",
-      "community": 73,
+      "community": 76,
       "norm_label": "route.ts"
     },
     {
@@ -4142,7 +4518,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "import_route_input",
-      "community": 73,
+      "community": 76,
       "norm_label": "input"
     },
     {
@@ -4152,7 +4528,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "import_route_post",
-      "community": 73,
+      "community": 76,
       "norm_label": "post"
     },
     {
@@ -4162,7 +4538,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "suggest_route",
-      "community": 73,
+      "community": 76,
       "norm_label": "route.ts"
     },
     {
@@ -4172,7 +4548,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "suggest_route_post",
-      "community": 73,
+      "community": 76,
       "norm_label": "post"
     },
     {
@@ -4182,7 +4558,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "export_route",
-      "community": 37,
+      "community": 80,
       "norm_label": "route.ts"
     },
     {
@@ -4192,7 +4568,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "export_route_get",
-      "community": 69,
+      "community": 80,
       "norm_label": "get"
     },
     {
@@ -4222,7 +4598,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "webhook_route",
-      "community": 73,
+      "community": 64,
       "norm_label": "route.ts"
     },
     {
@@ -4232,7 +4608,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "webhook_route_post",
-      "community": 73,
+      "community": 64,
       "norm_label": "post()"
     },
     {
@@ -4242,7 +4618,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "users_route",
-      "community": 44,
+      "community": 48,
       "norm_label": "route.ts"
     },
     {
@@ -4252,7 +4628,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "users_route_get",
-      "community": 44,
+      "community": 48,
       "norm_label": "get"
     },
     {
@@ -4352,7 +4728,7 @@
       "source_location": "L78",
       "_origin": "ast",
       "id": "warehouse_route_post",
-      "community": 57,
+      "community": 44,
       "norm_label": "post"
     },
     {
@@ -4462,7 +4838,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "brand_search_form_searchform",
-      "community": 72,
+      "community": 48,
       "norm_label": "searchform()"
     },
     {
@@ -4522,7 +4898,7 @@
       "source_location": "L46",
       "_origin": "ast",
       "id": "brand_submit_button_submitbutton",
-      "community": 64,
+      "community": 95,
       "norm_label": "submitbutton()"
     },
     {
@@ -4532,7 +4908,7 @@
       "source_location": "L51",
       "_origin": "ast",
       "id": "brand_submit_button_inlinefeedback",
-      "community": 29,
+      "community": 72,
       "norm_label": "inlinefeedback()"
     },
     {
@@ -4842,7 +5218,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "app_not_found",
-      "community": 48,
+      "community": 72,
       "norm_label": "not-found.tsx"
     },
     {
@@ -4852,7 +5228,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "app_not_found_missingpage",
-      "community": 48,
+      "community": 72,
       "norm_label": "missingpage()"
     },
     {
@@ -4862,7 +5238,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "offline_page",
-      "community": 5,
+      "community": 61,
       "norm_label": "page.tsx"
     },
     {
@@ -4872,7 +5248,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "offline_page_offlinepage",
-      "community": 5,
+      "community": 61,
       "norm_label": "offlinepage()"
     },
     {
@@ -4882,7 +5258,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "offline_recorder",
-      "community": 5,
+      "community": 61,
       "norm_label": "recorder.tsx"
     },
     {
@@ -4892,7 +5268,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "offline_recorder_subscribe",
-      "community": 5,
+      "community": 61,
       "norm_label": "subscribe()"
     },
     {
@@ -4902,7 +5278,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "offline_recorder_offlinerecorder",
-      "community": 5,
+      "community": 61,
       "norm_label": "offlinerecorder()"
     },
     {
@@ -4922,7 +5298,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "app_page_home",
-      "community": 48,
+      "community": 88,
       "norm_label": "home()"
     },
     {
@@ -5042,7 +5418,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "pwa_connectivity",
-      "community": 5,
+      "community": 61,
       "norm_label": "connectivity.ts"
     },
     {
@@ -5052,7 +5428,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "pwa_connectivity_subscribe",
-      "community": 5,
+      "community": 61,
       "norm_label": "subscribe()"
     },
     {
@@ -5062,7 +5438,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "pwa_connectivity_useonline",
-      "community": 5,
+      "community": 61,
       "norm_label": "useonline()"
     },
     {
@@ -5072,7 +5448,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "pwa_drafts",
-      "community": 5,
+      "community": 61,
       "norm_label": "drafts.ts"
     },
     {
@@ -5082,7 +5458,7 @@
       "source_location": "L2",
       "_origin": "ast",
       "id": "pwa_drafts_selection",
-      "community": 5,
+      "community": 61,
       "norm_label": "selection"
     },
     {
@@ -5092,7 +5468,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "pwa_drafts_editordraft",
-      "community": 5,
+      "community": 61,
       "norm_label": "editordraft"
     },
     {
@@ -5102,7 +5478,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "pwa_drafts_queueddraft",
-      "community": 5,
+      "community": 61,
       "norm_label": "queueddraft"
     },
     {
@@ -5112,7 +5488,7 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "pwa_drafts_open",
-      "community": 5,
+      "community": 61,
       "norm_label": "open()"
     },
     {
@@ -5122,7 +5498,7 @@
       "source_location": "L39",
       "_origin": "ast",
       "id": "pwa_drafts_transaction",
-      "community": 5,
+      "community": 61,
       "norm_label": "transaction()"
     },
     {
@@ -5132,7 +5508,7 @@
       "source_location": "L56",
       "_origin": "ast",
       "id": "pwa_drafts_listdrafts",
-      "community": 5,
+      "community": 61,
       "norm_label": "listdrafts()"
     },
     {
@@ -5142,7 +5518,7 @@
       "source_location": "L63",
       "_origin": "ast",
       "id": "pwa_drafts_putdraft",
-      "community": 5,
+      "community": 61,
       "norm_label": "putdraft()"
     },
     {
@@ -5152,7 +5528,7 @@
       "source_location": "L68",
       "_origin": "ast",
       "id": "pwa_drafts_deletedraft",
-      "community": 5,
+      "community": 61,
       "norm_label": "deletedraft()"
     },
     {
@@ -5162,7 +5538,7 @@
       "source_location": "L73",
       "_origin": "ast",
       "id": "pwa_drafts_enqueue",
-      "community": 5,
+      "community": 61,
       "norm_label": "enqueue()"
     },
     {
@@ -5172,7 +5548,7 @@
       "source_location": "L87",
       "_origin": "ast",
       "id": "pwa_drafts_sendvoice",
-      "community": 5,
+      "community": 61,
       "norm_label": "sendvoice()"
     },
     {
@@ -5202,7 +5578,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "pwa_waiting_drafts",
-      "community": 5,
+      "community": 61,
       "norm_label": "waiting-drafts.tsx"
     },
     {
@@ -5212,7 +5588,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "pwa_waiting_drafts_time",
-      "community": 5,
+      "community": 61,
       "norm_label": "time"
     },
     {
@@ -5222,7 +5598,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "pwa_waiting_drafts_waitingdrafts",
-      "community": 5,
+      "community": 61,
       "norm_label": "waitingdrafts()"
     },
     {
@@ -5252,7 +5628,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "lib_i18n",
-      "community": 52,
+      "community": 72,
       "norm_label": "i18n.ts"
     },
     {
@@ -5272,7 +5648,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "lib_images",
-      "community": 76,
+      "community": 94,
       "norm_label": "images.ts"
     },
     {
@@ -5282,7 +5658,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "lib_images_imagemime",
-      "community": 76,
+      "community": 94,
       "norm_label": "imagemime"
     },
     {
@@ -5292,7 +5668,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "lib_images_signing",
-      "community": 73,
+      "community": 94,
       "norm_label": "signing"
     },
     {
@@ -5322,7 +5698,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "lib_images_imagesize",
-      "community": 29,
+      "community": 85,
       "norm_label": "imagesize"
     },
     {
@@ -5352,7 +5728,7 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "lib_images_upload",
-      "community": 76,
+      "community": 41,
       "norm_label": "upload"
     },
     {
@@ -5362,7 +5738,7 @@
       "source_location": "L33",
       "_origin": "ast",
       "id": "lib_images_normalizedfile",
-      "community": 76,
+      "community": 94,
       "norm_label": "normalizedfile()"
     },
     {
@@ -5372,7 +5748,7 @@
       "source_location": "L40",
       "_origin": "ast",
       "id": "lib_images_importproduct",
-      "community": 76,
+      "community": 94,
       "norm_label": "importproduct"
     },
     {
@@ -5382,7 +5758,7 @@
       "source_location": "L47",
       "_origin": "ast",
       "id": "lib_images_matchfile",
-      "community": 76,
+      "community": 94,
       "norm_label": "matchfile()"
     },
     {
@@ -5392,7 +5768,7 @@
       "source_location": "L57",
       "_origin": "ast",
       "id": "lib_images_csvrow",
-      "community": 76,
+      "community": 94,
       "norm_label": "csvrow"
     },
     {
@@ -5442,7 +5818,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "lib_inputs_logininput",
-      "community": 57,
+      "community": 52,
       "norm_label": "logininput"
     },
     {
@@ -5452,7 +5828,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "lib_inputs_id",
-      "community": 48,
+      "community": 57,
       "norm_label": "id"
     },
     {
@@ -5492,7 +5868,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "lib_inputs_notetemplate",
-      "community": 37,
+      "community": 73,
       "norm_label": "notetemplate"
     },
     {
@@ -5502,7 +5878,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "lib_inputs_productinput",
-      "community": 57,
+      "community": 58,
       "norm_label": "productinput"
     },
     {
@@ -5622,7 +5998,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "lib_note_filters",
-      "community": 48,
+      "community": 61,
       "norm_label": "note-filters.ts"
     },
     {
@@ -5682,7 +6058,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "lib_product_sets",
-      "community": 45,
+      "community": 61,
       "norm_label": "product-sets.ts"
     },
     {
@@ -5692,7 +6068,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "lib_product_sets_setcomponent",
-      "community": 45,
+      "community": 61,
       "norm_label": "setcomponent"
     },
     {
@@ -5702,7 +6078,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "lib_product_sets_setcatalogue",
-      "community": 45,
+      "community": 61,
       "norm_label": "setcatalogue"
     },
     {
@@ -5712,7 +6088,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "lib_product_sets_expandset",
-      "community": 45,
+      "community": 61,
       "norm_label": "expandset()"
     },
     {
@@ -5722,7 +6098,7 @@
       "source_location": "L35",
       "_origin": "ast",
       "id": "lib_product_sets_matchedline",
-      "community": 45,
+      "community": 61,
       "norm_label": "matchedline"
     },
     {
@@ -5732,7 +6108,7 @@
       "source_location": "L43",
       "_origin": "ast",
       "id": "lib_product_sets_expandmatchedsets",
-      "community": 82,
+      "community": 58,
       "norm_label": "expandmatchedsets()"
     },
     {
@@ -5772,7 +6148,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "lib_remarks",
-      "community": 101,
+      "community": 61,
       "norm_label": "remarks.ts"
     },
     {
@@ -5782,7 +6158,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "lib_remarks_cancolorremark",
-      "community": 101,
+      "community": 61,
       "norm_label": "cancolorremark()"
     },
     {
@@ -5812,7 +6188,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "lib_report_config_frequency",
-      "community": 69,
+      "community": 42,
       "norm_label": "frequency"
     },
     {
@@ -5882,7 +6258,7 @@
       "source_location": "L35",
       "_origin": "ast",
       "id": "lib_report_config_defaultcompany",
-      "community": 29,
+      "community": 0,
       "norm_label": "defaultcompany"
     },
     {
@@ -6012,7 +6388,7 @@
       "source_location": "L122",
       "_origin": "ast",
       "id": "pdf_chromium_renderimagewithchromium",
-      "community": 58,
+      "community": 78,
       "norm_label": "renderimagewithchromium()"
     },
     {
@@ -6612,7 +6988,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_audit",
-      "community": 57,
+      "community": 54,
       "norm_label": "audit.ts"
     },
     {
@@ -6622,7 +6998,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "server_audit_snapshot",
-      "community": 57,
+      "community": 54,
       "norm_label": "snapshot()"
     },
     {
@@ -6632,7 +7008,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "server_audit_audit",
-      "community": 57,
+      "community": 54,
       "norm_label": "audit()"
     },
     {
@@ -6692,7 +7068,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_catalog_list",
-      "community": 44,
+      "community": 48,
       "norm_label": "catalog-list.ts"
     },
     {
@@ -6702,7 +7078,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "server_catalog_list_listusers",
-      "community": 44,
+      "community": 48,
       "norm_label": "listusers()"
     },
     {
@@ -6712,7 +7088,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "server_catalog_list_listcatalog",
-      "community": 44,
+      "community": 48,
       "norm_label": "listcatalog()"
     },
     {
@@ -6722,7 +7098,7 @@
       "source_location": "L35",
       "_origin": "ast",
       "id": "server_catalog_list_filtercatalog",
-      "community": 44,
+      "community": 48,
       "norm_label": "filtercatalog()"
     },
     {
@@ -6782,7 +7158,7 @@
       "source_location": "L33",
       "_origin": "ast",
       "id": "server_catalog_changecatalog",
-      "community": 82,
+      "community": 44,
       "norm_label": "changecatalog()"
     },
     {
@@ -7072,7 +7448,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "images_http",
-      "community": 75,
+      "community": 48,
       "norm_label": "http.ts"
     },
     {
@@ -7082,7 +7458,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "images_http_imageroute",
-      "community": 73,
+      "community": 76,
       "norm_label": "imageroute()"
     },
     {
@@ -7152,7 +7528,7 @@
       "source_location": "L114",
       "_origin": "ast",
       "id": "images_import_suggestnames",
-      "community": 73,
+      "community": 76,
       "norm_label": "suggestnames()"
     },
     {
@@ -7302,7 +7678,7 @@
       "source_location": "L246",
       "_origin": "ast",
       "id": "images_index_productpicturesforpdf",
-      "community": 85,
+      "community": 3,
       "norm_label": "productpicturesforpdf()"
     },
     {
@@ -7312,7 +7688,7 @@
       "source_location": "L296",
       "_origin": "ast",
       "id": "images_index_warmpicture",
-      "community": 79,
+      "community": 3,
       "norm_label": "warmpicture()"
     },
     {
@@ -7412,7 +7788,7 @@
       "source_location": "L53",
       "_origin": "ast",
       "id": "images_store_inspectbytes",
-      "community": 70,
+      "community": 99,
       "norm_label": "inspectbytes()"
     },
     {
@@ -7542,7 +7918,7 @@
       "source_location": "L225",
       "_origin": "ast",
       "id": "images_store_fakeimagestore",
-      "community": 70,
+      "community": 99,
       "norm_label": "fakeimagestore"
     },
     {
@@ -7552,7 +7928,7 @@
       "source_location": "L230",
       "_origin": "ast",
       "id": "images_store_fakeimagestore_constructor",
-      "community": 70,
+      "community": 99,
       "norm_label": ".constructor()"
     },
     {
@@ -7572,7 +7948,7 @@
       "source_location": "L240",
       "_origin": "ast",
       "id": "images_store_fakeimagestore_upload",
-      "community": 70,
+      "community": 99,
       "norm_label": ".upload()"
     },
     {
@@ -7582,7 +7958,7 @@
       "source_location": "L247",
       "_origin": "ast",
       "id": "images_store_fakeimagestore_inspect",
-      "community": 70,
+      "community": 99,
       "norm_label": ".inspect()"
     },
     {
@@ -7592,7 +7968,7 @@
       "source_location": "L252",
       "_origin": "ast",
       "id": "images_store_fakeimagestore_destroy",
-      "community": 70,
+      "community": 99,
       "norm_label": ".destroy()"
     },
     {
@@ -7722,7 +8098,7 @@
       "source_location": "L39",
       "_origin": "ast",
       "id": "notes_index_noteconflict",
-      "community": 82,
+      "community": 44,
       "norm_label": "noteconflict"
     },
     {
@@ -7752,7 +8128,7 @@
       "source_location": "L47",
       "_origin": "ast",
       "id": "notes_index_scope",
-      "community": 81,
+      "community": 97,
       "norm_label": "scope()"
     },
     {
@@ -7862,7 +8238,7 @@
       "source_location": "L223",
       "_origin": "ast",
       "id": "notes_index_updatedraft",
-      "community": 3,
+      "community": 44,
       "norm_label": "updatedraft()"
     },
     {
@@ -7872,7 +8248,7 @@
       "source_location": "L248",
       "_origin": "ast",
       "id": "notes_index_issuetransaction",
-      "community": 79,
+      "community": 44,
       "norm_label": "issuetransaction()"
     },
     {
@@ -7942,7 +8318,7 @@
       "source_location": "L431",
       "_origin": "ast",
       "id": "notes_index_confirmnote",
-      "community": 79,
+      "community": 44,
       "norm_label": "confirmnote()"
     },
     {
@@ -7952,7 +8328,7 @@
       "source_location": "L499",
       "_origin": "ast",
       "id": "notes_index_recentissuednotes",
-      "community": 64,
+      "community": 97,
       "norm_label": "recentissuednotes()"
     },
     {
@@ -7962,7 +8338,7 @@
       "source_location": "L513",
       "_origin": "ast",
       "id": "notes_index_issuednotebynumber",
-      "community": 81,
+      "community": 97,
       "norm_label": "issuednotebynumber()"
     },
     {
@@ -7972,7 +8348,7 @@
       "source_location": "L527",
       "_origin": "ast",
       "id": "notes_index_issuednotebyid",
-      "community": 81,
+      "community": 97,
       "norm_label": "issuednotebyid()"
     },
     {
@@ -7982,7 +8358,7 @@
       "source_location": "L541",
       "_origin": "ast",
       "id": "notes_index_supersedenote",
-      "community": 79,
+      "community": 44,
       "norm_label": "supersedenote()"
     },
     {
@@ -7992,7 +8368,7 @@
       "source_location": "L562",
       "_origin": "ast",
       "id": "notes_index_picturesunavailable",
-      "community": 79,
+      "community": 3,
       "norm_label": "picturesunavailable"
     },
     {
@@ -8002,7 +8378,7 @@
       "source_location": "L564",
       "_origin": "ast",
       "id": "notes_index_retrynotepictures",
-      "community": 79,
+      "community": 44,
       "norm_label": "retrynotepictures()"
     },
     {
@@ -8012,7 +8388,7 @@
       "source_location": "L626",
       "_origin": "ast",
       "id": "notes_index_voidnote",
-      "community": 98,
+      "community": 44,
       "norm_label": "voidnote()"
     },
     {
@@ -8032,7 +8408,7 @@
       "source_location": "L652",
       "_origin": "ast",
       "id": "notes_index_listnotes",
-      "community": 48,
+      "community": 44,
       "norm_label": "listnotes()"
     },
     {
@@ -8142,7 +8518,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_permissions",
-      "community": 75,
+      "community": 48,
       "norm_label": "permissions.ts"
     },
     {
@@ -8152,7 +8528,7 @@
       "source_location": "L2",
       "_origin": "ast",
       "id": "server_permissions_actor",
-      "community": 75,
+      "community": 57,
       "norm_label": "actor"
     },
     {
@@ -8172,7 +8548,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "server_permissions_denied",
-      "community": 75,
+      "community": 44,
       "norm_label": "denied"
     },
     {
@@ -8192,7 +8568,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "server_permissions_authorize",
-      "community": 75,
+      "community": 44,
       "norm_label": "authorize()"
     },
     {
@@ -8202,7 +8578,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "server_picture_product",
-      "community": 56,
+      "community": 57,
       "norm_label": "picture-product.ts"
     },
     {
@@ -8212,7 +8588,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "server_picture_product_spokenname",
-      "community": 56,
+      "community": 57,
       "norm_label": "spokenname"
     },
     {
@@ -8222,7 +8598,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "server_picture_product_printname",
-      "community": 56,
+      "community": 57,
       "norm_label": "printname"
     },
     {
@@ -8232,7 +8608,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "server_picture_product_suggestprintname",
-      "community": 56,
+      "community": 57,
       "norm_label": "suggestprintname()"
     },
     {
@@ -8312,7 +8688,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "reports_aggregate_reportnote",
-      "community": 65,
+      "community": 69,
       "norm_label": "reportnote"
     },
     {
@@ -8332,7 +8708,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "reports_aggregate_summarize",
-      "community": 37,
+      "community": 65,
       "norm_label": "summarize()"
     },
     {
@@ -8512,7 +8888,7 @@
       "source_location": "L91",
       "_origin": "ast",
       "id": "reports_delivery_sendreport",
-      "community": 42,
+      "community": 69,
       "norm_label": "sendreport()"
     },
     {
@@ -8522,7 +8898,7 @@
       "source_location": "L132",
       "_origin": "ast",
       "id": "reports_delivery_retryreport",
-      "community": 42,
+      "community": 69,
       "norm_label": "retryreport()"
     },
     {
@@ -8542,7 +8918,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "reports_email_number",
-      "community": 58,
+      "community": 5,
       "norm_label": "number"
     },
     {
@@ -8592,7 +8968,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "reports_export",
-      "community": 69,
+      "community": 80,
       "norm_label": "export.ts"
     },
     {
@@ -8602,7 +8978,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "reports_export_notes",
-      "community": 69,
+      "community": 80,
       "norm_label": "notes()"
     },
     {
@@ -8612,7 +8988,7 @@
       "source_location": "L32",
       "_origin": "ast",
       "id": "reports_export_csv",
-      "community": 69,
+      "community": 80,
       "norm_label": "csv()"
     },
     {
@@ -8622,7 +8998,7 @@
       "source_location": "L52",
       "_origin": "ast",
       "id": "reports_export_workbook",
-      "community": 69,
+      "community": 80,
       "norm_label": "workbook()"
     },
     {
@@ -8632,7 +9008,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "reports_index",
-      "community": 37,
+      "community": 80,
       "norm_label": "index.ts"
     },
     {
@@ -8642,7 +9018,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "reports_index_currentissued",
-      "community": 37,
+      "community": 80,
       "norm_label": "currentissued()"
     },
     {
@@ -8652,7 +9028,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "reports_index_countissued",
-      "community": 37,
+      "community": 80,
       "norm_label": "countissued()"
     },
     {
@@ -8662,7 +9038,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "reports_index_loadreportperiods",
-      "community": 37,
+      "community": 80,
       "norm_label": "loadreportperiods()"
     },
     {
@@ -8672,7 +9048,7 @@
       "source_location": "L90",
       "_origin": "ast",
       "id": "reports_index_loadreport",
-      "community": 37,
+      "community": 80,
       "norm_label": "loadreport()"
     },
     {
@@ -8682,7 +9058,7 @@
       "source_location": "L105",
       "_origin": "ast",
       "id": "reports_index_report",
-      "community": 69,
+      "community": 80,
       "norm_label": "report"
     },
     {
@@ -8692,7 +9068,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "reports_links",
-      "community": 48,
+      "community": 69,
       "norm_label": "links.ts"
     },
     {
@@ -8702,7 +9078,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "reports_links_signature",
-      "community": 48,
+      "community": 69,
       "norm_label": "signature()"
     },
     {
@@ -8712,7 +9088,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "reports_links_signedpdf",
-      "community": 48,
+      "community": 69,
       "norm_label": "signedpdf()"
     },
     {
@@ -8722,7 +9098,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "reports_links_validpdf",
-      "community": 48,
+      "community": 69,
       "norm_label": "validpdf()"
     },
     {
@@ -8832,7 +9208,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "reports_period_cairoday",
-      "community": 42,
+      "community": 37,
       "norm_label": "cairoday()"
     },
     {
@@ -8842,7 +9218,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "reports_period_shift",
-      "community": 42,
+      "community": 37,
       "norm_label": "shift()"
     },
     {
@@ -8852,7 +9228,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "reports_period_rangeschema",
-      "community": 37,
+      "community": 80,
       "norm_label": "rangeschema"
     },
     {
@@ -8862,7 +9238,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "reports_period_range",
-      "community": 65,
+      "community": 80,
       "norm_label": "range"
     },
     {
@@ -8872,7 +9248,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "reports_period_daysin",
-      "community": 37,
+      "community": 65,
       "norm_label": "daysin()"
     },
     {
@@ -8892,7 +9268,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "reports_period_preset",
-      "community": 42,
+      "community": 37,
       "norm_label": "preset()"
     },
     {
@@ -8902,7 +9278,7 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "reports_period_reportperiod",
-      "community": 42,
+      "community": 69,
       "norm_label": "reportperiod()"
     },
     {
@@ -9062,7 +9438,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "server_settings_settinginput",
-      "community": 29,
+      "community": 79,
       "norm_label": "settinginput"
     },
     {
@@ -9092,7 +9468,7 @@
       "source_location": "L78",
       "_origin": "ast",
       "id": "server_settings_savesetting",
-      "community": 57,
+      "community": 44,
       "norm_label": "savesetting()"
     },
     {
@@ -9302,7 +9678,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "telegram_aliases",
-      "community": 64,
+      "community": 95,
       "norm_label": "aliases.ts"
     },
     {
@@ -9312,7 +9688,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "telegram_aliases_learnedalias",
-      "community": 64,
+      "community": 95,
       "norm_label": "learnedalias"
     },
     {
@@ -9322,7 +9698,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "telegram_aliases_recentlearnedaliases",
-      "community": 64,
+      "community": 95,
       "norm_label": "recentlearnedaliases()"
     },
     {
@@ -9422,7 +9798,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "telegram_documents",
-      "community": 81,
+      "community": 97,
       "norm_label": "documents.ts"
     },
     {
@@ -9432,7 +9808,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "telegram_documents_issuednote",
-      "community": 81,
+      "community": 97,
       "norm_label": "issuednote"
     },
     {
@@ -9442,7 +9818,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "telegram_documents_sendnotepdf",
-      "community": 81,
+      "community": 97,
       "norm_label": "sendnotepdf()"
     },
     {
@@ -9452,7 +9828,7 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "telegram_documents_listrecent",
-      "community": 64,
+      "community": 97,
       "norm_label": "listrecent()"
     },
     {
@@ -9462,7 +9838,7 @@
       "source_location": "L59",
       "_origin": "ast",
       "id": "telegram_documents_resend",
-      "community": 81,
+      "community": 97,
       "norm_label": "resend()"
     },
     {
@@ -9472,7 +9848,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "engine_answers",
-      "community": 51,
+      "community": 58,
       "norm_label": "answers.ts"
     },
     {
@@ -9482,7 +9858,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "engine_answers_instructions",
-      "community": 51,
+      "community": 58,
       "norm_label": "instructions"
     },
     {
@@ -9502,7 +9878,7 @@
       "source_location": "L39",
       "_origin": "ast",
       "id": "engine_answers_directanswer",
-      "community": 51,
+      "community": 58,
       "norm_label": "directanswer()"
     },
     {
@@ -9512,7 +9888,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "engine_index",
-      "community": 58,
+      "community": 5,
       "norm_label": "index.ts"
     },
     {
@@ -9522,7 +9898,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "engine_index_reply",
-      "community": 58,
+      "community": 5,
       "norm_label": "reply()"
     },
     {
@@ -9532,7 +9908,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "engine_index_render",
-      "community": 58,
+      "community": 78,
       "norm_label": "render"
     },
     {
@@ -9542,7 +9918,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "engine_index_close",
-      "community": 58,
+      "community": 5,
       "norm_label": "close()"
     },
     {
@@ -9552,7 +9928,7 @@
       "source_location": "L29",
       "_origin": "ast",
       "id": "engine_index_start",
-      "community": 58,
+      "community": 5,
       "norm_label": "start()"
     },
     {
@@ -9562,7 +9938,7 @@
       "source_location": "L62",
       "_origin": "ast",
       "id": "engine_index_questionid",
-      "community": 58,
+      "community": 5,
       "norm_label": "questionid()"
     },
     {
@@ -9572,7 +9948,7 @@
       "source_location": "L71",
       "_origin": "ast",
       "id": "engine_index_questionsfor",
-      "community": 58,
+      "community": 5,
       "norm_label": "questionsfor()"
     },
     {
@@ -9582,7 +9958,7 @@
       "source_location": "L116",
       "_origin": "ast",
       "id": "engine_index_ready",
-      "community": 58,
+      "community": 5,
       "norm_label": "ready()"
     },
     {
@@ -9592,7 +9968,7 @@
       "source_location": "L138",
       "_origin": "ast",
       "id": "engine_index_changequestion",
-      "community": 58,
+      "community": 5,
       "norm_label": "changequestion()"
     },
     {
@@ -9602,7 +9978,7 @@
       "source_location": "L145",
       "_origin": "ast",
       "id": "engine_index_applycandidate",
-      "community": 58,
+      "community": 5,
       "norm_label": "applycandidate()"
     },
     {
@@ -9612,7 +9988,7 @@
       "source_location": "L194",
       "_origin": "ast",
       "id": "engine_index_resolve",
-      "community": 58,
+      "community": 5,
       "norm_label": "resolve()"
     },
     {
@@ -9622,7 +9998,7 @@
       "source_location": "L319",
       "_origin": "ast",
       "id": "engine_index_buttonactions",
-      "community": 58,
+      "community": 5,
       "norm_label": "buttonactions"
     },
     {
@@ -9632,7 +10008,7 @@
       "source_location": "L327",
       "_origin": "ast",
       "id": "engine_index_button",
-      "community": 58,
+      "community": 5,
       "norm_label": "button()"
     },
     {
@@ -9642,7 +10018,7 @@
       "source_location": "L384",
       "_origin": "ast",
       "id": "engine_index_recordedit",
-      "community": 58,
+      "community": 5,
       "norm_label": "recordedit()"
     },
     {
@@ -9652,7 +10028,7 @@
       "source_location": "L412",
       "_origin": "ast",
       "id": "engine_index_reviewbutton",
-      "community": 58,
+      "community": 5,
       "norm_label": "reviewbutton()"
     },
     {
@@ -9662,7 +10038,7 @@
       "source_location": "L516",
       "_origin": "ast",
       "id": "engine_index_handle",
-      "community": 58,
+      "community": 5,
       "norm_label": "handle()"
     },
     {
@@ -9672,7 +10048,7 @@
       "source_location": "L676",
       "_origin": "ast",
       "id": "engine_index_transition",
-      "community": 58,
+      "community": 5,
       "norm_label": "transition()"
     },
     {
@@ -9682,7 +10058,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "engine_messages",
-      "community": 58,
+      "community": 5,
       "norm_label": "messages.ts"
     },
     {
@@ -9692,7 +10068,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "engine_messages_short",
-      "community": 58,
+      "community": 5,
       "norm_label": "short()"
     },
     {
@@ -9702,7 +10078,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "engine_messages_questionpages",
-      "community": 58,
+      "community": 5,
       "norm_label": "questionpages()"
     },
     {
@@ -9712,7 +10088,7 @@
       "source_location": "L72",
       "_origin": "ast",
       "id": "engine_messages_questionlabel",
-      "community": 58,
+      "community": 5,
       "norm_label": "questionlabel()"
     },
     {
@@ -9722,7 +10098,7 @@
       "source_location": "L116",
       "_origin": "ast",
       "id": "engine_messages_draftprompt",
-      "community": 58,
+      "community": 5,
       "norm_label": "draftprompt()"
     },
     {
@@ -9752,7 +10128,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "engine_model_question",
-      "community": 58,
+      "community": 5,
       "norm_label": "question"
     },
     {
@@ -9802,7 +10178,7 @@
       "source_location": "L50",
       "_origin": "ast",
       "id": "engine_model_draftdata",
-      "community": 58,
+      "community": 74,
       "norm_label": "draftdata"
     },
     {
@@ -9822,7 +10198,7 @@
       "source_location": "L101",
       "_origin": "ast",
       "id": "engine_model_initialsession",
-      "community": 58,
+      "community": 5,
       "norm_label": "initialsession()"
     },
     {
@@ -9852,7 +10228,7 @@
       "source_location": "L159",
       "_origin": "ast",
       "id": "engine_model_resolution",
-      "community": 64,
+      "community": 74,
       "norm_label": "resolution"
     },
     {
@@ -9872,7 +10248,7 @@
       "source_location": "L192",
       "_origin": "ast",
       "id": "engine_model_action",
-      "community": 58,
+      "community": 5,
       "norm_label": "action"
     },
     {
@@ -10042,7 +10418,7 @@
       "source_location": "L155",
       "_origin": "ast",
       "id": "engine_worker_findduplicate",
-      "community": 48,
+      "community": 69,
       "norm_label": "findduplicate()"
     },
     {
@@ -10192,7 +10568,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "telegram_preview_image",
-      "community": 58,
+      "community": 78,
       "norm_label": "preview-image.ts"
     },
     {
@@ -10202,7 +10578,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "telegram_preview_image_renderpreviewpng",
-      "community": 58,
+      "community": 78,
       "norm_label": "renderpreviewpng()"
     },
     {
@@ -10212,7 +10588,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "telegram_preview",
-      "community": 58,
+      "community": 78,
       "norm_label": "preview.ts"
     },
     {
@@ -10222,7 +10598,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "telegram_preview_previewdate",
-      "community": 58,
+      "community": 78,
       "norm_label": "previewdate"
     },
     {
@@ -10232,7 +10608,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "telegram_preview_isolate",
-      "community": 58,
+      "community": 78,
       "norm_label": "isolate()"
     },
     {
@@ -10242,7 +10618,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "telegram_preview_shorten",
-      "community": 58,
+      "community": 78,
       "norm_label": "shorten()"
     },
     {
@@ -10252,7 +10628,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "telegram_preview_clean",
-      "community": 58,
+      "community": 78,
       "norm_label": "clean()"
     },
     {
@@ -10262,7 +10638,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "telegram_preview_serial",
-      "community": 58,
+      "community": 78,
       "norm_label": "serial()"
     },
     {
@@ -10272,7 +10648,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "telegram_preview_customername",
-      "community": 58,
+      "community": 78,
       "norm_label": "customername()"
     },
     {
@@ -10282,7 +10658,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "telegram_preview_productname",
-      "community": 58,
+      "community": 78,
       "norm_label": "productname()"
     },
     {
@@ -10292,7 +10668,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "telegram_preview_previewmode",
-      "community": 58,
+      "community": 78,
       "norm_label": "previewmode"
     },
     {
@@ -10302,7 +10678,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "telegram_preview_formatpreview",
-      "community": 58,
+      "community": 78,
       "norm_label": "formatpreview()"
     },
     {
@@ -10312,7 +10688,7 @@
       "source_location": "L97",
       "_origin": "ast",
       "id": "telegram_preview_reviewmessage",
-      "community": 58,
+      "community": 78,
       "norm_label": "reviewmessage()"
     },
     {
@@ -10322,7 +10698,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "telegram_quality",
-      "community": 42,
+      "community": 37,
       "norm_label": "quality.ts"
     },
     {
@@ -10342,7 +10718,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "telegram_quality_telegramquality",
-      "community": 42,
+      "community": 37,
       "norm_label": "telegramquality()"
     },
     {
@@ -10402,7 +10778,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "telegram_settings",
-      "community": 29,
+      "community": 79,
       "norm_label": "settings.ts"
     },
     {
@@ -10412,7 +10788,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "telegram_settings_previewmodes",
-      "community": 29,
+      "community": 79,
       "norm_label": "previewmodes"
     },
     {
@@ -10422,7 +10798,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "telegram_settings_telegramsettingsinput",
-      "community": 29,
+      "community": 79,
       "norm_label": "telegramsettingsinput"
     },
     {
@@ -10432,7 +10808,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "telegram_settings_telegramsettings",
-      "community": 29,
+      "community": 79,
       "norm_label": "telegramsettings"
     },
     {
@@ -10442,7 +10818,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "telegram_settings_telegramdefaults",
-      "community": 29,
+      "community": 79,
       "norm_label": "telegramdefaults"
     },
     {
@@ -10452,7 +10828,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "telegram_settings_keys",
-      "community": 29,
+      "community": 79,
       "norm_label": "keys"
     },
     {
@@ -10462,7 +10838,7 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "telegram_settings_client",
-      "community": 29,
+      "community": 79,
       "norm_label": "client"
     },
     {
@@ -10472,7 +10848,7 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "telegram_settings_read",
-      "community": 29,
+      "community": 79,
       "norm_label": "read()"
     },
     {
@@ -10492,7 +10868,7 @@
       "source_location": "L94",
       "_origin": "ast",
       "id": "telegram_settings_savetelegramsettings",
-      "community": 29,
+      "community": 79,
       "norm_label": "savetelegramsettings()"
     },
     {
@@ -10502,7 +10878,7 @@
       "source_location": "L121",
       "_origin": "ast",
       "id": "telegram_settings_telegramnotifyowner",
-      "community": 29,
+      "community": 79,
       "norm_label": "telegramnotifyowner()"
     },
     {
@@ -10802,7 +11178,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "e2e_english_sets_spec",
-      "community": 52,
+      "community": 100,
       "norm_label": "english-sets.spec.ts"
     },
     {
@@ -10812,7 +11188,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "e2e_english_sets_spec_login",
-      "community": 52,
+      "community": 100,
       "norm_label": "login()"
     },
     {
@@ -10822,7 +11198,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "e2e_english_sets_spec_pdfrows",
-      "community": 52,
+      "community": 100,
       "norm_label": "pdfrows()"
     },
     {
@@ -10832,7 +11208,7 @@
       "source_location": "L115",
       "_origin": "ast",
       "id": "e2e_english_sets_spec_type",
-      "community": 58,
+      "community": 5,
       "norm_label": "type()"
     },
     {
@@ -10842,7 +11218,7 @@
       "source_location": "L121",
       "_origin": "ast",
       "id": "e2e_english_sets_spec_preview",
-      "community": 52,
+      "community": 100,
       "norm_label": "preview()"
     },
     {
@@ -11262,7 +11638,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "telegram_cases",
-      "community": 68,
+      "community": 74,
       "norm_label": "cases.ts"
     },
     {
@@ -11272,7 +11648,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "telegram_cases_item",
-      "community": 68,
+      "community": 74,
       "norm_label": "item"
     },
     {
@@ -11282,7 +11658,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "telegram_cases_fixture",
-      "community": 68,
+      "community": 74,
       "norm_label": "fixture"
     },
     {
@@ -11292,7 +11668,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "telegram_cases_menon",
-      "community": 68,
+      "community": 74,
       "norm_label": "menon"
     },
     {
@@ -11302,7 +11678,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "telegram_cases_palace",
-      "community": 68,
+      "community": 74,
       "norm_label": "palace"
     },
     {
@@ -11312,7 +11688,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "telegram_cases_missing",
-      "community": 68,
+      "community": 74,
       "norm_label": "missing"
     },
     {
@@ -11322,7 +11698,7 @@
       "source_location": "L78",
       "_origin": "ast",
       "id": "telegram_cases_real",
-      "community": 68,
+      "community": 74,
       "norm_label": "real()"
     },
     {
@@ -11332,7 +11708,7 @@
       "source_location": "L92",
       "_origin": "ast",
       "id": "telegram_cases_fixtures",
-      "community": 68,
+      "community": 78,
       "norm_label": "fixtures"
     },
     {
@@ -11342,7 +11718,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "telegram_catalog",
-      "community": 68,
+      "community": 74,
       "norm_label": "catalog.ts"
     },
     {
@@ -11352,7 +11728,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "telegram_catalog_entry",
-      "community": 68,
+      "community": 74,
       "norm_label": "entry()"
     },
     {
@@ -11362,7 +11738,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "telegram_catalog_catalog",
-      "community": 68,
+      "community": 74,
       "norm_label": "catalog"
     },
     {
@@ -11392,7 +11768,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "voice_load",
-      "community": 86,
+      "community": 6,
       "norm_label": "load.ts"
     },
     {
@@ -11402,7 +11778,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "voice_load_directory",
-      "community": 86,
+      "community": 6,
       "norm_label": "directory"
     },
     {
@@ -11412,7 +11788,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "voice_load_fixture",
-      "community": 86,
+      "community": 6,
       "norm_label": "fixture"
     },
     {
@@ -11422,7 +11798,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "voice_load_fixtures",
-      "community": 86,
+      "community": 6,
       "norm_label": "fixtures"
     },
     {
@@ -11472,7 +11848,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "voice_sets",
-      "community": 86,
+      "community": 45,
       "norm_label": "sets.ts"
     },
     {
@@ -11482,7 +11858,7 @@
       "source_location": "L2",
       "_origin": "ast",
       "id": "voice_sets_berlin",
-      "community": 86,
+      "community": 100,
       "norm_label": "berlin"
     },
     {
@@ -11492,7 +11868,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "voice_sets_setcatalog",
-      "community": 86,
+      "community": 45,
       "norm_label": "setcatalog()"
     },
     {
@@ -11502,7 +11878,7 @@
       "source_location": "L59",
       "_origin": "ast",
       "id": "voice_sets_example",
-      "community": 86,
+      "community": 45,
       "norm_label": "example()"
     },
     {
@@ -11512,7 +11888,7 @@
       "source_location": "L78",
       "_origin": "ast",
       "id": "voice_sets_setcases",
-      "community": 86,
+      "community": 45,
       "norm_label": "setcases"
     },
     {
@@ -11692,7 +12068,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "unit_english_set_pdf_test",
-      "community": 82,
+      "community": 44,
       "norm_label": "english-set-pdf.test.ts"
     },
     {
@@ -11712,7 +12088,7 @@
       "source_location": "L105",
       "_origin": "ast",
       "id": "unit_english_set_pdf_test_checkraster",
-      "community": 82,
+      "community": 44,
       "norm_label": "checkraster()"
     },
     {
@@ -11822,7 +12198,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "unit_notes_test",
-      "community": 98,
+      "community": 44,
       "norm_label": "notes.test.ts"
     },
     {
@@ -11882,7 +12258,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "unit_picture_flow_test",
-      "community": 82,
+      "community": 86,
       "norm_label": "picture-flow.test.tsx"
     },
     {
@@ -11892,7 +12268,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "unit_picture_outage_test",
-      "community": 79,
+      "community": 44,
       "norm_label": "picture-outage.test.ts"
     },
     {
@@ -11912,7 +12288,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "unit_product_sets_test",
-      "community": 82,
+      "community": 44,
       "norm_label": "product-sets.test.ts"
     },
     {
@@ -12022,7 +12398,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "unit_telegram_conversation_test",
-      "community": 64,
+      "community": 74,
       "norm_label": "telegram-conversation.test.ts"
     },
     {
@@ -12032,7 +12408,7 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "unit_telegram_conversation_test_mock",
-      "community": 64,
+      "community": 74,
       "norm_label": "mock"
     },
     {
@@ -12042,7 +12418,7 @@
       "source_location": "L48",
       "_origin": "ast",
       "id": "unit_telegram_conversation_test_constructor",
-      "community": 64,
+      "community": 74,
       "norm_label": "constructor()"
     },
     {
@@ -12052,7 +12428,7 @@
       "source_location": "L67",
       "_origin": "ast",
       "id": "unit_telegram_conversation_test_ids",
-      "community": 64,
+      "community": 74,
       "norm_label": "ids"
     },
     {
@@ -12062,7 +12438,7 @@
       "source_location": "L74",
       "_origin": "ast",
       "id": "unit_telegram_conversation_test_mocknote",
-      "community": 64,
+      "community": 74,
       "norm_label": "mocknote()"
     },
     {
@@ -12072,7 +12448,7 @@
       "source_location": "L76",
       "_origin": "ast",
       "id": "unit_telegram_conversation_test_questions",
-      "community": 64,
+      "community": 74,
       "norm_label": "questions()"
     },
     {
@@ -12082,7 +12458,7 @@
       "source_location": "L78",
       "_origin": "ast",
       "id": "unit_telegram_conversation_test_fixturetext",
-      "community": 64,
+      "community": 74,
       "norm_label": "fixturetext()"
     },
     {
@@ -12132,7 +12508,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "unit_telegram_preview_test",
-      "community": 58,
+      "community": 78,
       "norm_label": "telegram-preview.test.ts"
     },
     {
@@ -12142,7 +12518,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "unit_telegram_preview_test_now",
-      "community": 58,
+      "community": 78,
       "norm_label": "now"
     },
     {
@@ -12292,7 +12668,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "unit_voice_api_test",
-      "community": 73,
+      "community": 6,
       "norm_label": "voice-api.test.ts"
     },
     {
@@ -12302,7 +12678,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "unit_voice_api_test_post",
-      "community": 73,
+      "community": 6,
       "norm_label": "post()"
     },
     {
@@ -12312,7 +12688,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "unit_voice_provider_test",
-      "community": 86,
+      "community": 56,
       "norm_label": "voice-provider.test.ts"
     },
     {
@@ -13474,6 +13850,36 @@
       "id": "docs_admin_guide_pictures_\u0623\u0635\u0646\u0627\u0641_\u0628\u062f\u0648\u0646_\u0635\u0648\u0631",
       "community": 89,
       "norm_label": "\u0627\u0635\u0646\u0627\u0641 \u0628\u062f\u0648\u0646 \u0635\u0648\u0631"
+    },
+    {
+      "label": "ALTARE.md",
+      "file_type": "document",
+      "source_file": "docs/ALTARE.md",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "docs_altare",
+      "community": 101,
+      "norm_label": "altare.md"
+    },
+    {
+      "label": "Altare deployment",
+      "file_type": "document",
+      "source_file": "docs/ALTARE.md",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "docs_altare_altare_deployment",
+      "community": 101,
+      "norm_label": "altare deployment"
+    },
+    {
+      "label": "Operations",
+      "file_type": "document",
+      "source_file": "docs/ALTARE.md",
+      "source_location": "L11",
+      "_origin": "ast",
+      "id": "docs_altare_operations",
+      "community": 101,
+      "norm_label": "operations"
     },
     {
       "label": "DEPLOY.md",
@@ -15777,6 +16183,505 @@
     }
   ],
   "links": [
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare-start.sh",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "deploy_altare_start",
+      "target": "d_projects_italian_furniture_issue_note_creator_deploy_altare_start_sh__entry",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare-start.sh",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "deploy_altare_start",
+      "target": "deploy_altare_start_home",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare-start.sh",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "deploy_altare_start",
+      "target": "deploy_altare_start_hostname",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare-start.sh",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "deploy_altare_start",
+      "target": "deploy_altare_start_next_telemetry_disabled",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare-start.sh",
+      "source_location": "L21",
+      "weight": 1.0,
+      "source": "deploy_altare_start",
+      "target": "deploy_altare_start_node_env",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare-start.sh",
+      "source_location": "L8",
+      "weight": 1.0,
+      "source": "deploy_altare_start",
+      "target": "deploy_altare_start_path",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare-start.sh",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "deploy_altare_start",
+      "target": "deploy_altare_start_pdf_renderer",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare-start.sh",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "deploy_altare_start",
+      "target": "deploy_altare_start_port",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare-start.sh",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "deploy_altare_start",
+      "target": "deploy_altare_start_require_provisioned_pin",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare-start.sh",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "deploy_altare_start",
+      "target": "deploy_altare_start_temp",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare-start.sh",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "deploy_altare_start",
+      "target": "deploy_altare_start_tmp",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare-start.sh",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "deploy_altare_start",
+      "target": "deploy_altare_start_tmpdir",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare-start.sh",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "deploy_altare_start",
+      "target": "deploy_altare_start_tz",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L57",
+      "weight": 1.0,
+      "source": "deploy_altare",
+      "target": "deploy_altare_build",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L25",
+      "weight": 1.0,
+      "source": "deploy_altare",
+      "target": "deploy_altare_buildenv",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L129",
+      "weight": 1.0,
+      "source": "deploy_altare",
+      "target": "deploy_altare_healthy",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L93",
+      "weight": 1.0,
+      "source": "deploy_altare",
+      "target": "deploy_altare_launch",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L14",
+      "weight": 1.0,
+      "source": "deploy_altare",
+      "target": "deploy_altare_log",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L198",
+      "weight": 1.0,
+      "source": "deploy_altare",
+      "target": "deploy_altare_main",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L40",
+      "weight": 1.0,
+      "source": "deploy_altare",
+      "target": "deploy_altare_parserevision",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L10",
+      "weight": 1.0,
+      "source": "deploy_altare",
+      "target": "deploy_altare_production",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L154",
+      "weight": 1.0,
+      "source": "deploy_altare",
+      "target": "deploy_altare_publiclogin",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L47",
+      "weight": 1.0,
+      "source": "deploy_altare",
+      "target": "deploy_altare_revision",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L175",
+      "weight": 1.0,
+      "source": "deploy_altare",
+      "target": "deploy_altare_rollout",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L113",
+      "weight": 1.0,
+      "source": "deploy_altare",
+      "target": "deploy_altare_running",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L170",
+      "weight": 1.0,
+      "source": "deploy_altare",
+      "target": "deploy_altare_save",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L117",
+      "weight": 1.0,
+      "source": "deploy_altare",
+      "target": "deploy_altare_stop",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare.test.mjs",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "deploy_altare_test",
+      "target": "deploy_altare",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L234",
+      "weight": 1.0,
+      "source": "deploy_altare_main",
+      "target": "deploy_altare_log",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L179",
+      "weight": 1.0,
+      "source": "deploy_altare_rollout",
+      "target": "deploy_altare_log",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L54",
+      "weight": 1.0,
+      "source": "deploy_altare_revision",
+      "target": "deploy_altare_parserevision",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare.test.mjs",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "deploy_altare_test",
+      "target": "deploy_altare_parserevision",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L241",
+      "weight": 1.0,
+      "source": "deploy_altare_main",
+      "target": "deploy_altare_revision",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L181",
+      "weight": 1.0,
+      "source": "deploy_altare_rollout",
+      "target": "deploy_altare_revision",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L80",
+      "weight": 1.0,
+      "source": "deploy_altare_build",
+      "target": "tests_run_isolated_run"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L207",
+      "weight": 1.0,
+      "source": "deploy_altare_main",
+      "target": "deploy_altare_launch",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L130",
+      "weight": 1.0,
+      "source": "deploy_altare_healthy",
+      "target": "deploy_altare_running",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L238",
+      "weight": 1.0,
+      "source": "deploy_altare_main",
+      "target": "deploy_altare_running",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L118",
+      "weight": 1.0,
+      "source": "deploy_altare_stop",
+      "target": "deploy_altare_running",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L149",
+      "weight": 1.0,
+      "source": "deploy_altare_healthy",
+      "target": "telegram_api_sleep"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L165",
+      "weight": 1.0,
+      "source": "deploy_altare_publiclogin",
+      "target": "telegram_api_sleep"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L184",
+      "weight": 1.0,
+      "source": "deploy_altare_rollout",
+      "target": "deploy_altare_publiclogin",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L186",
+      "weight": 1.0,
+      "source": "deploy_altare_rollout",
+      "target": "deploy_altare_save",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L243",
+      "weight": 1.0,
+      "source": "deploy_altare_main",
+      "target": "deploy_altare_rollout",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare.test.mjs",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "deploy_altare_test",
+      "target": "deploy_altare_rollout",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "deploy/altare.mjs",
+      "source_location": "L254",
+      "weight": 1.0,
+      "source": "deploy_altare_main",
+      "target": "telegram_api_sleep"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare.test.mjs",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "deploy_altare_test",
+      "target": "deploy_altare_test_current",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/altare.test.mjs",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "deploy_altare_test",
+      "target": "deploy_altare_test_fixture",
+      "confidence_score": 1.0
+    },
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
@@ -60443,6 +61348,26 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
+      "source_file": "docs/ALTARE.md",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "docs_altare",
+      "target": "docs_altare_altare_deployment",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "docs/ALTARE.md",
+      "source_location": "L11",
+      "weight": 1.0,
+      "source": "docs_altare_altare_deployment",
+      "target": "docs_altare_operations",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
       "source_file": "docs/DEPLOY.md",
       "source_location": "L1",
       "weight": 1.0,
@@ -62512,5 +63437,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "00c7b37d6208a6c9fef6da042c66eab15d8c4a20"
+  "built_at_commit": "070236ce20f01004b132cf1cb218f9ccdc93bb32"
 }
