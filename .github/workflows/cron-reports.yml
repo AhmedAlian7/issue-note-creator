@@ -1,10 +1,7 @@
 name: Scheduled reports
 
-# Hourly fallback for the Netlify report timer. A delayed run is safe because
-# the endpoint checks Africa/Cairo dates and claims each period in ReportLog.
+# Manual recovery only. The Altare controller runs the hourly check.
 on:
-  schedule:
-    - cron: "7 * * * *"
   workflow_dispatch:
 
 permissions: {}
