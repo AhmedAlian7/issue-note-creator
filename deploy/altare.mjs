@@ -195,6 +195,54 @@ export async function rollout(state, marker, ops) {
   }
 }
 
+export function nextReportDelay(now) {
+  const hour = 3600000;
+  return hour - ((now + hour - 7 * 60000) % hour);
+}
+
+export async function checkReports(secret, probeOnly, request = fetch) {
+  if (!secret) throw Error("Missing report credential");
+  const response = await request(
+    "https://italiannotes.netlify.app/api/cron/reports",
+    {
+      // A nonempty body is rejected after authentication and before delivery.
+      ...(probeOnly ? { method: "POST", body: "probe" } : {}),
+      headers: { Authorization: "Bearer " + secret },
+      redirect: "error",
+      signal: AbortSignal.timeout(60000),
+    },
+  );
+  if (response.status !== (probeOnly ? 400 : 200))
+    throw Error("HTTP " + response.status);
+  const data = await response.json();
+  if (probeOnly && data.error) return;
+  if (probeOnly || !data.ok || !Array.isArray(data.results))
+    throw Error("Invalid report response");
+  if (data.results.some((item) => item.status === "failed"))
+    throw Error("Delivery failed");
+}
+
+async function scheduleReports() {
+  for (let probeOnly = true; ; probeOnly = false) {
+    if (!probeOnly) await sleep(nextReportDelay(Date.now()));
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        const secret = await readFile("private/report-token", "utf8");
+        await checkReports(secret.trim(), probeOnly);
+        log(
+          probeOnly
+            ? "Report timer authenticated, hourly at :07"
+            : "Report check OK",
+        );
+        break;
+      } catch (error) {
+        log("Report timer attempt " + attempt + ": " + error.message);
+        if (attempt < 3) await sleep(10000);
+      }
+    }
+  }
+}
+
 async function main() {
   let state = { slot: "app-login" };
   try {
@@ -232,6 +280,7 @@ async function main() {
     },
   };
   log("Serving " + state.slot);
+  void scheduleReports();
   let failed,
     failures = 0;
   for (;;) {

@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseRevision, rollout } from "./altare.mjs";
+import {
+  nextReportDelay,
+  checkReports,
+  parseRevision,
+  rollout,
+} from "./altare.mjs";
 
 const marker = "a".repeat(40) + " 100 1";
 const current = { slot: "blue", marker: "b".repeat(40) + " 99 1" };
@@ -62,4 +67,38 @@ test("rolls back and rejects a bad promotion until a new run", async () => {
     "activate blue",
     "save blue",
   ]);
+});
+
+test("report checks run at seven past each UTC hour", () => {
+  assert.equal(nextReportDelay(Date.parse("2026-12-31T23:06:59Z")), 1000);
+  assert.equal(nextReportDelay(Date.parse("2026-12-31T23:07:00Z")), 3600000);
+  assert.equal(nextReportDelay(Date.parse("2026-12-31T23:59:00Z")), 480000);
+});
+
+test("startup checks credentials without dispatching reports", async () => {
+  await checkReports("test", true, async (url, options) => {
+    assert.equal(url, "https://italiannotes.netlify.app/api/cron/reports");
+    assert.equal(options.method, "POST");
+    assert.ok(options.body);
+    assert.equal(options.redirect, "error");
+    assert.equal(options.headers.Authorization, "Bearer test");
+    return Response.json({ error: "invalid" }, { status: 400 });
+  });
+  await assert.rejects(
+    checkReports("test", true, async () => new Response(null, { status: 401 })),
+    /401/,
+  );
+});
+
+test("hourly checks validate the application response", async () => {
+  await checkReports("test", false, async (_, options) => {
+    assert.equal(options.body, undefined);
+    return Response.json({ ok: true, results: [] });
+  });
+  await assert.rejects(
+    checkReports("test", false, async () =>
+      Response.json({ ok: true, results: [{ status: "failed" }] }),
+    ),
+    /Delivery failed/,
+  );
 });

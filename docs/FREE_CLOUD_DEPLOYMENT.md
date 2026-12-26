@@ -12,7 +12,7 @@ automatically: every step is manual and reversible.
 | Database and PDFs   | Neon Free PostgreSQL     | Managed Postgres. Issued PDFs are stored as bytes in `PdfDocument`.      |
 | PDF rendering       | Cloudflare Browser Run   | Renders the Arabic HTML template to PDF through a REST endpoint.        |
 | Report email        | Resend Free              | Transactional email API. SMTP remains available as a fallback.          |
-| Scheduled reports   | Netlify Scheduled Functions | A minute timer calls `/api/cron/reports`. GitHub Actions provides an hourly fallback. |
+| Scheduled reports   | Netlify Scheduled Functions | A minute timer calls `/api/cron/reports`. Altare provides an hourly fallback. |
 | Backups             | GitHub Actions           | Nightly `pg_dump` artifact, kept for 14 days.                           |
 
 The request flow for an issued note is:
@@ -51,8 +51,8 @@ on them, because vendors change plans.
   render, and Netlify stops a function at 60 seconds too.
 - **Resend:** the schedule defaults to one report per period, so three reports
   per day at most, each with one recipient address per person in BCC.
-- **GitHub Actions:** the hourly fallback and the nightly backup are the only
-  scheduled jobs. If the repository is private, keep an eye on the billing page;
+- **GitHub Actions:** the nightly backup is the only
+  scheduled job. If the repository is private, keep an eye on the billing page;
   scheduled workflows also stop after 60 days without repository activity.
 
 ### Known limits and risks
@@ -104,7 +104,7 @@ every secret as a secret value.
 | `CLOUDFLARE_API_TOKEN`  | Yes      | Token with the Browser Rendering permission.                           |
 | `RESEND_API_KEY`        | Yes      | Resend API key.                                                        |
 | `MAIL_FROM`             | Yes      | Verified sender, for example `warehouse@your-domain.com`.               |
-| `CRON_SECRET`           | Yes      | Random bearer token shared by the Netlify timer, app and GitHub fallback. |
+| `CRON_SECRET`           | Yes      | Random bearer token shared by the Netlify timer, app, Altare controller and manual GitHub workflow. |
 | `GROQ_API_KEY`          | For voice| Groq key used by transcription and parsing.                            |
 | `TRANSCRIBE_MODEL`      | For voice| `whisper-large-v3`.                                                    |
 | `PARSE_MODEL`           | For voice| `openai/gpt-oss-120b`.                                                 |
@@ -243,7 +243,7 @@ Add repository secrets under **Settings > Secrets and variables > Actions**:
 | `NETLIFY_AUTH_TOKEN`  | `deploy.yml`, optional           |
 | `NETLIFY_SITE_ID`     | `deploy.yml`, optional           |
 
-Then run the workflows once by hand:
+The report workflow is manual only and may send due emails. To verify manually, run the following workflows when appropriate.
 
 1. **Scheduled reports** > **Run workflow**. Expect HTTP 200 and a JSON body with
    `"ok": true`.
@@ -285,7 +285,7 @@ Only the enabled clock times are cached to let Neon suspend. Saving the schedule
 on the site expires this cache. Each half hour the app refreshes it and checks
 for missed reports and pending email retries. It also checks at the scheduled
 minute and again one minute later. A full check reads current settings and uses
-`ReportLog` to prevent duplicate delivery. GitHub requests a full check at
+`ReportLog` to prevent duplicate delivery. The Altare controller requests a full check at
 minute 7 of each hour as a fallback. Email delivery can follow the check by
 several seconds or longer depending on the provider.
 
